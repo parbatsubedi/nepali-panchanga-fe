@@ -1,4 +1,5 @@
 import { cacheLife } from "next/cache";
+import { cityQuery, type CityId } from "@/lib/cities";
 import type { Calculation, Conversion, Day, Month, Year } from "./types";
 
 const base = () => process.env.API_URL ?? "http://127.0.0.1:8081";
@@ -20,19 +21,19 @@ const get = async <T>(path: string, query: Record<string, string> = {}) =>
   (await request<T>(path, query))?.data ?? null;
 
 /** Depends on the moment of the request, so it is never cached. */
-export const getToday = () => get<Day>("/patro/day");
+export const getToday = (city: CityId = "kathmandu") => get<Day>("/patro/day", cityQuery(city));
 
-export async function getDay(bs: string) {
+export async function getDay(bs: string, city: CityId = "kathmandu") {
   "use cache";
   cacheLife("days");
-  const body = await request<Day>("/patro/day", { bs });
+  const body = await request<Day>("/patro/day", { bs, ...cityQuery(city) });
   return body && { ...body.data, calculation: body.meta as Calculation };
 }
 
-export async function getMonth(year: string, month: string) {
+export async function getMonth(year: string, month: string, city: CityId = "kathmandu") {
   "use cache";
   cacheLife("days");
-  return get<Month>("/patro/month", { year, month });
+  return get<Month>("/patro/month", { year, month, ...cityQuery(city) });
 }
 
 export async function getYear(year: string) {

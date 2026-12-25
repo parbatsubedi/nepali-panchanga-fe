@@ -19,4 +19,4 @@ Motion, Vitest. Data comes from the Go API in `../nepali-panchanga-be`.
 `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:feature` pass; no horizontal scroll at 390px.
 
 ## Not built yet
-Location/method choice, muhurta, muhurta search, English UI, sitemap.
+Method choice, muhurta, muhurta search, English UI, sitemap.

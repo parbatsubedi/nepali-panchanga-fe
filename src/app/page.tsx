@@ -4,6 +4,7 @@ import { DaySummary } from "@/components/day-summary";
 import { Loading } from "@/components/loading";
 import { MonthView } from "@/components/month-view";
 import { getMonth, getToday } from "@/lib/api/client";
+import { selectedCity } from "@/lib/selected-city";
 
 export default function Home() {
   return (
@@ -15,8 +16,9 @@ export default function Home() {
 
 async function CurrentMonth() {
   await connection();
-  const today = await getToday();
-  const month = today && (await getMonth(String(today.bs.year), String(today.bs.month)));
+  const city = await selectedCity();
+  const today = await getToday(city.id);
+  const month = today && (await getMonth(String(today.bs.year), String(today.bs.month), city.id));
   if (!today || !month) throw new Error("Today is outside the calendar");
   return (
     <div className="grid gap-10 lg:grid-cols-12">

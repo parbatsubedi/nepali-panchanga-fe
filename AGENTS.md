@@ -30,6 +30,7 @@ Frontend for PatroSetu. Goals and constraints: `requirements.md`. API contract: 
 | Festivals by year | `src/app/festivals/` |
 | AD/BS converter | `src/app/converter/page.tsx` |
 | Layout, fonts, nav, footer notice | `src/app/layout.tsx`, `src/components/site-nav.tsx` |
+| City choice (cookie; sunrise-based values) | `src/lib/{cities,selected-city,choose-city}.ts`, `src/components/city-select.tsx` |
 | Theme tokens, shadcn | `src/app/globals.css`, `src/components/ui/` |
 | Motion (lazy), copy button | `src/components/{motion-provider,motion-features,copy-button}.tsx` |
 

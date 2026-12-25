@@ -9,6 +9,7 @@ import { StatusNote } from "@/components/status-note";
 import { TithiTimeline } from "@/components/tithi-timeline";
 import { getDay } from "@/lib/api/client";
 import type { ElementKey } from "@/lib/api/types";
+import { selectedCity } from "@/lib/selected-city";
 import { clock, clockOn } from "@/lib/format";
 
 const elementLabels: [ElementKey, string][] = [
@@ -31,7 +32,8 @@ export default function DayPage(props: PageProps<"/day/[date]">) {
 
 async function DayContent({ params }: Pick<PageProps<"/day/[date]">, "params">) {
   const { date } = await params;
-  const day = await getDay(date);
+  const city = await selectedCity();
+  const day = await getDay(date, city.id);
   if (!day) notFound();
   const p = day.panchanga;
   const degrees = p.degrees_at_sunrise;
@@ -120,7 +122,7 @@ async function DayContent({ params }: Pick<PageProps<"/day/[date]">, "params">) 
           </section>
         </div>
         <GrahaTable grahas={p.grahas_at_sunrise} />
-        <CalculationNote calculation={day.calculation} />
+        <CalculationNote calculation={day.calculation} city={city.name} />
       </div>
     </div>
   );

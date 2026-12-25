@@ -1,12 +1,13 @@
 import type { Calculation } from "@/lib/api/types";
 
 /** Which method produced which value. Describes the API's default method. */
-export function CalculationNote({ calculation }: { calculation: Calculation }) {
+export function CalculationNote({ calculation, city }: { calculation: Calculation; city: string }) {
   const rows = [
     ["तिथि, नक्षत्र, योग, करण, राशिका नाम", "सूर्यसिद्धान्त (बीज संस्कार सहित)"],
     ["तिथि सुरु र अन्त्य हुने समय", "आधुनिक (दृक्) गणना"],
     ["नक्षत्र, योग, करण, राशिका समय", "सूर्यसिद्धान्त"],
-    ["सूर्य र चन्द्रको उदय-अस्त", "आधुनिक गणना, काठमाडौं"],
+    ["सूर्य र चन्द्रको उदय-अस्त", `आधुनिक गणना, ${city}`],
+    ["चाडपर्व र महिनाका दिन", "काठमाडौंको गणना, सबै ठाउँमा एउटै"],
   ];
   return (
     <section aria-labelledby="calculation-note" className="text-sm">
