@@ -29,12 +29,6 @@ export interface Festival {
   name_ne: string;
 }
 
-export interface PublishedEvent {
-  name: string;
-  name_ne: string;
-  is_holiday: boolean;
-}
-
 export type ElementKey =
   | "tithi"
   | "nakshatra"
@@ -68,10 +62,7 @@ export interface Day {
       moon_sun_elongation: number;
     };
   };
-  events: PublishedEvent[];
   festivals: Festival[];
-  is_holiday: boolean;
-  muhurta: string[];
 }
 
 export interface Month {

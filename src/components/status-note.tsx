@@ -1,7 +1,7 @@
 import type { CalendarStatus } from "@/lib/api/types";
 
 const notes: Partial<Record<CalendarStatus, string>> = {
-  provisional: "गणना गरिएको मिति — आधिकारिक पात्रो प्रकाशित भएको छैन। महिनाको सीमा एक दिन फरक पर्न सक्छ।",
+  provisional: "गणना गरिएको मिति — आधिकारिक पात्रोसँग रुजु गरिएको छैन। महिनाको सीमा एक दिन फरक पर्न सक्छ।",
   disputed: "यो वर्षको महिनाका दिनहरूमा स्रोतहरूबीच मतभेद छ।",
 };
 

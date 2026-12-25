@@ -58,7 +58,7 @@ describe("pages", () => {
     expect(await page("/converter?ad=1800-01-01")).toContain("यो मिति मान्य छैन");
   });
 
-  it("credits the published data source", async () => {
-    expect(await page("/converter")).toContain("https://miti.yarsahimalaya.com");
+  it("says that the values are unverified calculations", async () => {
+    expect(await page("/converter")).toContain("आधिकारिक पात्रोसँग रुजु गरिएको छैन");
   });
 });

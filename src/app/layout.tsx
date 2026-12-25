@@ -36,15 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
           <footer className="border-t">
             <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-muted-foreground">
-              वि.सं. २०८३ का प्रकाशित चाडपर्व:{" "}
-              <a className="underline underline-offset-2" href="https://miti.yarsahimalaya.com">
-                मिति (Yarsa Himalaya)
-              </a>
-              ,{" "}
-              <a className="underline underline-offset-2" href="https://creativecommons.org/licenses/by/4.0/">
-                CC BY 4.0
-              </a>
-              । अन्य मान गणना गरिएका हुन्।
+              सबै मिति, तिथि र चाडपर्व गणना गरिएका हुन्; आधिकारिक पात्रोसँग रुजु गरिएको छैन।
             </p>
           </footer>
         </MotionProvider>

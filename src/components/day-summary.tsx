@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { Day } from "@/lib/api/types";
-import { clock, clockOn, observances, toNepaliDigits } from "@/lib/format";
+import { clock, clockOn, toNepaliDigits } from "@/lib/format";
 import { CopyButton } from "./copy-button";
 
 export function DaySummary({ day, label }: { day: Day; label: string }) {
   const { elements, sunrise, sunset, vara, date } = day.panchanga;
-  const { names } = observances(day);
+  const names = day.festivals.map((f) => f.name_ne);
   const tithi = elements.tithi[0];
   const rows = [
     ["तिथि", `${tithi.paksha?.name_ne} ${tithi.name_ne}`, `${clockOn(tithi.end, date)} सम्म`],

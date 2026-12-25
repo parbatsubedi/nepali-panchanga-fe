@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adjacentMonth, clockOn, observances, toNepaliDigits } from "@/lib/format";
+import { adjacentMonth, clockOn, toNepaliDigits } from "@/lib/format";
 
 describe("format", () => {
   it("writes Devanagari digits", () => {
@@ -17,12 +17,4 @@ describe("format", () => {
     expect(adjacentMonth(2083, 1, -1)).toEqual({ year: 2082, month: 12 });
   });
 
-  it("prefers published events over calculated festivals", () => {
-    const festivals = [{ name_ne: "गणना" }];
-    expect(observances({ events: [{ name_ne: "प्रकाशित" }], festivals })).toEqual({
-      published: true,
-      names: ["प्रकाशित"],
-    });
-    expect(observances({ events: [], festivals })).toEqual({ published: false, names: ["गणना"] });
-  });
 });

@@ -23,12 +23,3 @@ export function adjacentMonth(year: number, month: number, step: 1 | -1) {
 }
 
 export const weekdaysNe = ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"];
-
-/** Published events where they exist, otherwise the calculated festivals. */
-export function observances(day: {
-  events: { name_ne: string }[];
-  festivals: { name_ne: string }[];
-}) {
-  const published = day.events.length > 0;
-  return { published, names: (published ? day.events : day.festivals).map((e) => e.name_ne) };
-}
