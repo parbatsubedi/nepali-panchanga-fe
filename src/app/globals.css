@@ -128,12 +128,8 @@
   -webkit-print-color-adjust: exact;
 
   & article {
-    /* A band of small red flowers, ruled on both sides. */
     border: 14px solid transparent;
-    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='42'%3E%3Cdefs%3E%3Cg id='f' fill='%23b3161b'%3E%3Ccircle cx='7' cy='3.5' r='2.4'/%3E%3Ccircle cx='10.5' cy='7' r='2.4'/%3E%3Ccircle cx='7' cy='10.5' r='2.4'/%3E%3Ccircle cx='3.5' cy='7' r='2.4'/%3E%3Ccircle cx='7' cy='7' r='1.6' fill='%232e7d32'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23f'/%3E%3Cuse href='%23f' x='14'/%3E%3Cuse href='%23f' x='28'/%3E%3Cuse href='%23f' y='14'/%3E%3Cuse href='%23f' x='28' y='14'/%3E%3Cuse href='%23f' y='28'/%3E%3Cuse href='%23f' x='14' y='28'/%3E%3Cuse href='%23f' x='28' y='28'/%3E%3C/svg%3E") 14 round;
-    outline: 1.5px solid var(--border);
     padding: 3mm;
-    box-shadow: inset 0 0 0 1.5px var(--border);
   }
   & .china-deity {
     display: flex;
@@ -141,34 +137,16 @@
     justify-content: center;
     gap: 9mm;
 
-    & img:not([alt="श्री गणेश"]) {
-      filter: grayscale(1) contrast(1.4);
-    }
-  }
-  & .china-shlokas {
-    text-align: center;
-    font-weight: 500;
   }
   & .china-text {
     margin-top: 3mm;
-    border-top: 1.5px solid var(--border);
     padding-top: 3mm;
     text-align: justify;
-    font-size: 13px;
     line-height: 1.75;
 
     & b {
       font-weight: 600;
-      color: #12307a;
     }
-  }
-  & .china-banner {
-    margin: 4mm 0 2mm;
-    border-block: 1.5px solid var(--border);
-    text-align: center;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--primary);
   }
   & table {
     width: 100%;
@@ -185,12 +163,6 @@
   & th {
     color: var(--primary);
   }
-  & .china-wheels {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4mm;
-    margin-top: 4mm;
-  }
   & svg {
     width: 100%;
   }
@@ -198,16 +170,87 @@
     margin-top: 4mm;
     text-align: center;
 
-    & .china-sign {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 8mm;
-    }
     & .china-note {
       margin-top: 3mm;
       font-size: 9px;
       color: var(--muted-foreground);
     }
+  }
+}
+
+/* The china: blue swastika border, green text, red values. */
+.china .china-naya {
+  --foreground: #17602c;
+  --border: #5d86a8;
+  --primary: #c4161c;
+  color: var(--foreground);
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='42'%3E%3Cdefs%3E%3Cg id='f'%3E%3Cpath d='M7 2V12M2 7H12M7 2H11M12 7V11M7 12H3M2 7V3' fill='none' stroke='%231f6fae' stroke-width='1.5'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23f' x='0' y='0'/%3E%3Cuse href='%23f' x='0' y='14'/%3E%3Cuse href='%23f' x='0' y='28'/%3E%3Cuse href='%23f' x='14' y='0'/%3E%3Cuse href='%23f' x='14' y='28'/%3E%3Cuse href='%23f' x='28' y='0'/%3E%3Cuse href='%23f' x='28' y='14'/%3E%3Cuse href='%23f' x='28' y='28'/%3E%3C/svg%3E") 14 round;
+  outline: 1px solid var(--border);
+  box-shadow: inset 0 0 0 1px var(--border);
+
+  & b {
+    color: #c4161c;
+  }
+  & .china-frame {
+    border: 1.5px solid #c4161c;
+    outline: 1px solid #c4161c;
+    outline-offset: 2px;
+    margin: 2px;
+    padding: 2mm;
+    text-align: center;
+    color: #c4161c;
+  }
+  & .china-text {
+    border: 0;
+    font-size: 12.5px;
+  }
+  & .china-title {
+    margin: 4mm 0 1.5mm;
+    text-align: center;
+    font-weight: 700;
+    color: #c4161c;
+  }
+  & th {
+    color: #1f5f96;
+  }
+  & .china-red td {
+    color: #c4161c;
+  }
+  & .china-grahas tbody tr:nth-child(odd) {
+    color: #c4161c;
+  }
+  & .china-grahas tbody tr:nth-child(3n) {
+    color: #1f5f96;
+  }
+  & .china-squares {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3mm;
+    margin-top: 4mm;
+
+    & svg {
+      --foreground: #c4161c;
+      fill: #c4161c;
+    }
+    & figcaption {
+      display: block;
+      width: 22mm;
+      margin: 0 auto 1mm;
+      border-radius: 999px;
+      background: #1f5f96;
+      color: #fff;
+      text-align: center;
+    }
+  }
+  & .china-closing {
+    margin-top: 3mm;
+    color: #c4161c;
+  }
+  & .china-office {
+    margin-top: 3mm;
+    border-block: 1px solid var(--border);
+    padding-block: 2mm;
+    color: #1c1410;
   }
 }
 

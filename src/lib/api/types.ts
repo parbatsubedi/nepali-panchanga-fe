@@ -145,7 +145,11 @@ export interface Kundali {
   sunset: string;
   ishta_kaal: GhatiPala;
   dinaman: GhatiPala;
-  udaya: Record<"tithi" | "nakshatra" | "yoga", Element & { ends_after_sunrise: GhatiPala }>;
+  udaya: Record<"tithi" | "nakshatra" | "yoga", Element & { ends_after_sunrise: GhatiPala }> & {
+    next_tithi: Name;
+    next_tithi_paksha: Name | null;
+    next_nakshatra: Name;
+  };
   tribhagi: Period[];
   yogini: Period[];
   samvatsara: { id: number; name_ne: string };
