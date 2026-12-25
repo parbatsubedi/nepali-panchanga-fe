@@ -49,6 +49,7 @@ export interface Day {
     vara: Name;
     sunrise: string;
     sunset: string;
+    next_sunrise: string;
     moonrise: string | null;
     moonset: string | null;
     elements: Record<ElementKey, Element[]>;
@@ -63,6 +64,14 @@ export interface Day {
     };
   };
   festivals: Festival[];
+}
+
+/** How the values of a response were calculated. */
+export interface Calculation {
+  profile: string;
+  engine_version: string;
+  calendar_rule_version: string;
+  festival_rules_version: string;
 }
 
 export interface Month {

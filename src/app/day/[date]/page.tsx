@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CalculationNote } from "@/components/calculation-note";
 import { DaySummary } from "@/components/day-summary";
 import { Loading } from "@/components/loading";
 import { StatusNote } from "@/components/status-note";
+import { TithiTimeline } from "@/components/tithi-timeline";
 import { getDay } from "@/lib/api/client";
 import type { ElementKey } from "@/lib/api/types";
 import { clock, clockOn } from "@/lib/format";
@@ -58,6 +60,7 @@ async function DayContent({ params }: Pick<PageProps<"/day/[date]">, "params">) 
         <DaySummary day={day} label="दिन" />
       </aside>
       <div className="space-y-10 lg:col-span-8">
+        <TithiTimeline panchanga={p} />
         <section>
           <h2 className="font-heading mb-3 text-2xl tracking-[-0.025em]">पञ्चाङ्ग</h2>
           <table className="w-full text-sm">
@@ -115,6 +118,7 @@ async function DayContent({ params }: Pick<PageProps<"/day/[date]">, "params">) 
             </dl>
           </section>
         </div>
+        <CalculationNote calculation={day.calculation} />
       </div>
     </div>
   );

@@ -1,0 +1,33 @@
+import type { Calculation } from "@/lib/api/types";
+
+/** Which method produced which value. Describes the API's default method. */
+export function CalculationNote({ calculation }: { calculation: Calculation }) {
+  const rows = [
+    ["तिथि, नक्षत्र, योग, करण, राशिका नाम", "सूर्यसिद्धान्त (बीज संस्कार सहित)"],
+    ["तिथि सुरु र अन्त्य हुने समय", "आधुनिक (दृक्) गणना"],
+    ["नक्षत्र, योग, करण, राशिका समय", "सूर्यसिद्धान्त"],
+    ["सूर्य र चन्द्रको उदय-अस्त", "आधुनिक गणना, काठमाडौं"],
+  ];
+  return (
+    <section aria-labelledby="calculation-note" className="text-sm">
+      <h2 id="calculation-note" className="mb-2 text-muted-foreground">
+        गणना विवरण
+      </h2>
+      <dl className="divide-y border-y">
+        {rows.map(([term, method]) => (
+          <div key={term} className="grid gap-x-4 py-2 sm:grid-cols-2">
+            <dt>{term}</dt>
+            <dd className="text-muted-foreground">{method}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-2 max-w-[65ch] text-muted-foreground">
+        दुई विधि मिसिएकाले कुनै दिन तिथिको नाम र समय नमिल्न सक्छ। यी मान आधिकारिक पात्रोसँग रुजु गरिएका छैनन्।
+      </p>
+      <p className="mt-2 font-mono text-xs break-words text-muted-foreground tabular-nums">
+        engine {calculation.engine_version} · {calculation.profile} · {calculation.calendar_rule_version} · festivals{" "}
+        {calculation.festival_rules_version}
+      </p>
+    </section>
+  );
+}

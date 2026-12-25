@@ -43,7 +43,7 @@ afterAll(() => {
 describe("pages", () => {
   it("shows a day's panchanga and degrees", async () => {
     const html = await page("/day/2083-07-22");
-    for (const text of ["लक्ष्मी पूजा", "चतुर्दशी", "सूर्योदयमा अंश", "06:19"]) {
+    for (const text of ["लक्ष्मी पूजा", "चतुर्दशी", "सूर्योदयमा अंश", "06:19", "तिथि क्रम", "गणना विवरण", "sankranti-civil-v1"]) {
       expect(html).toContain(text);
     }
   });

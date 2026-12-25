@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adjacentMonth, clockOn, toNepaliDigits } from "@/lib/format";
+import { adjacentMonth, clockOn, placement, toNepaliDigits } from "@/lib/format";
 
 describe("format", () => {
   it("writes Devanagari digits", () => {
@@ -17,4 +17,10 @@ describe("format", () => {
     expect(adjacentMonth(2083, 1, -1)).toEqual({ year: 2082, month: 12 });
   });
 
+  it("places a span inside the day, clipping what falls outside", () => {
+    const day = ["2026-11-08T06:00:00+05:45", "2026-11-09T06:00:00+05:45"] as const;
+    expect(placement("2026-11-07T11:00:00+05:45", "2026-11-08T12:00:00+05:45", ...day)).toEqual({ left: 0, width: 25 });
+    expect(placement("2026-11-08T12:00:00+05:45", "2026-11-09T12:00:00+05:45", ...day)).toEqual({ left: 25, width: 75 });
+    expect(placement("2026-11-07T01:00:00+05:45", "2026-11-08T05:00:00+05:45", ...day)).toBeNull();
+  });
 });

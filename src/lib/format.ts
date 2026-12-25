@@ -23,3 +23,16 @@ export function adjacentMonth(year: number, month: number, step: 1 | -1) {
 }
 
 export const weekdaysNe = ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"];
+
+/**
+ * Where a span sits inside a window, in percent, for drawing. Null when none of
+ * it is inside.
+ */
+export function placement(start: string, end: string, from: string, to: string) {
+  const origin = Date.parse(from);
+  const length = Date.parse(to) - origin;
+  const at = (iso: string) => Math.min(100, Math.max(0, ((Date.parse(iso) - origin) / length) * 100));
+  const left = at(start);
+  const width = at(end) - left;
+  return width > 0 ? { left, width } : null;
+}
