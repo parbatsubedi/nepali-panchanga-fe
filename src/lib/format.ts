@@ -42,3 +42,11 @@ export function degreesMinutes(degrees: number) {
   const minutes = Math.floor(degrees * 60);
   return `${Math.floor(minutes / 60)}° ${String(minutes % 60).padStart(2, "0")}′`;
 }
+
+/** Short graha names as written inside a chart, by graha id. */
+const grahaMarks = ["सू", "चं", "मं", "बु", "गु", "शु", "श", "रा", "के"];
+
+/** The marks in each of the twelve houses, first house first. */
+export function byHouse(placed: { id: number; house: number }[]) {
+  return Array.from({ length: 12 }, (_, i) => placed.filter((g) => g.house === i + 1).map((g) => grahaMarks[g.id - 1]));
+}

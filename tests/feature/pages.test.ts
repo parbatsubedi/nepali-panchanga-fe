@@ -63,6 +63,12 @@ describe("pages", () => {
     expect(await res.text()).toContain("राशि (नाम र समय)");
   });
 
+  it("asks for birth details without putting them in the address", async () => {
+    const html = await page("/kundali");
+    expect(html).toContain("जन्म समय");
+    expect(html).not.toContain('method="get"');
+  });
+
   it("converts a BS date", async () => {
     const html = await page("/converter?bs=2083-01-01");
     expect(html).toContain("2026-04-14");

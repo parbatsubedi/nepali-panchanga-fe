@@ -112,3 +112,28 @@ export interface Conversion {
   bs: BsDate;
   weekday: number;
 }
+
+export interface Placement {
+  sidereal_longitude: number;
+  rashi: Name;
+  degree_in_rashi: number;
+  nakshatra: Name;
+  pada: number;
+  house: number;
+  navamsa_rashi: Name;
+  navamsa_house: number;
+}
+
+export interface Period extends Name {
+  start: string;
+  end: string;
+}
+
+export interface Kundali {
+  birth: string;
+  lagna: Placement;
+  grahas: (Name & Placement & { retrograde: boolean })[];
+  vara: Name;
+  panchanga: Record<ElementKey, Element[]>;
+  vimshottari: (Period & { antardasha: Period[] })[];
+}

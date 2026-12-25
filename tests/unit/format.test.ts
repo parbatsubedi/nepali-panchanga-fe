@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adjacentMonth, clockOn, degreesMinutes, placement, toNepaliDigits } from "@/lib/format";
+import { adjacentMonth, byHouse, clockOn, degreesMinutes, placement, toNepaliDigits } from "@/lib/format";
 
 describe("format", () => {
   it("writes Devanagari digits", () => {
@@ -27,5 +27,13 @@ describe("format", () => {
   it("writes degrees and minutes without rounding up", () => {
     expect(degreesMinutes(29.9999)).toBe("29° 59′");
     expect(degreesMinutes(1.0834)).toBe("1° 05′");
+  });
+
+  it("puts each graha in its house", () => {
+    const houses = byHouse([{ id: 1, house: 8 }, { id: 6, house: 8 }, { id: 9, house: 12 }]);
+    expect(houses).toHaveLength(12);
+    expect(houses[7]).toEqual(["सू", "शु"]);
+    expect(houses[11]).toEqual(["के"]);
+    expect(houses[0]).toEqual([]);
   });
 });

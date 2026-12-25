@@ -7,6 +7,7 @@ import * as m from "motion/react-m";
 const items = [
   { href: "/", label: "पात्रो", match: /^\/($|patro|day)/ },
   { href: "/festivals", label: "चाडपर्व", match: /^\/festivals/ },
+  { href: "/kundali", label: "कुण्डली", match: /^\/kundali/ },
   { href: "/converter", label: "मिति परिवर्तन", match: /^\/converter/ },
 ];
 
