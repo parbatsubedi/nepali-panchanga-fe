@@ -1,0 +1,48 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
+import { Check, Copy } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+type State = "idle" | "copied" | "failed";
+
+const labels: Record<State, string> = { idle: "मिति कपी", copied: "कपी भयो", failed: "कपी भएन" };
+
+export function CopyButton({ text }: { text: string }) {
+  const [state, setState] = useState<State>("idle");
+
+  useEffect(() => {
+    if (state === "idle") return;
+    const timer = setTimeout(() => setState("idle"), 1600);
+    return () => clearTimeout(timer);
+  }, [state]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+  }
+
+  return (
+    <Button variant="outline" onClick={copy} aria-live="polite">
+      <AnimatePresence mode="popLayout" initial={false}>
+        <m.span
+          key={state}
+          className="inline-flex items-center gap-1.5"
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {state === "copied" ? <Check /> : <Copy />}
+          {labels[state]}
+        </m.span>
+      </AnimatePresence>
+    </Button>
+  );
+}

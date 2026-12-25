@@ -1,0 +1,44 @@
+import { cacheLife } from "next/cache";
+import type { Conversion, Day, Month, Year } from "./types";
+
+const base = () => process.env.API_URL ?? "http://127.0.0.1:8081";
+
+/**
+ * Returns null when the API rejects the input (400), so pages can show a
+ * not-found state. Other failures throw, which also keeps them out of the cache.
+ */
+async function get<T>(path: string, query: Record<string, string> = {}): Promise<T | null> {
+  const url = new URL(`/api${path}`, base());
+  url.search = new URLSearchParams(query).toString();
+  const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+  if (res.status === 400) return null;
+  if (!res.ok) throw new Error(`API ${path} returned ${res.status}`);
+  return ((await res.json()) as { data: T }).data;
+}
+
+/** Depends on the moment of the request, so it is never cached. */
+export const getToday = () => get<Day>("/patro/day");
+
+export async function getDay(bs: string) {
+  "use cache";
+  cacheLife("days");
+  return get<Day>("/patro/day", { bs });
+}
+
+export async function getMonth(year: string, month: string) {
+  "use cache";
+  cacheLife("days");
+  return get<Month>("/patro/month", { year, month });
+}
+
+export async function getYear(year: string) {
+  "use cache";
+  cacheLife("days");
+  return get<Year>("/patro/year", { year });
+}
+
+export async function convert(calendar: "ad" | "bs", date: string) {
+  "use cache";
+  cacheLife("days");
+  return get<Conversion>("/calendar/convert", { [calendar]: date });
+}

@@ -1,0 +1,100 @@
+/** Shapes of the Go API responses this app reads. The backend's docs/openapi.yaml is authoritative. */
+export interface Name {
+  id: number;
+  name: string;
+  name_ne: string;
+}
+
+export interface Element extends Name {
+  paksha?: Name;
+  number?: number;
+  start: string;
+  end: string;
+}
+
+export interface BsDate {
+  year: number;
+  month: number;
+  day: number;
+  date: string;
+  month_name: string;
+  month_name_ne: string;
+}
+
+export type CalendarStatus = "verified" | "consensus" | "disputed" | "provisional";
+
+export interface Festival {
+  id: string;
+  name: string;
+  name_ne: string;
+}
+
+export interface PublishedEvent {
+  name: string;
+  name_ne: string;
+  is_holiday: boolean;
+}
+
+export type ElementKey =
+  | "tithi"
+  | "nakshatra"
+  | "nakshatra_pada"
+  | "yoga"
+  | "karana"
+  | "moon_rashi"
+  | "sun_rashi";
+
+export interface Day {
+  bs: BsDate;
+  ad: string;
+  calendar_status: CalendarStatus;
+  eras: { shaka_samvat: number; nepal_sambat: number };
+  lunar_month: Name & { adhik: boolean; kshaya: boolean };
+  panchanga: {
+    date: string;
+    vara: Name;
+    sunrise: string;
+    sunset: string;
+    moonrise: string | null;
+    moonset: string | null;
+    elements: Record<ElementKey, Element[]>;
+    /** Sidereal degrees of the method the elements come from. */
+    longitudes_at_sunrise: { sun: number; moon: number };
+    /** Modern astronomical degrees, whatever the method. */
+    degrees_at_sunrise: {
+      ayanamsa: number;
+      sun_sidereal: number;
+      moon_sidereal: number;
+      moon_sun_elongation: number;
+    };
+  };
+  events: PublishedEvent[];
+  festivals: Festival[];
+  is_holiday: boolean;
+  muhurta: string[];
+}
+
+export interface Month {
+  year: number;
+  month: number;
+  name: string;
+  name_ne: string;
+  calendar_status: CalendarStatus;
+  length: number;
+  start_ad: string;
+  end_ad: string;
+  first_weekday: number;
+  days: Day[];
+}
+
+export interface Year {
+  year: number;
+  calendar_status: CalendarStatus;
+  festivals: (Festival & { date: string; ad: string })[];
+}
+
+export interface Conversion {
+  ad: string;
+  bs: BsDate;
+  weekday: number;
+}

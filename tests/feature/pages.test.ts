@@ -1,0 +1,64 @@
+/** Runs the built app against a stub API that replays recorded responses. Needs `next build`. */
+import { spawn, type ChildProcess } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+const fixture = (name: string) => readFileSync(new URL(`../fixtures/${name}.json`, import.meta.url));
+const routes: Record<string, Buffer> = {
+  "/api/patro/day?bs=2083-07-22": fixture("day-2083-07-22"),
+  "/api/calendar/convert?bs=2083-01-01": fixture("convert-2083-01-01"),
+};
+const port = 3199;
+
+let api: Server;
+let app: ChildProcess;
+
+const page = async (path: string) => (await fetch(`http://127.0.0.1:${port}${path}`)).text();
+
+beforeAll(async () => {
+  api = createServer((req, res) => {
+    const body = routes[req.url ?? ""];
+    res.writeHead(body ? 200 : 400, { "content-type": "application/json" });
+    res.end(body ?? '{"success":false}');
+  });
+  await new Promise<void>((resolve) => api.listen(0, "127.0.0.1", resolve));
+  app = spawn("node_modules/.bin/next", ["start", "-p", String(port), "-H", "127.0.0.1"], {
+    env: { ...process.env, API_URL: `http://127.0.0.1:${(api.address() as AddressInfo).port}` },
+    stdio: "ignore",
+  });
+  for (let i = 0; i < 100; i++) {
+    if (await page("/converter").then(() => true, () => false)) return;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  throw new Error("app did not start");
+}, 30_000);
+
+afterAll(() => {
+  app?.kill();
+  api?.close();
+});
+
+describe("pages", () => {
+  it("shows a day's panchanga and degrees", async () => {
+    const html = await page("/day/2083-07-22");
+    for (const text of ["लक्ष्मी पूजा", "चतुर्दशी", "सूर्योदयमा अंश", "06:19"]) {
+      expect(html).toContain(text);
+    }
+  });
+
+  it("converts a BS date", async () => {
+    const html = await page("/converter?bs=2083-01-01");
+    expect(html).toContain("2026-04-14");
+  });
+
+  it("reports a date the API rejects", async () => {
+    expect(await page("/day/9999-01-01")).toContain("यो मिति फेला परेन");
+    expect(await page("/converter?ad=1800-01-01")).toContain("यो मिति मान्य छैन");
+  });
+
+  it("credits the published data source", async () => {
+    expect(await page("/converter")).toContain("https://miti.yarsahimalaya.com");
+  });
+});

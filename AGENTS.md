@@ -1,0 +1,44 @@
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
+
+## Project
+Frontend for PatroSetu. Goals and constraints: `requirements.md`. API contract: `../nepali-panchanga-be/docs/openapi.yaml`.
+
+## Feature → File Map
+| Feature | Files |
+|---|---|
+| API calls, caching, types | `src/lib/api/{client,types}.ts` |
+| Formatting (digits, clock, month stepping) | `src/lib/format.ts` |
+| Home: today + current month | `src/app/page.tsx`, `src/components/{day-summary,month-view,month-grid}.tsx` |
+| Month | `src/app/patro/[year]/[month]/page.tsx` |
+| Day panchanga and degrees | `src/app/day/[date]/page.tsx` |
+| Festivals by year | `src/app/festivals/` |
+| AD/BS converter | `src/app/converter/page.tsx` |
+| Layout, fonts, nav, data credit | `src/app/layout.tsx`, `src/components/site-nav.tsx` |
+| Theme tokens, shadcn | `src/app/globals.css`, `src/components/ui/` |
+| Motion (lazy), copy button | `src/components/{motion-provider,motion-features,copy-button}.tsx` |
+
+## Commands
+- API first: `make up` in `../nepali-panchanga-be` (127.0.0.1:8081). Override with `API_URL`.
+- `npm run dev` · `npm run typecheck` · `npm run lint` · `npm test` (unit) · `npm run test:feature` (build + pages)
+- Image: `docker build -t patrosetu-fe .`; run with `docker run --network host patrosetu-fe`.
+
+## Conventions
+- Tests only under `tests/unit` and `tests/feature`; recorded responses in `tests/fixtures`.
+- Use `m` from `motion/react-m` (LazyMotion is strict), never `motion.*`.
+- Request-time data goes inside `<Suspense>`; cached reads use `"use cache"` in the API client.
