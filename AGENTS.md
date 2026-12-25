@@ -17,7 +17,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 <!-- END:nextjs-agent-upgrade -->
 
 ## Project
-Frontend for PatroSetu. Goals and constraints: `requirements.md`. API contract: `../nepali-panchanga-be/docs/openapi.yaml`.
+Frontend for PatroSetu. Goals and constraints: `requirements.md`. API contract: `../nepali-panchanga-be/docs/api/openapi.yaml`.
 
 ## Feature → File Map
 | Feature | Files |
