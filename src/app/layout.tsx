@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Geist, Geist_Mono, Newsreader, Noto_Sans_Devanagari, Noto_Serif_Devanagari } from "next/font/google";
-import { CitySelect } from "@/components/city-select";
+import { ChoiceSelect } from "@/components/choice-select";
 import { MotionProvider } from "@/components/motion-provider";
 import { SiteNav } from "@/components/site-nav";
-import { selectedCity } from "@/lib/selected-city";
+import { methods } from "@/lib/choices";
+import { chooseCity, chooseMethod } from "@/lib/choose";
+import { cities } from "@/lib/cities";
+import { selected } from "@/lib/selected";
 import "./globals.css";
 
 const sans = Geist({ variable: "--font-geist", subsets: ["latin"] });
@@ -19,9 +22,14 @@ export const metadata: Metadata = {
   description: "Nepali Bikram Sambat calendar with tithi, panchanga, festivals and date conversion.",
 };
 
-async function CityChoice() {
-  const city = await selectedCity();
-  return <CitySelect value={city.id} />;
+async function Choices() {
+  const { city, method } = await selected();
+  return (
+    <div className="flex gap-2 py-2">
+      <ChoiceSelect label="स्थान" value={city.id} options={cities} choose={chooseCity} />
+      <ChoiceSelect label="पद्धति" value={method.id} options={methods} choose={chooseMethod} />
+    </div>
+  );
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -39,8 +47,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <Suspense fallback={<div className="h-13" />}>
                   <SiteNav />
                 </Suspense>
-                <Suspense fallback={<div className="h-8 w-28" />}>
-                  <CityChoice />
+                <Suspense fallback={<div className="h-12 w-56" />}>
+                  <Choices />
                 </Suspense>
               </div>
             </div>

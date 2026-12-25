@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { choiceQuery } from "@/lib/choices";
 import { cities, cityQuery, findCity } from "@/lib/cities";
 
 describe("cities", () => {
@@ -20,5 +21,12 @@ describe("cities", () => {
       expect(Number(c.lon)).toBeGreaterThan(80);
       expect(Number(c.lon)).toBeLessThan(88.3);
     }
+  });
+});
+
+describe("choiceQuery", () => {
+  it("leaves out the defaults", () => {
+    expect(choiceQuery("kathmandu", "surya")).toEqual({});
+    expect(choiceQuery("pokhara", "drik")).toEqual({ lat: "28.21", lon: "83.99", tz: "Asia/Kathmandu", method: "drik" });
   });
 });

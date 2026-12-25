@@ -9,7 +9,7 @@ import { StatusNote } from "@/components/status-note";
 import { TithiTimeline } from "@/components/tithi-timeline";
 import { getDay } from "@/lib/api/client";
 import type { ElementKey } from "@/lib/api/types";
-import { selectedCity } from "@/lib/selected-city";
+import { selected } from "@/lib/selected";
 import { clock, clockOn } from "@/lib/format";
 
 const elementLabels: [ElementKey, string][] = [
@@ -32,8 +32,8 @@ export default function DayPage(props: PageProps<"/day/[date]">) {
 
 async function DayContent({ params }: Pick<PageProps<"/day/[date]">, "params">) {
   const { date } = await params;
-  const city = await selectedCity();
-  const day = await getDay(date, city.id);
+  const { city, method, query } = await selected();
+  const day = await getDay(date, query);
   if (!day) notFound();
   const p = day.panchanga;
   const degrees = p.degrees_at_sunrise;
@@ -45,8 +45,12 @@ async function DayContent({ params }: Pick<PageProps<"/day/[date]">, "params">) 
     ["नेपाल संवत्", day.eras.nepal_sambat],
   ];
   const sky = [
-    ["सूर्य, सूर्यसिद्धान्त", p.longitudes_at_sunrise.sun],
-    ["चन्द्र, सूर्यसिद्धान्त", p.longitudes_at_sunrise.moon],
+    ...(method.id === "surya"
+      ? ([
+          ["सूर्य, सूर्यसिद्धान्त", p.longitudes_at_sunrise.sun],
+          ["चन्द्र, सूर्यसिद्धान्त", p.longitudes_at_sunrise.moon],
+        ] as const)
+      : []),
     ["सूर्य (निरयण), आधुनिक", degrees.sun_sidereal],
     ["चन्द्र (निरयण), आधुनिक", degrees.moon_sidereal],
     ["चन्द्र − सूर्य", degrees.moon_sun_elongation],
@@ -122,7 +126,7 @@ async function DayContent({ params }: Pick<PageProps<"/day/[date]">, "params">) 
           </section>
         </div>
         <GrahaTable grahas={p.grahas_at_sunrise} />
-        <CalculationNote calculation={day.calculation} city={city.name} />
+        <CalculationNote calculation={day.calculation} city={city.name} method={method.id} />
       </div>
     </div>
   );

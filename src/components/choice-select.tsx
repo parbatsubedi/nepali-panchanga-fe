@@ -1,26 +1,35 @@
 "use client";
 
 import { useTransition } from "react";
-import { chooseCity } from "@/lib/choose-city";
-import { cities, type CityId } from "@/lib/cities";
 
-export function CitySelect({ value }: { value: CityId }) {
+/** A select that saves the choice through a server action. */
+export function ChoiceSelect({
+  label,
+  value,
+  options,
+  choose,
+}: {
+  label: string;
+  value: string;
+  options: readonly { id: string; name: string }[];
+  choose: (id: string) => Promise<void>;
+}) {
   const [pending, start] = useTransition();
   return (
     <select
       key={value}
-      aria-label="स्थान"
+      aria-label={label}
       defaultValue={value}
       disabled={pending}
       onChange={(e) => {
         const id = e.target.value;
-        start(() => chooseCity(id));
+        start(() => choose(id));
       }}
       className="h-8 rounded-md border bg-background px-2 text-sm transition-opacity duration-150 disabled:opacity-60"
     >
-      {cities.map((c) => (
-        <option key={c.id} value={c.id}>
-          {c.name}
+      {options.map((o) => (
+        <option key={o.id} value={o.id}>
+          {o.name}
         </option>
       ))}
     </select>

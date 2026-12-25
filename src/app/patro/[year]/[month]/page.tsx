@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { Loading } from "@/components/loading";
 import { MonthView } from "@/components/month-view";
 import { getMonth, getToday } from "@/lib/api/client";
-import { selectedCity } from "@/lib/selected-city";
+import { selected } from "@/lib/selected";
 
 export default function MonthPage(props: PageProps<"/patro/[year]/[month]">) {
   return (
@@ -16,10 +16,10 @@ export default function MonthPage(props: PageProps<"/patro/[year]/[month]">) {
 
 async function MonthContent({ params }: Pick<PageProps<"/patro/[year]/[month]">, "params">) {
   const { year, month } = await params;
-  const city = await selectedCity();
-  const data = await getMonth(year, month, city.id);
+  const { query } = await selected();
+  const data = await getMonth(year, month, query);
   if (!data) notFound();
   await connection();
-  const today = await getToday(city.id);
+  const today = await getToday(query);
   return <MonthView month={data} todayAd={today?.ad} />;
 }
