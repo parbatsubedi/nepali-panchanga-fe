@@ -42,6 +42,8 @@ export interface Graha extends Name {
   sidereal_longitude: number;
   rashi: Name;
   degree_in_rashi: number;
+  /** Degrees a day. */
+  speed: number;
   nakshatra: Name;
   pada: number;
   retrograde: boolean;
