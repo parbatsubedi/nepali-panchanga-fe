@@ -33,7 +33,7 @@ export function GrahaTable({ grahas }: { grahas: Graha[] }) {
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-sm text-muted-foreground">सूर्योदयमा, आधुनिक गणना। मंगलदेखि शनिसम्मका ग्रह अझै छैनन्।</p>
+      <p className="mt-2 text-sm text-muted-foreground">सूर्योदयमा, आधुनिक गणना; राहु-केतु मध्यम।</p>
     </section>
   );
 }
