@@ -104,3 +104,113 @@
     @apply font-sans;
   }
 }
+/*
+ * The china: a long scroll, only ever seen on paper. It is laid out off screen
+ * so that its height can be measured, and keeps its own light colours.
+ */
+.china {
+  --foreground: #1c1410;
+  --border: #9f1d1d;
+  --primary: #9f1d1d;
+  --muted-foreground: #5a4a42;
+  position: absolute;
+  top: 0;
+  left: -10000px;
+  width: 210mm;
+  padding: 10mm;
+  background: #fffaf0;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.7;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+
+  & article {
+    border: 3px double var(--border);
+    padding: 8mm;
+  }
+  & header,
+  & footer {
+    text-align: center;
+  }
+  & h2 {
+    font-family: var(--font-heading);
+    font-size: 30px;
+    color: var(--primary);
+  }
+  & .china-verse {
+    margin-block: 4mm;
+  }
+  & .china-prose {
+    text-align: justify;
+    border-block: 1px solid var(--border);
+    padding-block: 4mm;
+    font-size: 15px;
+  }
+  & .china-heading {
+    margin: 8mm 0 3mm;
+    text-align: center;
+    font-size: 17px;
+    color: var(--primary);
+  }
+  & .china-rows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 8mm;
+
+    & div {
+      display: flex;
+      justify-content: space-between;
+      gap: 3mm;
+      border-bottom: 1px dotted var(--border);
+    }
+  }
+  & figure {
+    display: flex;
+    justify-content: center;
+  }
+  & figcaption {
+    display: none;
+  }
+  & svg {
+    width: 110mm;
+    max-width: none;
+  }
+  & table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+  }
+  & th,
+  & td {
+    border: 1px solid var(--border);
+    padding: 0.5mm 2mm;
+  }
+  & .china-dasha {
+    margin-bottom: 4mm;
+
+    & caption {
+      font-weight: 600;
+    }
+  }
+  & .china-note {
+    margin-top: 3mm;
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+}
+
+@media print {
+  body:has(> .china) {
+    display: block;
+    min-height: 0;
+    background: #fffaf0;
+
+    & > :not(.china) {
+      display: none !important;
+    }
+    & > .china {
+      position: static;
+    }
+  }
+}

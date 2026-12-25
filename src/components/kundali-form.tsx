@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { castKundali, type KundaliState } from "@/lib/cast-kundali";
-import { cities, type CityId } from "@/lib/cities";
+import { cities, findCity, type CityId } from "@/lib/cities";
 import { KundaliResult } from "./kundali-result";
 
 const field = "h-9 w-full rounded-md border bg-background px-2 text-sm";
@@ -56,7 +56,7 @@ export function KundaliForm({ city }: { city: CityId }) {
             {state.error}
           </p>
         )}
-        {state.chart && <KundaliResult chart={state.chart} />}
+        {state.chart && <KundaliResult chart={state.chart} place={findCity(v.city).name} />}
       </div>
     </div>
   );

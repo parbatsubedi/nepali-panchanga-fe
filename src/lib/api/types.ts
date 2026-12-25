@@ -129,6 +129,11 @@ export interface Period extends Name {
   end: string;
 }
 
+export interface GhatiPala {
+  ghati: number;
+  pala: number;
+}
+
 export interface Kundali {
   birth: string;
   lagna: Placement;
@@ -136,4 +141,11 @@ export interface Kundali {
   vara: Name;
   panchanga: Record<ElementKey, Element[]>;
   vimshottari: (Period & { antardasha: Period[] })[];
+  sunrise: string;
+  sunset: string;
+  ishta_kaal: GhatiPala;
+  dinaman: GhatiPala;
+  lunar_month: Name & { adhik: boolean };
+  bs: BsDate;
+  eras: { shaka_samvat: number; nepal_sambat: number };
 }

@@ -29,7 +29,7 @@ Frontend for PatroSetu. Goals and constraints: `requirements.md`. API contract: 
 | Day panchanga, tithi timeline, calculation note, degrees | `src/app/day/[date]/page.tsx`, `src/components/{tithi-timeline,graha-table,calculation-note}.tsx` |
 | Festivals by year | `src/app/festivals/` |
 | AD/BS converter | `src/app/converter/page.tsx` |
-| Birth chart | `src/app/kundali/`, `src/components/kundali-{form,result,chart}.tsx`, `src/lib/cast-kundali.ts` |
+| Birth chart | `src/app/kundali/`, `src/components/kundali-{form,result,chart,china}.tsx`, `src/lib/{cast-kundali,china}.ts`, print CSS in `globals.css` |
 | Layout, fonts, nav, footer notice | `src/app/layout.tsx`, `src/components/site-nav.tsx` |
 | City and method choice (cookies) | `src/lib/{cities,choices,selected,choose}.ts`, `src/components/choice-select.tsx` |
 | Theme tokens, shadcn | `src/app/globals.css`, `src/components/ui/` |
