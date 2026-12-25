@@ -1,11 +1,12 @@
 import type { Kundali } from "@/lib/api/types";
+import type { findCity } from "@/lib/cities";
 import { degreesMinutes } from "@/lib/format";
 import { KundaliChart } from "./kundali-chart";
 import { ChinaPrint } from "./kundali-china";
 
 const day = (iso: string) => iso.slice(0, 10);
 
-export function KundaliResult({ chart, place }: { chart: Kundali; place: string }) {
+export function KundaliResult({ chart, city }: { chart: Kundali; city: ReturnType<typeof findCity> }) {
   const { lagna, grahas, panchanga } = chart;
   const moon = grahas[1];
   const tithi = panchanga.tithi[0];
@@ -20,7 +21,7 @@ export function KundaliResult({ chart, place }: { chart: Kundali; place: string 
   ];
   return (
     <div className="space-y-10">
-      <ChinaPrint chart={chart} place={place} />
+      <ChinaPrint chart={chart} city={city} />
       <dl className="divide-y border-y text-sm">
         {facts.map(([term, value]) => (
           <div key={term} className="flex justify-between gap-3 py-2">

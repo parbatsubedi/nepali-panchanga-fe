@@ -137,7 +137,7 @@ export interface GhatiPala {
 export interface Kundali {
   birth: string;
   lagna: Placement;
-  grahas: (Name & Placement & { retrograde: boolean })[];
+  grahas: (Name & Placement & { speed: number; combust: boolean; retrograde: boolean })[];
   vara: Name;
   panchanga: Record<ElementKey, Element[]>;
   vimshottari: (Period & { antardasha: Period[] })[];
@@ -145,6 +145,12 @@ export interface Kundali {
   sunset: string;
   ishta_kaal: GhatiPala;
   dinaman: GhatiPala;
+  udaya: Record<"tithi" | "nakshatra" | "yoga", Element & { ends_after_sunrise: GhatiPala }>;
+  tribhagi: Period[];
+  yogini: Period[];
+  samvatsara: { id: number; name_ne: string };
+  nakshatra_bhukta: GhatiPala;
+  nakshatra_bhabhoga: GhatiPala;
   lunar_month: Name & { adhik: boolean };
   bs: BsDate;
   eras: { shaka_samvat: number; nepal_sambat: number };

@@ -56,7 +56,7 @@ export function KundaliForm({ city }: { city: CityId }) {
             {state.error}
           </p>
         )}
-        {state.chart && <KundaliResult chart={state.chart} place={findCity(v.city).name} />}
+        {state.chart && <KundaliResult chart={state.chart} city={findCity(v.city)} />}
       </div>
     </div>
   );

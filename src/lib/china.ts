@@ -49,3 +49,23 @@ export const ayana = (sunRashi: number) => (sunRashi >= 4 && sunRashi <= 9 ? "�
 /** Houses counted from the Moon's rashi, for the chandra kundali. */
 export const fromMoon = (grahas: { id: number; rashi: { id: number } }[], moonRashi: number) =>
   grahas.map((g) => ({ id: g.id, house: ((g.rashi.id - moonRashi + 12) % 12) + 1 }));
+
+// The eight classes (varga) by the first letter of the name syllable.
+const vargas: [string, string][] = [
+  ["अआइईउऊएऐओऔ", "गरुड"],
+  ["कखगघङ", "मार्जार"],
+  ["चछजझञ", "सिंह"],
+  ["टठडढण", "श्वान"],
+  ["तथदधन", "सर्प"],
+  ["पफबभम", "मूषक"],
+  ["यरलव", "मृग"],
+  ["शषसह", "मेष"],
+];
+
+export const varga = (syllable: string) => vargas.find(([letters]) => letters.includes(syllable[0]))?.[1] ?? "";
+
+/** Whole degrees, minutes and seconds, never rounding up. */
+export function dms(degrees: number) {
+  const seconds = Math.floor(degrees * 3600);
+  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60] as const;
+}

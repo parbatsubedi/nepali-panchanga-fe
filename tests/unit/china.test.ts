@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avakahada, ayana, fromMoon, ritu } from "@/lib/china";
+import { avakahada, ayana, dms, fromMoon, ritu, varga } from "@/lib/china";
 
 describe("china tables", () => {
   it("reads the avakahada of a birth", () => {
@@ -30,5 +30,16 @@ describe("china tables", () => {
       { id: 1, house: 12 },
       { id: 2, house: 1 },
     ]);
+  });
+
+  it("finds the varga of a syllable", () => {
+    expect(["अ", "घ", "चू", "डो", "नो", "मा", "ला", "हे"].map(varga)).toEqual(
+      ["गरुड", "मार्जार", "सिंह", "श्वान", "सर्प", "मूषक", "मृग", "मेष"],
+    );
+  });
+
+  it("splits degrees without rounding up", () => {
+    expect(dms(29.99999)).toEqual([29, 59, 59]);
+    expect(dms(3.125)).toEqual([3, 7, 30]);
   });
 });

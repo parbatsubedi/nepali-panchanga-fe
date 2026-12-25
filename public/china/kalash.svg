@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160" stroke="#7a1212" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <!-- mango leaves -->
+  <g fill="#2e7d32">
+    <path d="M60 66C40 60 18 62 6 48C26 40 48 46 60 66ZM60 66C80 60 102 62 114 48C94 40 72 46 60 66Z"/>
+    <path d="M60 64C48 50 32 40 28 20C48 24 60 42 60 64ZM60 64C72 50 88 40 92 20C72 24 60 42 60 64Z"/>
+  </g>
+  <!-- coconut -->
+  <path d="M60 14C46 26 40 46 44 62H76C80 46 74 26 60 14Z" fill="#8d5524"/>
+  <path d="M60 14V4M52 34Q60 42 68 34" fill="none"/>
+  <!-- pot -->
+  <path d="M40 62H80L76 76C100 84 108 108 98 126C90 142 74 146 60 146C46 146 30 142 22 126C12 108 20 84 44 76Z" fill="#c8252c"/>
+  <path d="M38 60H82V68H38Z" fill="#f4c542"/>
+  <path d="M19 104Q60 122 101 104M22 118Q60 138 98 118" fill="none" stroke="#f4c542" stroke-width="3"/>
+  <circle cx="60" cy="98" r="9" fill="#f4c542"/><circle cx="60" cy="98" r="3" fill="#c8252c"/>
+  <path d="M42 146H78L86 156H34Z" fill="#f4c542"/>
+</svg>
