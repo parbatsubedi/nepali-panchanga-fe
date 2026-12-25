@@ -38,6 +38,15 @@ export type ElementKey =
   | "moon_rashi"
   | "sun_rashi";
 
+export interface Graha extends Name {
+  sidereal_longitude: number;
+  rashi: Name;
+  degree_in_rashi: number;
+  nakshatra: Name;
+  pada: number;
+  retrograde: boolean;
+}
+
 export interface Day {
   bs: BsDate;
   ad: string;
@@ -50,6 +59,9 @@ export interface Day {
     sunrise: string;
     sunset: string;
     next_sunrise: string;
+    /** Every modern tithi from sunrise to the next sunrise. */
+    tithi_timeline: Element[];
+    grahas_at_sunrise: Graha[];
     moonrise: string | null;
     moonset: string | null;
     elements: Record<ElementKey, Element[]>;

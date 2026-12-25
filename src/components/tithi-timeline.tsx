@@ -3,9 +3,9 @@ import { clock, clockOn, placement } from "@/lib/format";
 
 /** The day's tithis from sunrise to the next sunrise. */
 export function TithiTimeline({ panchanga }: { panchanga: Day["panchanga"] }) {
-  const { date, sunrise, next_sunrise: next, elements } = panchanga;
-  const tithis = elements.tithi;
-  const ended = Date.parse(tithis[0].end) <= Date.parse(sunrise);
+  const { date, sunrise, next_sunrise: next, elements, tithi_timeline: tithis } = panchanga;
+  const dayTithi = elements.tithi[0];
+  const ended = Date.parse(dayTithi.end) <= Date.parse(sunrise);
 
   return (
     <section aria-labelledby="tithi-timeline">
@@ -45,7 +45,7 @@ export function TithiTimeline({ panchanga }: { panchanga: Day["panchanga"] }) {
       </ol>
       {ended && (
         <p className="mt-2 max-w-[65ch] text-sm text-muted-foreground">
-          {tithis[0].name_ne} दिनको तिथि हो, तर आधुनिक गणनाअनुसार यो सूर्योदयअघि नै सकिन्छ।
+          {dayTithi.name_ne} दिनको तिथि हो, तर आधुनिक गणनाअनुसार यो सूर्योदयअघि नै सकिन्छ।
         </p>
       )}
     </section>

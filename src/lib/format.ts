@@ -36,3 +36,9 @@ export function placement(start: string, end: string, from: string, to: string) 
   const width = at(end) - left;
   return width > 0 ? { left, width } : null;
 }
+
+/** Degrees and whole arcminutes, never rounding up into the next sign. */
+export function degreesMinutes(degrees: number) {
+  const minutes = Math.floor(degrees * 60);
+  return `${Math.floor(minutes / 60)}° ${String(minutes % 60).padStart(2, "0")}′`;
+}

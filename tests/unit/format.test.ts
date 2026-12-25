@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adjacentMonth, clockOn, placement, toNepaliDigits } from "@/lib/format";
+import { adjacentMonth, clockOn, degreesMinutes, placement, toNepaliDigits } from "@/lib/format";
 
 describe("format", () => {
   it("writes Devanagari digits", () => {
@@ -22,5 +22,10 @@ describe("format", () => {
     expect(placement("2026-11-07T11:00:00+05:45", "2026-11-08T12:00:00+05:45", ...day)).toEqual({ left: 0, width: 25 });
     expect(placement("2026-11-08T12:00:00+05:45", "2026-11-09T12:00:00+05:45", ...day)).toEqual({ left: 25, width: 75 });
     expect(placement("2026-11-07T01:00:00+05:45", "2026-11-08T05:00:00+05:45", ...day)).toBeNull();
+  });
+
+  it("writes degrees and minutes without rounding up", () => {
+    expect(degreesMinutes(29.9999)).toBe("29° 59′");
+    expect(degreesMinutes(1.0834)).toBe("1° 05′");
   });
 });

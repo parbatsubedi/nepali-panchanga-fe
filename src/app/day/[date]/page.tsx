@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalculationNote } from "@/components/calculation-note";
+import { GrahaTable } from "@/components/graha-table";
 import { DaySummary } from "@/components/day-summary";
 import { Loading } from "@/components/loading";
 import { StatusNote } from "@/components/status-note";
@@ -118,6 +119,7 @@ async function DayContent({ params }: Pick<PageProps<"/day/[date]">, "params">) 
             </dl>
           </section>
         </div>
+        <GrahaTable grahas={p.grahas_at_sunrise} />
         <CalculationNote calculation={day.calculation} />
       </div>
     </div>
