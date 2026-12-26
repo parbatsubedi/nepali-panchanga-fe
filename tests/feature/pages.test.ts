@@ -69,6 +69,10 @@ describe("pages", () => {
     expect(html).not.toContain('method="get"');
   });
 
+  it("has a page of its own for the china", async () => {
+    expect(await page("/kundali/china")).toContain("<title>चिना");
+  });
+
   it("converts a BS date", async () => {
     const html = await page("/converter?bs=2083-01-01");
     expect(html).toContain("2026-04-14");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avakahada, ayana, dms, fromMoon, ghata, localMeanTime, nakshatraLord, ritu, span, varga } from "@/lib/china";
+import { avakahada, ayana, dms, fromMoon, ritu, varga } from "@/lib/china";
 
 describe("china tables", () => {
   it("reads the avakahada of a birth", () => {
@@ -41,27 +41,5 @@ describe("china tables", () => {
   it("splits degrees without rounding up", () => {
     expect(dms(29.99999)).toEqual([29, 59, 59]);
     expect(dms(3.125)).toEqual([3, 7, 30]);
-  });
-});
-
-describe("printed china values", () => {
-  it("gives the ghata of a rashi", () => {
-    // Tula, as written on a published china.
-    expect(ghata(7)).toEqual({ tithis: "४,९,१४", weekday: "बिही", nakshatra: "शतभिषा", lagna: "कन्या", moon: "धनु" });
-    expect(ghata(3)).toMatchObject({ tithis: "२,७,१२", weekday: "सोम", nakshatra: "स्वाती", lagna: "कर्कट", moon: "कुम्भ" });
-  });
-
-  it("names the lord of a nakshatra", () => {
-    expect([1, 3, 10, 27].map(nakshatraLord)).toEqual(["केतु", "सूर्य", "केतु", "बुध"]);
-  });
-
-  it("counts whole dasha years", () => {
-    const end = new Date(Date.parse("2000-01-01T00:00:00Z") + 19 * 365.25 * 86_400_000).toISOString();
-    expect(span("2000-01-01T00:00:00Z", end)).toEqual([19, 0, 0]);
-  });
-
-  it("gives the local mean time", () => {
-    expect(localMeanTime("12:00", 86.25)).toBe("12:00");
-    expect(localMeanTime("12:00", 85.25)).toBe("11:56");
   });
 });

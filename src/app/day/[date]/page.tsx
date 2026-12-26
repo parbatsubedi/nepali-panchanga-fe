@@ -69,7 +69,7 @@ async function DayContent({ params }: Pick<PageProps<"/day/[date]">, "params">) 
       <div className="space-y-10 lg:col-span-8">
         <TithiTimeline panchanga={p} />
         <section>
-          <h2 className="font-heading mb-3 text-2xl tracking-[-0.025em]">पञ्चाङ्ग</h2>
+          <h2 className="font-heading mb-3 text-2xl tracking-tight">पञ्चाङ्ग</h2>
           <table className="w-full text-sm">
             <thead className="sr-only">
               <tr>

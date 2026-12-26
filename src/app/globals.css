@@ -110,17 +110,31 @@
  * keeps its own colours. The printed text is black, headings and rules red, and
  * the birth's own values blue, as if filled in by hand.
  */
+/* The printed china, on its own page: nothing of the site around it. */
+body:has(.china-page) {
+  background: #e9e5df;
+
+  & > header,
+  & > footer {
+    display: none;
+  }
+}
+
+.china-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
 .china {
   --foreground: #1c1410;
-  --border: #b3161b;
-  --primary: #b3161b;
-  --muted-foreground: #5a4a42;
-  position: absolute;
-  top: 0;
-  left: -10000px;
+  --border: #c02a45;
+  --primary: #c02a45;
   width: 150mm;
+  flex: none;
   padding: 4mm;
-  background: #fffdf6;
+  background: #fffdf9;
   color: var(--foreground);
   font-size: 11.5px;
   line-height: 1.6;
@@ -128,24 +142,53 @@
   -webkit-print-color-adjust: exact;
 
   & article {
-    border: 14px solid transparent;
+    border: 12px solid transparent;
+    border-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'36'%20height%3D'36'%3E%3Cdefs%3E%3Cg%20id%3D'f'%20fill%3D'%23c02a45'%3E%3Cpath%20d%3D'M6%201L11%206L6%2011L1%206Z'%20fill%3D'none'%20stroke%3D'%23c02a45'%20stroke-width%3D'1.3'%2F%3E%3Ccircle%20cx%3D'6'%20cy%3D'6'%20r%3D'1.8'%2F%3E%3C%2Fg%3E%3C%2Fdefs%3E%3Cuse%20href%3D'%23f'%20x%3D'0'%20y%3D'0'%2F%3E%3Cuse%20href%3D'%23f'%20x%3D'12'%20y%3D'0'%2F%3E%3Cuse%20href%3D'%23f'%20x%3D'24'%20y%3D'0'%2F%3E%3Cuse%20href%3D'%23f'%20x%3D'0'%20y%3D'12'%2F%3E%3Cuse%20href%3D'%23f'%20x%3D'24'%20y%3D'12'%2F%3E%3Cuse%20href%3D'%23f'%20x%3D'0'%20y%3D'24'%2F%3E%3Cuse%20href%3D'%23f'%20x%3D'12'%20y%3D'24'%2F%3E%3Cuse%20href%3D'%23f'%20x%3D'24'%20y%3D'24'%2F%3E%3C%2Fsvg%3E") 12 round;
+    outline: 1.5px solid var(--border);
+    box-shadow: inset 0 0 0 1.5px var(--border);
     padding: 3mm;
   }
   & .china-deity {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 9mm;
+    justify-content: space-between;
+    padding: 0 6mm;
+  }
+  & .china-swastika {
+    width: 17mm;
+    fill: var(--primary);
+    stroke: var(--primary);
+    stroke-width: 3.5;
 
+    & path {
+      fill: none;
+    }
+    & circle {
+      stroke: none;
+    }
+  }
+  & .china-ribbon {
+    margin: 4mm 0 2mm;
+    border-block: 3px double var(--border);
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  & .china-shlokas {
+    text-align: center;
+    font-weight: 500;
+    color: var(--primary);
   }
   & .china-text {
     margin-top: 3mm;
-    padding-top: 3mm;
     text-align: justify;
+    font-size: 13px;
     line-height: 1.75;
 
     & b {
       font-weight: 600;
+      color: #12307a;
     }
   }
   & table {
@@ -163,108 +206,61 @@
   & th {
     color: var(--primary);
   }
-  & svg {
-    width: 100%;
-  }
-  & footer {
-    margin-top: 4mm;
-    text-align: center;
-
-    & .china-note {
-      margin-top: 3mm;
-      font-size: 9px;
-      color: var(--muted-foreground);
-    }
-  }
-}
-
-/* The china: blue swastika border, green text, red values. */
-.china .china-naya {
-  --foreground: #17602c;
-  --border: #5d86a8;
-  --primary: #c4161c;
-  color: var(--foreground);
-  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='42'%3E%3Cdefs%3E%3Cg id='f'%3E%3Cpath d='M7 2V12M2 7H12M7 2H11M12 7V11M7 12H3M2 7V3' fill='none' stroke='%231f6fae' stroke-width='1.5'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23f' x='0' y='0'/%3E%3Cuse href='%23f' x='0' y='14'/%3E%3Cuse href='%23f' x='0' y='28'/%3E%3Cuse href='%23f' x='14' y='0'/%3E%3Cuse href='%23f' x='14' y='28'/%3E%3Cuse href='%23f' x='28' y='0'/%3E%3Cuse href='%23f' x='28' y='14'/%3E%3Cuse href='%23f' x='28' y='28'/%3E%3C/svg%3E") 14 round;
-  outline: 1px solid var(--border);
-  box-shadow: inset 0 0 0 1px var(--border);
-
-  & b {
-    color: #c4161c;
-  }
-  & .china-frame {
-    border: 1.5px solid #c4161c;
-    outline: 1px solid #c4161c;
-    outline-offset: 2px;
-    margin: 2px;
-    padding: 2mm;
-    text-align: center;
-    color: #c4161c;
-  }
-  & .china-text {
-    border: 0;
-    font-size: 12.5px;
-  }
-  & .china-title {
-    margin: 4mm 0 1.5mm;
-    text-align: center;
-    font-weight: 700;
-    color: #c4161c;
-  }
-  & th {
-    color: #1f5f96;
-  }
-  & .china-red td {
-    color: #c4161c;
-  }
-  & .china-grahas tbody tr:nth-child(odd) {
-    color: #c4161c;
-  }
-  & .china-grahas tbody tr:nth-child(3n) {
-    color: #1f5f96;
+  & td {
+    color: #12307a;
   }
   & .china-squares {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 3mm;
-    margin-top: 4mm;
 
     & svg {
-      --foreground: #c4161c;
-      fill: #c4161c;
+      --foreground: #12307a;
+      width: 100%;
     }
     & figcaption {
-      display: block;
-      width: 22mm;
-      margin: 0 auto 1mm;
-      border-radius: 999px;
-      background: #1f5f96;
-      color: #fff;
+      margin-bottom: 0.5mm;
       text-align: center;
+      font-weight: 700;
+      color: var(--primary);
     }
   }
   & .china-closing {
-    margin-top: 3mm;
-    color: #c4161c;
+    margin-top: 4mm;
+    text-align: center;
+    color: var(--primary);
   }
   & .china-office {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     margin-top: 3mm;
-    border-block: 1px solid var(--border);
-    padding-block: 2mm;
-    color: #1c1410;
+    border: 1px solid var(--border);
+
+    & p {
+      padding: 2mm;
+    }
+    & p + p {
+      border-left: 1px solid var(--border);
+      text-align: center;
+    }
   }
 }
 
 @media print {
-  body:has(> .china) {
+  body:has(.china-page) {
     display: block;
     min-height: 0;
-    background: #fffdf6;
+    background: #fffdf9;
 
-    & > :not(.china) {
-      display: none !important;
+    & > main {
+      max-width: none;
+      padding: 0;
     }
-    & > .china {
-      position: static;
+    & .china-print {
+      display: none;
+    }
+    & .china-page {
+      display: block;
     }
   }
 }
