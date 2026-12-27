@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import type { Calculation, Conversion, Day, Month, Year } from "./types";
+import type { Calculation, Conversion, Day, Month, OfficialDay, Year } from "./types";
 
 const base = () => process.env.API_URL ?? "http://127.0.0.1:8081";
 
@@ -45,4 +45,13 @@ export async function convert(calendar: "ad" | "bs", date: string) {
   "use cache";
   cacheLife("days");
   return get<Conversion>("/calendar/convert", { [calendar]: date });
+}
+
+/** Not cached: an approval should show at once. Missing values are not an error. */
+export async function getOfficialDay(bs: string) {
+  const res = await fetch(new URL(`/api/official/days/${encodeURIComponent(bs)}`, base()), {
+    cache: "no-store",
+    signal: AbortSignal.timeout(15_000),
+  }).catch(() => null);
+  return res?.ok ? ((await res.json()) as { data: OfficialDay }).data : null;
 }

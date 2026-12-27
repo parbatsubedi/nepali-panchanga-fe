@@ -129,8 +129,8 @@ export interface Period extends Name {
   end: string;
 }
 
-export interface GhatiPala {
-  ghati: number;
+export interface GhadiPala {
+  ghadi: number;
   pala: number;
 }
 
@@ -143,9 +143,9 @@ export interface Kundali {
   vimshottari: (Period & { antardasha: Period[] })[];
   sunrise: string;
   sunset: string;
-  ishta_kaal: GhatiPala;
-  dinaman: GhatiPala;
-  udaya: Record<"tithi" | "nakshatra" | "yoga", Element & { ends_after_sunrise: GhatiPala }> & {
+  ishta_kaal: GhadiPala;
+  dinaman: GhadiPala;
+  udaya: Record<"tithi" | "nakshatra" | "yoga", Element & { ends_after_sunrise: GhadiPala }> & {
     next_tithi: Name;
     next_tithi_paksha: Name | null;
     next_nakshatra: Name;
@@ -153,9 +153,24 @@ export interface Kundali {
   tribhagi: Period[];
   yogini: Period[];
   samvatsara: { id: number; name_ne: string };
-  nakshatra_bhukta: GhatiPala;
-  nakshatra_bhabhoga: GhatiPala;
+  nakshatra_bhukta: GhadiPala;
+  nakshatra_bhabhoga: GhadiPala;
   lunar_month: Name & { adhik: boolean };
   bs: BsDate;
   eras: { shaka_samvat: number; nepal_sambat: number };
+}
+
+/** A day of an uploaded panchanga as read, before a person approves it. */
+export interface OfficialRow {
+  date: string;
+  values: Record<string, string>;
+  problems: { field: string; reason: string }[] | null;
+  /** Pictures of the printed values that have a problem. */
+  cells?: Record<string, string>;
+}
+
+export interface OfficialDay {
+  date: string;
+  values: Record<string, string>;
+  as_printed?: boolean;
 }

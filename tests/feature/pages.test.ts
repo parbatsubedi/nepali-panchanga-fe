@@ -73,6 +73,10 @@ describe("pages", () => {
     expect(await page("/kundali/china")).toContain("<title>चिना");
   });
 
+  it("has an upload page for the official panchanga", async () => {
+    expect(await page("/official")).toContain("पञ्चाङ्ग PDF");
+  });
+
   it("converts a BS date", async () => {
     const html = await page("/converter?bs=2083-01-01");
     expect(html).toContain("2026-04-14");

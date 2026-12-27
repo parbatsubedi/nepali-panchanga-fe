@@ -1,4 +1,4 @@
-import type { GhatiPala, Kundali } from "@/lib/api/types";
+import type { GhadiPala, Kundali } from "@/lib/api/types";
 import { dms } from "@/lib/china";
 import type { findCity } from "@/lib/cities";
 import { toNepaliDigits as ne } from "@/lib/format";
@@ -23,7 +23,7 @@ export const marks = ["ल", "सू", "चं", "मं", "बु", "गु", "
 /** A value filled into the fixed text, coloured like a handwritten entry. */
 export const V = ({ children }: { children: React.ReactNode }) => <b>{children}</b>;
 
-export const ghati = (t: GhatiPala) => `${ne(t.ghati)} घ. ${ne(t.pala)} प.`;
+export const ghadi = (t: GhadiPala) => `${ne(t.ghadi)} घ. ${ne(t.pala)} प.`;
 
 /** 27.7172 as २७।४३, degrees and minutes. */
 export const arc = (value: string) => {

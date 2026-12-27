@@ -2,7 +2,7 @@
 import type { Period, Placement } from "@/lib/api/types";
 import { avakahada, ayana, dms, fromMoon, ritu, varga } from "@/lib/china";
 import { clock, toNepaliDigits as ne, weekdaysNe } from "@/lib/format";
-import { arc, blank, ghati, marks, V, type ChinaProps } from "./china-parts";
+import { arc, blank, ghadi, marks, V, type ChinaProps } from "./china-parts";
 import { KundaliChart } from "./kundali-chart";
 
 const Ribbon = ({ children }: { children: string }) => <h3 className="china-ribbon">{children}</h3>;
@@ -89,19 +89,19 @@ export function ChinaSheet({ chart, city, names }: ChinaProps) {
           {lunar.name_ne}
         </V>{" "}
         मासे <V>{udaya.tithi.paksha?.name_ne}</V> पक्षे <V>{weekday}</V> वासरे <V>{udaya.tithi.name_ne}</V> तिथौ{" "}
-        <V>{ghati(udaya.tithi.ends_after_sunrise)}</V> जन्म तिथौ{" "}
+        <V>{ghadi(udaya.tithi.ends_after_sunrise)}</V> जन्म तिथौ{" "}
         <V>
           {tithi.paksha?.name_ne} {tithi.name_ne}
         </V>
-        , <V>{udaya.nakshatra.name_ne}</V> नक्षत्रे <V>{ghati(udaya.nakshatra.ends_after_sunrise)}</V> जन्म नक्षत्रे{" "}
-        <V>{moon.nakshatra.name_ne}</V>, नक्षत्रस्य भुक्त <V>{ghati(chart.nakshatra_bhukta)}</V> भभोग{" "}
-        <V>{ghati(chart.nakshatra_bhabhoga)}</V>, <V>{udaya.yoga.name_ne}</V> योगे{" "}
-        <V>{ghati(udaya.yoga.ends_after_sunrise)}</V> जन्म योगे <V>{panchanga.yoga[0].name_ne}</V> जन्म करणे{" "}
+        , <V>{udaya.nakshatra.name_ne}</V> नक्षत्रे <V>{ghadi(udaya.nakshatra.ends_after_sunrise)}</V> जन्म नक्षत्रे{" "}
+        <V>{moon.nakshatra.name_ne}</V>, नक्षत्रस्य भुक्त <V>{ghadi(chart.nakshatra_bhukta)}</V> भभोग{" "}
+        <V>{ghadi(chart.nakshatra_bhabhoga)}</V>, <V>{udaya.yoga.name_ne}</V> योगे{" "}
+        <V>{ghadi(udaya.yoga.ends_after_sunrise)}</V> जन्म योगे <V>{panchanga.yoga[0].name_ne}</V> जन्म करणे{" "}
         <V>{panchanga.karana[0].name_ne}</V> जायते पञ्चाङ्गम् । अथ सौरमानेन <V>{bs.month_name_ne}</V> मासे
         सूर्यसंक्रमाद् <V>{ne(bs.day)}</V> दिन गते तदनुसार (Date of Birth) तारिका <V>{ne(day)}</V> मास <V>{ne(month)}</V>{" "}
-        सन् <V>{ne(year)}</V>, अत्र <V>{weekday}</V> वासरे श्रीसूर्योदयादिष्ट <V>{ghati(chart.ishta_kaal)}</V> समये (
+        सन् <V>{ne(year)}</V>, अत्र <V>{weekday}</V> वासरे श्रीसूर्योदयादिष्ट <V>{ghadi(chart.ishta_kaal)}</V> समये (
         <V>{ne(hour)}</V> घण्टा <V>{ne(minute)}</V> मिनेट) सूर्योदय <V>{ne(clock(chart.sunrise))}</V> दिनमान{" "}
-        <V>{ghati(chart.dinaman)}</V> तथा जन्म समये <V>{lagna.rashi.name_ne}</V> लग्नोदये{" "}
+        <V>{ghadi(chart.dinaman)}</V> तथा जन्म समये <V>{lagna.rashi.name_ne}</V> लग्नोदये{" "}
         <V>{lagna.navamsa_rashi.name_ne}</V> नवमांशे <V>{moon.rashi.name_ne}</V> राशिगते चन्द्रमसि, एवंविधे
         पञ्चाङ्गशुद्धौ शुभ पुण्य तिथौ शुभ मुहूर्त वेलायां श्रीमद्ब्रह्मणो द्वितीये परार्धे जम्बूद्वीपे भरतखण्डे
         हिमवत्‌दक्षिणपार्श्वे नेपाल देशे <V>{names.address || city.name}</V> स्थाने (अक्षांश <V>{arc(city.lat)}</V> देशान्तर{" "}

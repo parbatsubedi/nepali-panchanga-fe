@@ -30,6 +30,7 @@ Frontend for PatroSetu. Goals and constraints: `requirements.md`. API contract: 
 | Festivals by year | `src/app/festivals/` |
 | AD/BS converter | `src/app/converter/page.tsx` |
 | Birth chart | `src/app/kundali/`, `src/components/{kundali-form,kundali-result,kundali-chart,kundali-china,china-sheet,china-view,china-parts}.tsx`, `public/china/`, `src/lib/{cast-kundali,china}.ts`, print CSS in `globals.css` |
+| Official panchanga upload (`/official`) and its values on the day page | `src/app/official/`, `src/components/{official-upload,official-day}.tsx`, `src/lib/{official,official-fields}.ts` |
 | Layout, fonts, nav, footer notice | `src/app/layout.tsx`, `src/components/site-nav.tsx` |
 | City and method choice (cookies) | `src/lib/{cities,choices,selected,choose}.ts`, `src/components/choice-select.tsx` |
 | Theme tokens, shadcn | `src/app/globals.css`, `src/components/ui/` |

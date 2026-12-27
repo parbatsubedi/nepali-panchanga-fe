@@ -5,6 +5,7 @@ import { CalculationNote } from "@/components/calculation-note";
 import { GrahaTable } from "@/components/graha-table";
 import { DaySummary } from "@/components/day-summary";
 import { Loading } from "@/components/loading";
+import { OfficialDayTable } from "@/components/official-day";
 import { StatusNote } from "@/components/status-note";
 import { TithiTimeline } from "@/components/tithi-timeline";
 import { getDay } from "@/lib/api/client";
@@ -67,6 +68,7 @@ async function DayContent({ params }: Pick<PageProps<"/day/[date]">, "params">) 
         <DaySummary day={day} label="दिन" />
       </aside>
       <div className="space-y-10 lg:col-span-8">
+        <OfficialDayTable date={date} />
         <TithiTimeline panchanga={p} />
         <section>
           <h2 className="font-heading mb-3 text-2xl tracking-tight">पञ्चाङ्ग</h2>

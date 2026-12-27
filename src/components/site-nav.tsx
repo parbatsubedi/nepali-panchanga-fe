@@ -9,6 +9,7 @@ const items = [
   { href: "/festivals", label: "चाडपर्व", match: /^\/festivals/ },
   { href: "/kundali", label: "कुण्डली", match: /^\/kundali/ },
   { href: "/converter", label: "मिति परिवर्तन", match: /^\/converter/ },
+  { href: "/official", label: "आधिकारिक", match: /^\/official/ },
 ];
 
 export function SiteNav() {
