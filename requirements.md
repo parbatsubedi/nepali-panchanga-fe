@@ -1,4 +1,4 @@
-# PatroSetu frontend — requirements
+# NepaliPanchanga frontend — requirements
 
 ## Goals
 - Public Nepali patro: month calendar, day panchanga, festivals by year, AD/BS conversion.

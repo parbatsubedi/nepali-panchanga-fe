@@ -18,7 +18,7 @@ const devanagari = Noto_Sans_Devanagari({ variable: "--font-deva", subsets: ["de
 const devanagariDisplay = Noto_Serif_Devanagari({ variable: "--font-deva-serif", subsets: ["devanagari"] });
 
 export const metadata: Metadata = {
-  title: { default: "नेपाली पात्रो · PatroSetu", template: "%s · PatroSetu" },
+  title: { default: "नेपाली पात्रो · NepaliPanchanga", template: "%s · NepaliPanchanga" },
   description: "Nepali Bikram Sambat calendar with tithi, panchanga, festivals and date conversion.",
 };
 

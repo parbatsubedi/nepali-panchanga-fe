@@ -17,7 +17,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 <!-- END:nextjs-agent-upgrade -->
 
 ## Project
-Frontend for PatroSetu. Goals and constraints: `requirements.md`. API contract: `../nepali-panchanga-be/docs/api/openapi.yaml`.
+Frontend for NepaliPanchanga. Goals and constraints: `requirements.md`. API contract: `../nepali-panchanga-be/docs/api/openapi.yaml`.
 
 ## Feature → File Map
 | Feature | Files |
@@ -39,7 +39,7 @@ Frontend for PatroSetu. Goals and constraints: `requirements.md`. API contract: 
 ## Commands
 - API first: `make up` in `../nepali-panchanga-be` (127.0.0.1:8081). Override with `API_URL`.
 - `npm run dev` · `npm run typecheck` · `npm run lint` · `npm test` (unit) · `npm run test:feature` (build + pages)
-- Image: `docker build -t patrosetu-fe .`; run with `docker run --network host patrosetu-fe`.
+- Image: `docker build -t NepaliPanchanga-fe .`; run with `docker run --network host NepaliPanchanga-fe`.
 
 ## Conventions
 - Tests only under `tests/unit` and `tests/feature`; recorded responses in `tests/fixtures`.

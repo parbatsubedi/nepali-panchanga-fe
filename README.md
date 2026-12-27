@@ -1,6 +1,6 @@
-# PatroSetu — frontend
+# NepaliPanchanga — frontend
 
-Nepali patro, panchanga, festivals and AD/BS conversion, served from the PatroSetu Go API.
+Nepali patro, panchanga, festivals and AD/BS conversion, served from the NepaliPanchanga Go API.
 
 ```sh
 make up                 # in ../nepali-panchanga-be, API on 127.0.0.1:8081
