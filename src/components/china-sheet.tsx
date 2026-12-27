@@ -17,7 +17,16 @@ const Swastika = () => (
   </svg>
 );
 
-/** One dasha: the lords across, then the AD date each period ends, a block to each round. */
+/** A period's length as years, months and days of a 365.25-day year of twelve 30-day months. */
+function span({ start, end }: Period) {
+  const days = Math.round(((Date.parse(end) - Date.parse(start)) / (365.25 * 86_400_000)) * 360);
+  return [Math.floor(days / 360), Math.floor(days / 30) % 12, days % 30];
+}
+
+/**
+ * One dasha: the lords across, then how long each rules (the first, only what is
+ * left after birth), a block to each round.
+ */
 function DashaTable({ periods, columns }: { periods: Period[]; columns: number }) {
   const rounds = Array.from({ length: periods.length / columns }, (_, i) =>
     periods.slice(i * columns, (i + 1) * columns),
@@ -36,7 +45,7 @@ function DashaTable({ periods, columns }: { periods: Period[]; columns: number }
             <tr key={label}>
               <th>{label}</th>
               {round.map((p) => (
-                <td key={p.start}>{ne(p.end.slice(0, 10).split("-")[part])}</td>
+                <td key={p.start}>{ne(String(span(p)[part]))}</td>
               ))}
             </tr>
           ))}
@@ -184,7 +193,7 @@ export function ChinaSheet({ chart, city, names }: ChinaProps) {
           <p>
             पात्रोसेतु
             <br />
-            कम्प्युटर गणनाबाट तयार (ग्रह आधुनिक दृक्, दशा मिति ई.सं.)। प्रयोग गर्नुअघि ज्योतिषीबाट रुजु गराउनुहोस्।
+            कम्प्युटर गणनाबाट तयार (ग्रह आधुनिक दृक्, पञ्चाङ्ग र दशा सूर्यसिद्धान्त)। प्रयोग गर्नुअघि ज्योतिषीबाट रुजु गराउनुहोस्।
           </p>
         </div>
       </footer>
