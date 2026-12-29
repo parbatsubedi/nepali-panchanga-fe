@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { TYPING_LIFE } from "@/lib/chat";
 import type { Account } from "@/lib/secure/account";
 import { ApiError } from "@/lib/secure/api";
 import type { CallSession } from "@/lib/secure/call";
@@ -18,6 +19,9 @@ import { Thread } from "./thread";
 type Tab = "chats" | "groups" | "pujas" | "people";
 type Item = { id: string; title: string; note?: string };
 type Lists = { contacts: Contact[]; devices: Device[]; chats: Item[]; groups: Group[]; pujas: Puja[] };
+/** How long a tab may be hidden before its connection is closed. */
+const HIDDEN_LIMIT = 60_000;
+
 type ActiveCall = { session: CallSession; call: Call; names: Record<string, string>; canEnd: boolean };
 
 const empty: Lists = { contacts: [], devices: [], chats: [], groups: [], pujas: [] };
@@ -50,6 +54,34 @@ export function Workspace({
   const locale = useLocale();
   const day = new Intl.DateTimeFormat(locale === "ne" ? "ne-NP" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
   const activeRef = useRef<ActiveCall | null>(null);
+  const socketRef = useRef<WebSocket | null>(null);
+  /** Who is writing, by conversation. */
+  const [typing, setTyping] = useState<Record<string, string[]>>({});
+  const typingTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+
+  const setWriter = useCallback((conversationId: string, userId: string, on: boolean) => {
+    setTyping((current) => {
+      const others = (current[conversationId] ?? []).filter((id) => id !== userId);
+      return { ...current, [conversationId]: on ? [...others, userId] : others };
+    });
+  }, []);
+
+  /** A writer is forgotten when nothing more is heard from them. */
+  const noteTyping = useCallback(
+    (conversationId: string, userId: string, on: boolean) => {
+      const key = `${conversationId}:${userId}`;
+      clearTimeout(typingTimers.current.get(key));
+      if (on) typingTimers.current.set(key, setTimeout(() => setWriter(conversationId, userId, false), TYPING_LIFE));
+      setWriter(conversationId, userId, on);
+    },
+    [setWriter],
+  );
+
+  const sendTyping = useCallback((conversationId: string, on: boolean) => {
+    const socket = socketRef.current;
+    if (socket?.readyState !== WebSocket.OPEN) return;
+    socket.send(JSON.stringify({ type: "typing", data: { conversation_id: conversationId, active: on } }));
+  }, []);
   const { busy, problem, run } = useAction();
 
   useEffect(() => {
@@ -120,8 +152,11 @@ export function Workspace({
     const current = activeRef.current;
     activeRef.current = null;
     setActive(null);
-    await current?.session.leave();
-  }, []);
+    if (!current) return;
+    await current.session.leave();
+    // The server ends a call that is left with one person; one already over answers 404.
+    await engine.api.post(`/calls/${current.call.id}/leave`).catch(() => {});
+  }, [engine]);
 
   /* The socket only says that something changed; the data is then fetched. */
   useEffect(() => {
@@ -130,14 +165,22 @@ export function Workspace({
     let timer: ReturnType<typeof setTimeout>;
     let stopped = false;
     let delay = 1000;
+    /** Set while a long-hidden tab holds no connection. */
+    let resting = false;
+    let hidden: ReturnType<typeof setTimeout>;
     function connect() {
       socket = new WebSocket(socketUrl);
+      socketRef.current = socket;
       socket.onopen = () => socket.send(JSON.stringify({ type: "auth", data: { token: account.token } }));
       socket.onmessage = (event) => {
         const frame = JSON.parse(event.data as string) as { type: string; data?: unknown };
         if (frame.type === "ready") {
           delay = 1000;
           setOnline(true);
+        }
+        if (frame.type === "typing") {
+          const data = frame.data as { conversation_id: string; user_id: string; active: boolean };
+          noteTyping(data.conversation_id, data.user_id, data.active);
         }
         if (frame.type === "call.ringing") {
           const call = frame.data as Call;
@@ -156,19 +199,37 @@ export function Workspace({
       };
       socket.onclose = () => {
         setOnline(false);
-        if (stopped) return;
+        if (stopped || resting) return;
         void refresh();
         timer = setTimeout(connect, delay);
         delay = Math.min(delay * 2, 30_000);
       };
     }
+    /* Nobody is looking at a hidden tab, so the server need not keep it. A running call stays. */
+    function onVisibility() {
+      clearTimeout(hidden);
+      if (document.visibilityState === "hidden") {
+        hidden = setTimeout(() => {
+          if (activeRef.current) return;
+          resting = true;
+          clearTimeout(timer);
+          socket.close();
+        }, HIDDEN_LIMIT);
+      } else if (resting) {
+        resting = false;
+        connect();
+      }
+    }
     connect();
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       stopped = true;
       clearTimeout(timer);
+      clearTimeout(hidden);
+      document.removeEventListener("visibilitychange", onVisibility);
       socket.close();
     };
-  }, [status, socketUrl, account.token, account.userId, engine, refresh, hangUp]);
+  }, [status, socketUrl, account.token, account.userId, engine, refresh, hangUp, noteTyping]);
 
   useEffect(() => () => void activeRef.current?.session.leave(), []);
 
@@ -413,6 +474,8 @@ export function Workspace({
               puja={lists.pujas.find((puja) => puja.id === selected)}
               contacts={lists.contacts}
               version={version}
+              typing={typing[selected] ?? []}
+              onTyping={(on) => sendTyping(selected, on)}
               inCall={active?.call.conversation_id === selected}
               onBack={() => setSelected("")}
               onCall={startCall}

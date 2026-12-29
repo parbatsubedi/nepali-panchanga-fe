@@ -328,7 +328,9 @@
     "you": "You",
     "unreadable": "This message could not be opened.",
     "write": "Write a message",
-    "send": "Send"
+    "send": "Send",
+    "typing": "{count, plural, one {{names} is typing…} other {{names} are typing…}}",
+    "emoji": "Emoji"
   },
   "call": {
     "label": "Call",
