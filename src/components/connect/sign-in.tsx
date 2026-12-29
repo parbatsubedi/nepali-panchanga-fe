@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Script from "next/script";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { registerGoogle, registerPhone, resetIdentity, signIn, startPhone, type Account } from "@/lib/secure/account";
+import { registerEmail, registerGoogle, resetIdentity, signIn, startEmail, verifyEmail, type Account } from "@/lib/secure/account";
 import { ApiError } from "@/lib/secure/api";
 import type { Store } from "@/lib/secure/store";
 import { Field, Problem, Submit, Tabs, useAction } from "./fields";
@@ -69,6 +69,10 @@ const values = (form: HTMLFormElement) => Object.fromEntries(new FormData(form))
 export function SignIn({ store, base, onDone }: { store: Store; base: string; onDone: (account: Account) => void }) {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [registration, setRegistration] = useState("");
+  // The email code once the server has accepted it, which opens the last step.
+  const [verified, setVerified] = useState("");
+  // The username of an account just made, to sign in with.
+  const [created, setCreated] = useState("");
   const [lost, setLost] = useState(false);
   const [googleToken, setGoogleToken] = useState("");
   const { busy, problem, code, run } = useAction();
@@ -95,20 +99,29 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
         onDone(await registerGoogle(store, base, googleToken, { first_name: entered.first_name, last_name: entered.last_name }));
       } else if (!registration) {
         const phone = entered.phone.replace(/[\s-]/g, "");
-        setRegistration((await startPhone(base, phone, entered.email)).registration_id);
+        setRegistration((await startEmail(base, phone, entered.email)).registration_id);
+      } else if (!verified) {
+        await verifyEmail(base, registration, entered.email_code);
+        setVerified(entered.email_code);
       } else {
-        onDone(
-          await registerPhone(store, base, {
-            registration_id: registration,
-            phone_code: entered.phone_code,
-            email_code: entered.email_code,
-            first_name: entered.first_name,
-            last_name: entered.last_name,
-            password: entered.password,
-          }),
-        );
+        const account = await registerEmail(store, base, {
+          registration_id: registration,
+          email_code: verified,
+          first_name: entered.first_name,
+          last_name: entered.last_name,
+          password: entered.password,
+        });
+        restart();
+        setMode("login");
+        setCreated(account.username);
       }
     });
+
+  const restart = () => {
+    setRegistration("");
+    setVerified("");
+    setGoogleToken("");
+  };
 
   const google = (token: string) =>
     run(async () => {
@@ -146,8 +159,8 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
           value={mode}
           onChange={(value) => {
             setMode(value);
-            setRegistration("");
-            setGoogleToken("");
+            restart();
+            setCreated("");
           }}
           options={[
             { value: "login", label: t("login") },
@@ -156,7 +169,7 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
         />
         {/* Keyed by step, so that nothing typed in one step stays in the next one's fields. */}
         <form
-          key={`${mode}-${registration ? "codes" : googleToken ? "google" : "start"}`}
+          key={`${mode}-${verified ? "details" : registration ? "code" : googleToken ? "google" : "start"}-${created}`}
           className="space-y-4"
           onSubmit={(event) => {
             event.preventDefault();
@@ -165,7 +178,12 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
         >
           {mode === "login" ? (
             <>
-              <Field missing={t("enterIdentifier")} label={t("identifier")} name="identifier" autoComplete="username" invalid={code === "LOGIN_FAILED"} required />
+              {created && (
+                <p role="status" className="text-sm">
+                  {t("created", { username: created })}
+                </p>
+              )}
+              <Field defaultValue={created} missing={t("enterIdentifier")} label={t("identifier")} name="identifier" autoComplete="username" invalid={code === "LOGIN_FAILED"} required />
               <Field label={t("password")} name="password" type="password" missing={t("enterPassword")} autoComplete="current-password" error={on("LOGIN_FAILED")} required />
               <label className="flex items-start gap-2 text-sm text-muted-foreground">
                 <input type="checkbox" className="mt-1" checked={lost} onChange={(event) => setLost(event.target.checked)} />
@@ -179,13 +197,18 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
             </>
           ) : !registration ? (
             <>
+              <p className="text-sm text-muted-foreground">{t("step", { step: 1 })}</p>
               <Field missing={t("enterPhone")} label={t("phone")} name="phone" type="tel" placeholder={t("phonePlaceholder")} autoComplete="tel" pattern="\+[1-9]([\s\-]*[0-9]){7,14}" error={on("INVALID")} required />
               <Field missing={t("enterEmail")} label={t("email")} name="email" type="email" autoComplete="email" error={on("EMAIL_REJECTED")} required />
             </>
+          ) : !verified ? (
+            <>
+              <p className="text-sm text-muted-foreground">{t("step", { step: 2 })}</p>
+              <Field missing={t("enterEmailCode")} label={t("emailCode")} name="email_code" inputMode="numeric" autoComplete="one-time-code" error={on("CODE_INVALID")} required />
+            </>
           ) : (
             <>
-              <Field missing={t("enterPhoneCode")} label={t("phoneCode")} name="phone_code" inputMode="numeric" autoComplete="one-time-code" invalid={code === "CODE_INVALID"} required />
-              <Field missing={t("enterEmailCode")} label={t("emailCode")} name="email_code" inputMode="numeric" error={on("CODE_INVALID")} required />
+              <p className="text-sm text-muted-foreground">{t("step", { step: 3 })}</p>
               <Field missing={t("enterFirstName")} label={t("firstName")} name="first_name" autoComplete="given-name" maxLength={40} required />
               <Field missing={t("enterLastName")} label={t("lastName")} name="last_name" autoComplete="family-name" maxLength={40} required />
               <Field label={t("password")} name="password" type="password" missing={t("choosePassword")} hint={t("passwordHint")} minLength={10} autoComplete="new-password" required />
@@ -194,16 +217,13 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
           <Problem message={placed ? "" : problem} />
           <div className="flex flex-wrap items-center gap-3">
             <Submit busy={busy} className="h-11 flex-1">
-              {mode === "login" ? t("doLogin") : registration || googleToken ? t("create") : t("sendCode")}
+              {mode === "login" ? t("doLogin") : verified || googleToken ? t("create") : registration ? t("verify") : t("sendCode")}
             </Submit>
             {(registration || googleToken) && (
               <Button
                 type="button"
                 variant="ghost"
-                onClick={() => {
-                  setRegistration("");
-                  setGoogleToken("");
-                }}
+                onClick={restart}
               >
                 {t("back")}
               </Button>

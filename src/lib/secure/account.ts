@@ -16,7 +16,7 @@ export type Account = {
   identity?: KeyPair;
 };
 
-type Result = { token: string; user: User; device: Device };
+type Result = { token?: string; user: User; device: Device };
 export type Credential = { identifier: string; password: string } | { id_token: string };
 
 const accountKey = (username: string) => `account:${username}`;
@@ -37,20 +37,21 @@ function newKeys(username: string, identity?: KeyPair) {
 }
 
 async function save(store: Store, result: Result, signing: KeyPair, dh: KeyPair, identity?: KeyPair, identifier?: string) {
+  // Signing up by email returns no token: the keys are kept for the sign-in that follows.
   const account: Account = {
     username: result.user.username,
     userId: result.user.id,
     deviceId: result.device.id,
-    token: result.token,
+    token: result.token ?? "",
     signing,
     dh,
     identity,
   };
   const entries: [string, unknown][] = [
     [accountKey(account.username), account],
-    ["current", account.username],
     [aliasKey(account.username), account.username],
   ];
+  if (account.token) entries.push(["current", account.username]);
   if (identifier) entries.push([aliasKey(identifier), account.username]);
   if (result.user.phone) entries.push([aliasKey(result.user.phone), account.username]);
   await store.write(entries);
@@ -62,8 +63,11 @@ export async function current(store: Store) {
   return username ? store.get<Account>(accountKey(username)) : undefined;
 }
 
-export const startPhone = (base: string, phone: string, email: string) =>
-  createApi(base).post<{ registration_id: string }>("/auth/phone/start", { phone, email });
+export const startEmail = (base: string, phone: string, email: string) =>
+  createApi(base).post<{ registration_id: string }>("/auth/email/start", { phone, email });
+
+export const verifyEmail = (base: string, registration_id: string, email_code: string) =>
+  createApi(base).post("/auth/email/verify", { registration_id, email_code });
 
 type Names = { first_name: string; last_name: string };
 
@@ -84,11 +88,12 @@ async function register(store: Store, base: string, path: string, names: Names, 
   return save(store, result, keys.signing, keys.dh, identity);
 }
 
-export const registerPhone = (
+/** Makes the account without signing in; `signIn` comes next. */
+export const registerEmail = (
   store: Store,
   base: string,
-  form: Names & { registration_id: string; phone_code: string; email_code: string; password: string },
-) => register(store, base, "/auth/phone/register", form, form);
+  form: Names & { registration_id: string; email_code: string; password: string },
+) => register(store, base, "/auth/email/register", form, form);
 
 export const registerGoogle = (store: Store, base: string, idToken: string, names: Names) =>
   register(store, base, "/auth/google/register", names, { id_token: idToken });
