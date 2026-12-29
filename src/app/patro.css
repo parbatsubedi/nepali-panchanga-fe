@@ -1,6 +1,8 @@
 /* NepaliPanchanga components, from the design system. Every colour, radius and family is a token. */
 .np-root{--font-sans:var(--font-geist),var(--font-deva),sans-serif;--font-heading:var(--font-newsreader),var(--font-deva-serif),serif;--font-mono:var(--font-geist-mono),var(--font-deva),monospace}
 .np-root{background:var(--background);color:var(--foreground);font:400 16px/1.65 var(--font-sans);container:np/inline-size;-webkit-font-smoothing:antialiased}
+/* Page sizes grow with the screen and stop at both ends. */
+.np-root{--page:clamp(1240px,100cqw,2400px);--gutter:clamp(16px,10cqw - 96px,160px);--side:clamp(340px,21cqw,460px);--gap:clamp(24px,2cqw,40px);--cell:clamp(104px,6.9cqw,160px)}
 [class^=np-],[class^=np-] *{box-sizing:border-box}
 .np-mono{font-family:var(--font-mono);font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums}
 .np-icon{flex:none;display:block}
@@ -35,7 +37,7 @@
 .np-seg button[aria-pressed=true]{background:var(--background);color:var(--foreground);box-shadow:var(--shadow-rest)}
 
 .np-header{border-bottom:1px solid var(--border);background:var(--background)}
-.np-header>div{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:28px;min-height:64px}
+.np-header>div{max-width:var(--page);margin:0 auto;padding:0 var(--gutter);display:flex;align-items:center;gap:28px;min-height:64px}
 .np-brand{font:600 22px/1.5 var(--font-heading);color:var(--primary);text-decoration:none;white-space:nowrap}
 .np-header nav{display:flex;gap:4px;align-self:stretch}
 .np-header nav a{display:flex;align-items:center;padding:0 12px;font-size:15px;color:var(--muted-foreground);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
@@ -47,8 +49,11 @@
 .np-tabs a[aria-current]{color:var(--primary);font-weight:600}
 
 /* Page layout: lead and side share the left column, main fills the right. One column, lead, main, side, below 1080px. */
-.np-split{display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto 1fr;gap:24px 40px}
+.np-split{display:grid;grid-template-columns:var(--side) minmax(0,1fr);grid-template-rows:auto 1fr;gap:24px var(--gap)}
 .np-split>*{min-width:0}.np-split-lead{grid-area:1/1}.np-split-side{grid-area:2/1}.np-split-main{grid-area:1/2/3/3;display:flex;flex-direction:column;gap:24px}
+/* Two sections side by side once the page is 1600px wide. */
+.np-pair{display:grid;gap:24px var(--gap)}.np-pair>*{min-width:0}
+@container np (min-width:1600px){.np-pair{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .np-pager{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .np-pager h1{margin:0;font:500 38px/1.3 var(--font-heading)}
 .np-pager p{margin:0;color:var(--muted-foreground);font:400 13px/1.5 var(--font-mono)}
@@ -73,7 +78,7 @@
 .np-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:2px solid var(--foreground);font-size:14px;font-weight:500}
 .np-week span{padding:6px 10px}.np-week .is-hol{color:var(--holiday)}
 .np-month li{min-width:0;border-bottom:1px solid var(--border)}
-.np-month a{display:flex;flex-direction:column;height:100%;min-height:104px;padding:6px 10px 8px;color:inherit;text-decoration:none;border-radius:var(--radius-sm);transition:background-color .15s ease-out}
+.np-month a{display:flex;flex-direction:column;height:100%;min-height:var(--cell);padding:6px 10px 8px;color:inherit;text-decoration:none;border-radius:var(--radius-sm);transition:background-color .15s ease-out}
 .np-month a:hover{background:var(--muted)}
 .np-cell-top{display:flex;justify-content:space-between;align-items:baseline}
 .np-cell-top b{font:500 30px/1.35 var(--font-heading)}
@@ -132,7 +137,7 @@
 .np-fix input{font-family:var(--font-mono);font-size:16px}
 
 .np-kundali{margin:0}.np-kundali figcaption{font:500 20px/1.5 var(--font-heading);margin-bottom:8px}
-.np-kundali svg{display:block;width:100%;max-width:440px}
+.np-kundali svg{display:block;width:100%;max-width:680px}
 .np-k-lines{fill:none;stroke:var(--primary);stroke-width:1.5}.np-k-lagna{fill:var(--muted)}
 .np-k-sign{fill:var(--primary);font:500 12px var(--font-sans)}.np-k-graha{fill:var(--foreground);font:500 15px var(--font-sans)}
 

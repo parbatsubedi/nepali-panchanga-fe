@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ConverterPage(props: PageProps<"/[lang]/converter">) {
   const t = await getTranslations("converter");
   return (
-    <div className="mx-auto flex max-w-[980px] flex-col gap-6">
+    <div className="mx-auto flex max-w-[clamp(980px,60cqw,1300px)] flex-col gap-6">
       <h1 className="np-h1">{t("title")}</h1>
       <Suspense fallback={<Loading />}>
         <Converter searchParams={props.searchParams} />

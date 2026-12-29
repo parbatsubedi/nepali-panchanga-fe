@@ -67,9 +67,9 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
                 </div>
               </div>
             </header>
-            <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 pt-8 pb-14 sm:px-6">{children}</main>
+            <main className="mx-auto w-full max-w-(--page) flex-1 px-(--gutter) pt-8 pb-14">{children}</main>
             <footer className="border-t">
-              <p className="mx-auto max-w-[1240px] px-4 py-4 text-center text-sm text-muted-foreground sm:px-6">{t("footer")}</p>
+              <p className="mx-auto max-w-(--page) px-(--gutter) py-4 text-center text-sm text-muted-foreground">{t("footer")}</p>
             </footer>
             <Suspense>
               <SiteNav tabs />

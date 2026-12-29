@@ -33,7 +33,7 @@ async function Festivals({ params, searchParams }: Pick<PageProps<"/[lang]/festi
     [t("wholeYear"), `/festivals/${data.year}?view=all`, all],
   ] as const;
   return (
-    <div className="mx-auto flex max-w-[820px] flex-col gap-6">
+    <div className="mx-auto flex max-w-[clamp(820px,55cqw,1200px)] flex-col gap-6">
       <Pager
         title={t("title", { year: localDigits(data.year, lang) })}
         sub={data.months?.length ? `${data.months[0].start_ad} – ${data.months.at(-1)?.end_ad}` : undefined}
