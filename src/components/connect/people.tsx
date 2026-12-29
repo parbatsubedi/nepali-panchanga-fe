@@ -1,5 +1,6 @@
 "use client";
 
+import { MessageCircle, Search, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,8 @@ import { deviceRecordBytes, safetyCode, sign } from "@/lib/secure/protocol";
 import type { Contact, Device } from "@/lib/secure/types";
 import { nameOf } from "@/lib/chat";
 import { Avatar } from "./avatar";
+import { Dialog } from "./dialog";
+import { UserSearch } from "./user-search";
 import { Field, Problem, Submit, useAction } from "./fields";
 
 export const deviceCode = (signingKey: string | Uint8Array, dhKey: string | Uint8Array) =>
@@ -33,7 +36,8 @@ export function People({
   onChat: (username: string) => void;
   me?: { username: string; first_name: string; last_name: string };
 }) {
-  const [sent, setSent] = useState(false);
+  const [searching, setSearching] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<Contact | null>(null);
   const { busy, problem, run } = useAction();
   const t = useTranslations("people");
   const act = (work: () => Promise<unknown>) =>
@@ -71,52 +75,68 @@ export function People({
         </form>
       )}
       <form
-        className="flex items-end gap-2"
+        className="flex items-start gap-2"
         onSubmit={(event) => {
           event.preventDefault();
-          const form = event.currentTarget;
-          void act(async () => {
-            await engine.api.post("/contacts", { username: String(new FormData(form).get("username")).trim() });
-            form.reset();
-            setSent(true);
-          });
+          setSearching(String(new FormData(event.currentTarget).get("query")));
         }}
       >
         <div className="flex-1">
-          <Field label={t("addByName")} name="username" autoComplete="off" required />
+          <Field label={t("search")} name="query" autoComplete="off" minLength={3} hint={t("searchShort")} maxLength={60} required />
         </div>
-        <Submit busy={busy}>{t("add")}</Submit>
+        <Button type="submit" size="icon-lg" className="mt-6 size-11" aria-label={t("search")}>
+          <Search />
+        </Button>
       </form>
-      <p role="status" className="text-sm text-muted-foreground">
-        {sent ? t("sent") : ""}
-      </p>
+      {searching !== null && <UserSearch engine={engine} query={searching} reload={reload} onChat={onChat} onClose={() => setSearching(null)} />}
+      <p className="text-sm tabular-nums text-muted-foreground">{t("count", { count: contacts.filter((contact) => contact.status === "accepted").length })}</p>
       <Problem message={problem} />
       {contacts.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("none")}</p>
       ) : (
         <ul className="divide-y">
           {contacts.map((contact) => (
-            <li key={contact.user_id} className="flex flex-wrap items-center gap-2 py-2">
-              <Avatar name={nameOf(contact)} />
-              <span className="mr-auto">
-                {nameOf(contact)}
-                <span className="block text-xs text-muted-foreground">@{contact.username}</span>
+            <li key={contact.user_id} className="flex items-center gap-2 py-2">
+              <Avatar initials={contact.initials} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate">{nameOf(contact)}</span>
+                <span className="block truncate text-xs text-muted-foreground">@{contact.username}</span>
               </span>
               {contact.status === "incoming" && (
                 <Button onClick={() => act(() => engine.api.post(`/contacts/${contact.user_id}/accept`))}>{t("accept")}</Button>
               )}
               {contact.status === "outgoing" && <span className="text-xs text-muted-foreground">{t("waiting")}</span>}
               {contact.status === "accepted" && (
-                <Button variant="outline" onClick={() => onChat(contact.username)}>
-                  {t("chat")}
+                <Button variant="ghost" size="icon-lg" aria-label={t("chatNamed", { name: nameOf(contact) })} onClick={() => onChat(contact.username)}>
+                  <MessageCircle />
                 </Button>
               )}
-              <Button variant="ghost" aria-label={t("removeNamed", { name: nameOf(contact) })} onClick={() => act(() => engine.api.remove(`/contacts/${contact.user_id}`))}>
-                {t("remove")}
+              <Button variant="ghost" size="icon-lg" className="text-destructive" aria-label={t("removeNamed", { name: nameOf(contact) })} onClick={() => setRemoving(contact)}>
+                <Trash2 />
               </Button>
             </li>
           ))}
         </ul>
+      )}
+      {/* Removing is asked about first: the other person has to agree to come back. */}
+      {removing && (
+        <Dialog label={t("remove")} onClose={() => setRemoving(null)}>
+          <p className="mb-4">{t("confirmRemove", { name: nameOf(removing) })}</p>
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" autoFocus onClick={() => setRemoving(null)}>
+              {t("keep")}
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                setRemoving(null);
+                void act(() => engine.api.remove(`/contacts/${removing.user_id}`));
+              }}
+            >
+              {t("remove")}
+            </Button>
+          </div>
+        </Dialog>
       )}
       {pending.length > 0 && (
         <section className="space-y-2 border-t pt-4">

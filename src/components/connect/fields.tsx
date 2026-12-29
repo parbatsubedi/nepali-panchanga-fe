@@ -6,24 +6,68 @@ import { useId, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ApiError } from "@/lib/secure/api";
 import { useExplain } from "./copy";
 
-export function Field({ label, hint, type, ...props }: React.ComponentProps<"input"> & { label: string; hint?: string }) {
+/** A labelled input. What is wrong with it is said under it, with its border and label red. */
+export function Field({
+  label,
+  hint,
+  type,
+  error,
+  invalid,
+  patternError,
+  ...props
+}: React.ComponentProps<"input"> & { label: string; hint?: string; error?: string; invalid?: boolean; patternError?: string }) {
   const id = useId();
   const t = useTranslations("connect");
   const [shown, setShown] = useState(false);
+  // The browser's own check, and whether the reader has typed since being told.
+  const [refused, setRefused] = useState("");
+  const [edited, setEdited] = useState(false);
+  const [given, setGiven] = useState(error);
+  if (given !== error) {
+    setGiven(error);
+    setEdited(false);
+  }
   const secret = type === "password";
+  const message = refused || (edited ? "" : error);
+  const wrong = !!message || (!!invalid && !edited);
+  const said = [message && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(" ");
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-sm font-medium">
+      <label htmlFor={id} className={`block text-sm font-medium ${wrong ? "text-destructive" : ""}`}>
         {label}
       </label>
       <div className="relative">
         <Input
           id={id}
           type={secret && shown ? "text" : type}
-          aria-describedby={hint ? `${id}-hint` : undefined}
+          aria-invalid={wrong || undefined}
+          aria-describedby={said || undefined}
           className={secret ? "h-11 pr-12" : "h-11"}
+          onInvalid={(event) => {
+            // Said here rather than in the browser's bubble.
+            event.preventDefault();
+            const input = event.currentTarget;
+            const { validity } = input;
+            setRefused(
+              validity.valueMissing
+                ? t("required")
+                : validity.typeMismatch
+                  ? t("invalidEmail")
+                  : validity.patternMismatch
+                    ? (patternError ?? t("invalidPhone"))
+                    : validity.tooShort
+                      ? (hint ?? input.validationMessage)
+                      : input.validationMessage,
+            );
+            if (input.form?.querySelector("input:invalid") === input) input.focus();
+          }}
+          onInput={() => {
+            setRefused("");
+            setEdited(true);
+          }}
           {...props}
         />
         {secret && (
@@ -38,7 +82,12 @@ export function Field({ label, hint, type, ...props }: React.ComponentProps<"inp
           </button>
         )}
       </div>
-      {hint && (
+      {message && (
+        <p id={`${id}-error`} role="alert" className="text-sm text-destructive">
+          {message}
+        </p>
+      )}
+      {hint && message !== hint && (
         <p id={`${id}-hint`} className="text-xs text-muted-foreground">
           {hint}
         </p>
@@ -60,18 +109,22 @@ export function useAction() {
   const explain = useExplain();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  // The server's code, by which a form puts the message on the right field.
+  const [code, setCode] = useState("");
   async function run(work: () => Promise<unknown>) {
     setBusy(true);
     setProblem("");
+    setCode("");
     try {
       await work();
     } catch (error) {
       setProblem(explain(error));
+      setCode(error instanceof ApiError ? error.code : "");
     } finally {
       setBusy(false);
     }
   }
-  return { busy, problem, run };
+  return { busy, problem, code, run };
 }
 
 export function Submit({ busy, children, ...props }: React.ComponentProps<typeof Button> & { busy: boolean }) {

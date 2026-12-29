@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { ConverterForm } from "@/components/converter-form";
 import { Link } from "@/i18n/navigation";
 import { Loading } from "@/components/loading";
 import { MoonPhase } from "@/components/moon-phase";
@@ -44,25 +45,9 @@ async function Converter({ searchParams }: Pick<PageProps<"/[lang]/converter">, 
           <Link href="/converter?from=bs" aria-current={from === "bs" ? "true" : undefined}>{t("fromBs")}</Link>
           <Link href="/converter?from=ad" aria-current={from === "ad" ? "true" : undefined}>{t("fromAd")}</Link>
         </nav>
-        {/* A plain GET form: it works without JavaScript and gives a shareable link. */}
-        <form key={from} action={`/${lang}/converter`} className="flex w-full flex-col items-start gap-[18px]">
-          <div className="np-field w-full">
-            <label htmlFor="date">{t(from)}</label>
-            {from === "bs" ? (
-              <input id="date" name="bs" defaultValue={bs} placeholder="2083-01-01" pattern="\d{4}-\d{2}-\d{2}" required />
-            ) : (
-              <input id="date" name="ad" type="date" defaultValue={ad} required />
-            )}
-          </div>
-          <button className="np-btn np-btn--primary np-btn--md">{t(from === "bs" ? "toAd" : "toBs")}</button>
-        </form>
+        <ConverterForm key={`${from}-${input?.[1]}`} lang={lang} from={from} value={from === "bs" ? bs : ad} refused={!!input && !result} />
       </div>
       <div aria-live="polite" className="min-w-0 flex-[2_1_420px]">
-        {input && !result && (
-          <p role="alert" className="np-note np-note--error">
-            {t("invalid")}
-          </p>
-        )}
         {result && (
           <div className="flex flex-col items-start gap-4 border-t-2 border-foreground pt-4">
             <div className="flex w-full items-start justify-between gap-4">

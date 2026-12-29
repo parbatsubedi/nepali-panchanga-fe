@@ -292,7 +292,10 @@
     "pointPrivate": "Messages are encrypted on your device; the server cannot read them",
     "firstName": "First name",
     "lastName": "Last name",
-    "exited": "{name} exited the call"
+    "exited": "{name} exited the call",
+    "required": "Fill this in",
+    "invalidEmail": "Enter a valid email address",
+    "invalidPhone": "Enter the number with its country code, like +9779812345678"
   },
   "people": {
     "addByName": "Add by username",
@@ -310,7 +313,16 @@
     "fromFirst": "Approve it from the device that created the account.",
     "firstName": "First name",
     "lastName": "Last name",
-    "saveName": "Save name"
+    "saveName": "Save name",
+    "search": "Search name or username",
+    "searchShort": "At least 3 letters",
+    "noMatch": "No one found.",
+    "close": "Close",
+    "addNamed": "Add {name}",
+    "chatNamed": "Chat with {name}",
+    "confirmRemove": "Are you sure you want to remove {name}?",
+    "keep": "Keep",
+    "count": "{count, plural, =0 {No saved contacts} one {1 saved contact} other {{count} saved contacts}}"
   },
   "thread": {
     "makeCohost": "Make co-host",

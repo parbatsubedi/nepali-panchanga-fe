@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Users } from "lucide-react";
 import { Avatar } from "./avatar";
 import { Button } from "@/components/ui/button";
 import { TYPING_LIFE, nameOf } from "@/lib/chat";
@@ -17,8 +18,8 @@ import { Field, Problem, Submit, Tabs, useAction } from "./fields";
 import { deviceCode, People } from "./people";
 import { Thread } from "./thread";
 
-type Tab = "chats" | "groups" | "pujas" | "people";
-type Item = { id: string; title: string; note?: string; username?: string };
+type Tab = "chats" | "pujas" | "people";
+type Item = { id: string; title: string; note?: string; username?: string; initials?: string };
 type Me = { username: string; first_name: string; last_name: string };
 type Lists = { me?: Me; contacts: Contact[]; devices: Device[]; chats: Item[]; groups: Group[]; pujas: Puja[] };
 /** How long a tab may be hidden before its connection is closed. */
@@ -45,6 +46,7 @@ export function Workspace({
   const [status, setStatus] = useState<"loading" | "pending" | "active">("loading");
   const [lists, setLists] = useState<Lists>(empty);
   const [tab, setTab] = useState<Tab>("chats");
+  const [grouping, setGrouping] = useState(false);
   const [selected, setSelected] = useState("");
   const [version, setVersion] = useState(0);
   const [active, setActive] = useState<ActiveCall | null>(null);
@@ -92,6 +94,7 @@ export function Workspace({
     socket.send(JSON.stringify({ type: "typing", data: { conversation_id: conversationId, active: on } }));
   }, []);
   const { busy, problem, run } = useAction();
+  const joining = useAction();
 
   useEffect(() => {
     activeRef.current = active;
@@ -111,7 +114,7 @@ export function Workspace({
         .map(async (conversation) => {
           const roster = await engine.roster(conversation.id);
           const other = roster.members.find((member) => member.user_id !== account.userId);
-          return { id: conversation.id, title: other ? nameOf(other) : "?", username: other?.username };
+          return { id: conversation.id, title: other ? nameOf(other) : "?", username: other?.username, initials: other?.initials };
         }),
     );
     setLists({ me: me.user, contacts, devices: me.devices, chats, groups, pujas });
@@ -282,17 +285,17 @@ export function Workspace({
     );
   }
 
+  // Chats holds every conversation, one to one and group alike.
+  const groups: Item[] = lists.groups.map((group) => ({ id: group.id, title: group.name, initials: group.initials }));
   const items: Item[] =
     tab === "chats"
-      ? lists.chats
-      : tab === "groups"
-        ? lists.groups.map((group) => ({ id: group.id, title: group.name }))
-        : lists.pujas.map((puja) => ({
+      ? [...lists.chats, ...groups]
+      : lists.pujas.map((puja) => ({
             id: puja.id,
             title: puja.title,
             note: puja.status === "ended" ? t("ended") : day.format(new Date(puja.starts_at)),
           }));
-  const all = [...lists.chats, ...lists.groups.map((group) => ({ id: group.id, title: group.name })), ...lists.pujas];
+  const all = [...lists.chats, ...groups, ...lists.pujas];
   const title = all.find((item) => item.id === selected)?.title;
   const waiting =
     lists.contacts.filter((contact) => contact.status === "incoming").length +
@@ -361,7 +364,6 @@ export function Workspace({
             onChange={setTab}
             options={[
               { value: "chats", label: t("chats") },
-              { value: "groups", label: t("groups") },
               { value: "pujas", label: t("pujas") },
               { value: "people", label: t("people"), badge: waiting },
             ]}
@@ -385,7 +387,6 @@ export function Workspace({
               {items.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   {tab === "chats" && t("noChats")}
-                  {tab === "groups" && t("noGroups")}
                   {tab === "pujas" && t("noPujas")}
                 </p>
               ) : (
@@ -398,7 +399,7 @@ export function Workspace({
                         onClick={() => setSelected(item.id)}
                         className="flex min-h-12 w-full items-center gap-3 px-2 py-1.5 text-left outline-none transition-colors duration-150 ease-out hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-current:bg-muted"
                       >
-                        <Avatar name={item.title} />
+                        <Avatar initials={item.initials} />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate">{item.title}</span>
                           {item.username && <span className="block truncate text-xs text-muted-foreground">@{item.username}</span>}
@@ -409,7 +410,12 @@ export function Workspace({
                   ))}
                 </ul>
               )}
-              {tab === "groups" && (
+              {tab === "chats" && (
+                <Button variant="ghost" aria-expanded={grouping} onClick={() => setGrouping(!grouping)}>
+                  <Users /> {t("createGroup")}
+                </Button>
+              )}
+              {tab === "chats" && grouping && (
                 <form
                   className="space-y-3 border-t pt-3"
                   onSubmit={(event) => {
@@ -419,6 +425,7 @@ export function Workspace({
                     void run(async () => {
                       await open("/groups", { name: data.get("name"), users: data.getAll("users") });
                       form.reset();
+                      setGrouping(false);
                     });
                   }}
                 >
@@ -440,20 +447,20 @@ export function Workspace({
               {tab === "pujas" && (
                 <div className="space-y-4 border-t pt-3">
                   <form
-                    className="flex items-end gap-2"
+                    className="flex items-start gap-2 [&>button]:mt-6 [&>button]:h-11"
                     onSubmit={(event) => {
                       event.preventDefault();
                       const form = event.currentTarget;
-                      void run(async () => {
+                      void joining.run(async () => {
                         await open("/pujas/join", { code: String(new FormData(form).get("code")).trim() });
                         form.reset();
                       });
                     }}
                   >
                     <div className="flex-1">
-                      <Field label={t("inviteCode")} name="code" autoComplete="off" required />
+                      <Field label={t("inviteCode")} name="code" autoComplete="off" error={joining.problem} required />
                     </div>
-                    <Submit busy={busy}>{t("join")}</Submit>
+                    <Submit busy={joining.busy}>{t("join")}</Submit>
                   </form>
                   <form
                     className="space-y-3 border-t pt-3"
