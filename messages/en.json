@@ -143,7 +143,9 @@
     "dayLink": "Panchanga of this day",
     "fromBs": "From BS to AD",
     "fromAd": "From AD to BS",
-    "which": "Convert from"
+    "which": "Convert from",
+    "enterDate": "Enter a date",
+    "chooseDate": "Choose a date"
   },
   "kundali": {
     "calendar": "Calendar",
@@ -174,7 +176,9 @@
     "view": "What to show",
     "tabChart": "Charts",
     "tabGraha": "Grahas",
-    "tabDasha": "Dasha"
+    "tabDasha": "Dasha",
+    "enterDate": "Enter your birth date",
+    "enterTime": "Choose your birth time"
   },
   "china": {
     "title": "China (horoscope scroll)",
@@ -293,9 +297,21 @@
     "firstName": "First name",
     "lastName": "Last name",
     "exited": "{name} exited the call",
-    "required": "Fill this in",
-    "invalidEmail": "Enter a valid email address",
-    "invalidPhone": "Enter the number with its country code, like +9779812345678"
+    "invalidEmail": "Enter a valid email",
+    "invalidPhone": "Add the country code, like +977",
+    "enterIdentifier": "Enter your username or number",
+    "enterPassword": "Enter your password",
+    "choosePassword": "Choose a password",
+    "enterPhone": "Enter your mobile number",
+    "enterEmail": "Enter your email",
+    "enterPhoneCode": "Enter the SMS code",
+    "enterEmailCode": "Enter the email code",
+    "enterFirstName": "Enter your first name",
+    "enterLastName": "Enter your last name",
+    "enterGroupName": "Enter a group name",
+    "enterInvite": "Enter the invite code",
+    "enterPujaName": "Enter the puja name",
+    "choosePujaTime": "Choose the date and time"
   },
   "people": {
     "addByName": "Add by username",
