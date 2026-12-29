@@ -101,27 +101,29 @@ async function DayContent({ params }: Pick<PageProps<"/[lang]/day/[date]">, "par
             <p className="np-muted mt-2">{t("endedBeforeSunrise", { tithi: dayTithi.name })}</p>
           )}
         </section>
-        <section>
-          <h2 className="np-h2">{t("panchanga")}</h2>
-          <ElementTable panchanga={p} official={official} />
-          {official && (
-            <>
-              <div className="mt-4">
-                <FactList
-                  items={(["dinaman", "sunrise", "sunset"] as const).map(
-                    (field) => [labels(field), shown(official.values[field] ?? "", form("wholeDay"))] as const,
-                  )}
-                />
-              </div>
-              <p className="np-muted mt-2">{t("officialNote")}</p>
-            </>
-          )}
-        </section>
-        <section>
-          <h2 className="np-h2">{g("title")}</h2>
-          <GrahaTable grahas={p.grahas_at_sunrise} />
-          <p className="np-muted mt-3">{g("note")}</p>
-        </section>
+        <div className={official ? "flex flex-col gap-6" : "np-pair"}>
+          <section>
+            <h2 className="np-h2">{t("panchanga")}</h2>
+            <ElementTable panchanga={p} official={official} />
+            {official && (
+              <>
+                <div className="mt-4">
+                  <FactList
+                    items={(["dinaman", "sunrise", "sunset"] as const).map(
+                      (field) => [labels(field), shown(official.values[field] ?? "", form("wholeDay"))] as const,
+                    )}
+                  />
+                </div>
+                <p className="np-muted mt-2">{t("officialNote")}</p>
+              </>
+            )}
+          </section>
+          <section>
+            <h2 className="np-h2">{g("title")}</h2>
+            <GrahaTable grahas={p.grahas_at_sunrise} />
+            <p className="np-muted mt-3">{g("note")}</p>
+          </section>
+        </div>
         <section>
           <h2 className="np-h2">{t("degrees")}</h2>
           <FactList items={sky.map(([term, value]) => [term, `${value.toFixed(4)}°`] as const)} />
