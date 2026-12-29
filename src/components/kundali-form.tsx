@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { castKundali, type KundaliState } from "@/lib/cast-kundali";
+import { Field } from "./connect/fields";
 import { KundaliResult } from "./kundali-result";
 import { PlaceFields, type PlaceState } from "./place-fields";
 
@@ -37,13 +38,20 @@ export function KundaliForm({ initial }: { initial: PlaceState }) {
               </label>
             ))}
           </fieldset>
-          <div className="np-field w-full">
-            <label htmlFor="birth-date">{t("date")}</label>
-            <input id="birth-date" name="date" required pattern="\d{4}-\d{2}-\d{2}" placeholder="2056-12-25" defaultValue={v.date} />
+          <div className="w-full">
+            <Field
+              label={t("date")}
+              name="date"
+              required
+              pattern="\d{4}-\d{2}-\d{2}"
+              patternError={t("invalid")}
+              error={state.error === "invalid" ? t("invalid") : undefined}
+              placeholder="2056-12-25"
+              defaultValue={v.date}
+            />
           </div>
-          <div className="np-field w-full">
-            <label htmlFor="birth-time">{t("time")}</label>
-            <input id="birth-time" name="time" type="time" required defaultValue={v.time} />
+          <div className="w-full">
+            <Field label={t("time")} name="time" type="time" required defaultValue={v.time} />
           </div>
           <PlaceFields initial={where} name="place" onState={setWhere} />
           <button disabled={pending} className="np-btn np-btn--primary np-btn--md">
@@ -53,7 +61,7 @@ export function KundaliForm({ initial }: { initial: PlaceState }) {
         </form>
       </div>
       <div className="np-split-main" aria-live="polite">
-        {state.error && (
+        {state.error && state.error !== "invalid" && (
           <p role="alert" className="np-note np-note--error">
             {t(state.error)}
           </p>

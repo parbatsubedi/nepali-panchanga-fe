@@ -248,7 +248,7 @@ export function Thread({
               >
                 {showsHeader(messages[index - 1], message) && (
                   <p className="text-xs text-muted-foreground">
-                    {!message.mine && <Avatar name={name} className="mr-2 size-7 align-middle text-xs" />}
+                    {!message.mine && <Avatar initials={writer?.initials} className="mr-2 size-7 align-middle text-xs" />}
                     {message.mine ? t("you") : name} · <time className="tabular-nums">{clock.format(new Date(message.sentAt))}</time>
                   </p>
                 )}

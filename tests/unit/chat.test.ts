@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { showsHeader, initials, nameOf } from "../../src/lib/chat";
+import { showsHeader, nameOf } from "../../src/lib/chat";
 
 const at = (senderUserId: string, minute: number) => ({
   senderUserId,
@@ -13,10 +13,7 @@ describe("showsHeader", () => {
   it("names a new writer at once", () => expect(showsHeader(at("a", 0), at("b", 0))).toBe(true));
 });
 
-it("names people and takes their initials, in either script", () => {
+it("names people by full name, else by username", () => {
   expect(nameOf({ username: "sita", full_name: "" })).toBe("sita");
   expect(nameOf({ username: "sita", full_name: "Sita Rai" })).toBe("Sita Rai");
-  expect(initials("Parbat Subedi")).toBe("PS");
-  expect(initials("app_one")).toBe("AO");
-  expect(initials("सीता राई")).toBe("सीरा");
 });

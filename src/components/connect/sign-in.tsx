@@ -71,7 +71,11 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
   const [registration, setRegistration] = useState("");
   const [lost, setLost] = useState(false);
   const [googleToken, setGoogleToken] = useState("");
-  const { busy, problem, run } = useAction();
+  const { busy, problem, code, run } = useAction();
+  // What the server refused belongs to a field where there is one.
+  const on = (...codes: string[]) => (codes.includes(code) ? problem : undefined);
+  const placed =
+    mode === "login" ? code === "LOGIN_FAILED" : registration ? code === "CODE_INVALID" : !googleToken && (code === "EMAIL_REJECTED" || code === "INVALID");
   const t = useTranslations("connect");
 
   const login = (form: HTMLFormElement) =>
@@ -161,8 +165,8 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
         >
           {mode === "login" ? (
             <>
-              <Field label={t("identifier")} name="identifier" autoComplete="username" required />
-              <Field label={t("password")} name="password" type="password" autoComplete="current-password" required />
+              <Field label={t("identifier")} name="identifier" autoComplete="username" invalid={code === "LOGIN_FAILED"} required />
+              <Field label={t("password")} name="password" type="password" autoComplete="current-password" error={on("LOGIN_FAILED")} required />
               <label className="flex items-start gap-2 text-sm text-muted-foreground">
                 <input type="checkbox" className="mt-1" checked={lost} onChange={(event) => setLost(event.target.checked)} />
                 <span>{t("lost")}</span>
@@ -175,19 +179,19 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
             </>
           ) : !registration ? (
             <>
-              <Field label={t("phone")} name="phone" type="tel" placeholder={t("phonePlaceholder")} autoComplete="tel" required />
-              <Field label={t("email")} name="email" type="email" autoComplete="email" required />
+              <Field label={t("phone")} name="phone" type="tel" placeholder={t("phonePlaceholder")} autoComplete="tel" pattern="\+[1-9]([\s\-]*[0-9]){7,14}" error={on("INVALID")} required />
+              <Field label={t("email")} name="email" type="email" autoComplete="email" error={on("EMAIL_REJECTED")} required />
             </>
           ) : (
             <>
-              <Field label={t("phoneCode")} name="phone_code" inputMode="numeric" autoComplete="one-time-code" required />
-              <Field label={t("emailCode")} name="email_code" inputMode="numeric" required />
+              <Field label={t("phoneCode")} name="phone_code" inputMode="numeric" autoComplete="one-time-code" invalid={code === "CODE_INVALID"} required />
+              <Field label={t("emailCode")} name="email_code" inputMode="numeric" error={on("CODE_INVALID")} required />
               <Field label={t("firstName")} name="first_name" autoComplete="given-name" maxLength={40} required />
               <Field label={t("lastName")} name="last_name" autoComplete="family-name" maxLength={40} required />
               <Field label={t("password")} name="password" type="password" hint={t("passwordHint")} minLength={10} autoComplete="new-password" required />
             </>
           )}
-          <Problem message={problem} />
+          <Problem message={placed ? "" : problem} />
           <div className="flex flex-wrap items-center gap-3">
             <Submit busy={busy} className="h-11 flex-1">
               {mode === "login" ? t("doLogin") : registration || googleToken ? t("create") : t("sendCode")}
