@@ -4,7 +4,6 @@
     "title": "Nepali Panchanga",
     "description": "Nepali Bikram Sambat calendar with tithi, panchanga, festivals and date conversion.",
     "footer": "All dates, tithis and festivals are calculated; they are not checked against an official panchanga.",
-    "place": "Place",
     "method": "Method",
     "language": "Language",
     "loading": "Loading…",
@@ -365,22 +364,6 @@
     "noCamera": "No camera or microphone was found.",
     "generic": "That did not work. Check your connection and try again."
   },
-  "cities": {
-    "kathmandu": "Kathmandu",
-    "pokhara": "Pokhara",
-    "biratnagar": "Biratnagar",
-    "birgunj": "Birgunj",
-    "bharatpur": "Bharatpur",
-    "butwal": "Butwal",
-    "dharan": "Dharan",
-    "ilam": "Ilam",
-    "janakpur": "Janakpur",
-    "hetauda": "Hetauda",
-    "nepalgunj": "Nepalgunj",
-    "surkhet": "Surkhet",
-    "dhangadhi": "Dhangadhi",
-    "mahendranagar": "Mahendranagar"
-  },
   "methods": {
     "surya": "Traditional",
     "drik": "Drik (modern)"
@@ -424,5 +407,14 @@
     "added": "{username} is now an administrator.",
     "removed": "{username} is no longer an administrator.",
     "title": "Admin"
+  },
+  "places": {
+    "title": "Choose a place",
+    "province": "Province",
+    "district": "District",
+    "localLevel": "Municipality",
+    "use": "Use this place",
+    "cancel": "Cancel",
+    "change": "Place: {place}. Change it"
   }
 }

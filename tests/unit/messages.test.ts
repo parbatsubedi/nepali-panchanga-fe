@@ -16,8 +16,8 @@ const sources = (dir: string): string[] =>
     entry.isDirectory() ? sources(join(dir, entry.name)) : /\.tsx?$/.test(entry.name) ? [join(dir, entry.name)] : [],
   );
 
-// Data, not wording: the name syllables of each nakshatra and the letters that choose a varga.
-const data = /lib\/china\.ts$/;
+// Data, not wording: nakshatra syllables, varga letters, and the default place’s own name.
+const data = /lib\/(china|places)\.ts$/;
 const attributes = /^(aria-label|alt|hint|label|placeholder|title)$/;
 
 /** Text a reader would see that is written into the code instead of the message files. */

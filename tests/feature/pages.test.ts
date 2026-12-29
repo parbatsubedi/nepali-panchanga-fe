@@ -9,8 +9,9 @@ const fixture = (name: string) => readFileSync(new URL(`../fixtures/${name}.json
 const routes: Record<string, Buffer> = {
   "/api/patro/day?bs=2083-07-22": fixture("day-2083-07-22"),
   "/api/patro/day?bs=2083-07-22&method=drik": fixture("day-2083-07-22-drik"),
-  "/api/patro/day?bs=2083-07-22&lat=28.69&lon=80.60&tz=Asia%2FKathmandu": fixture("day-2083-07-22-dhangadhi"),
+  "/api/patro/day?bs=2083-07-22&lat=28.693&lon=80.6564&tz=Asia%2FKathmandu": fixture("day-2083-07-22-dhangadhi"),
   "/api/calendar/convert?bs=2083-01-01": fixture("convert-2083-01-01"),
+  "/api/locations/70813": fixture("location-70813"),
 };
 const port = 3199;
 
@@ -66,7 +67,7 @@ describe("pages", () => {
   });
 
   it("calculates for the chosen city", async () => {
-    const res = await fetch(`http://127.0.0.1:${port}/ne/day/2083-07-22`, { headers: { cookie: "city=dhangadhi" } });
+    const res = await fetch(`http://127.0.0.1:${port}/ne/day/2083-07-22`, { headers: { cookie: "place=70813" } });
     const html = await res.text();
     const fixtureDay = JSON.parse(fixture("day-2083-07-22-dhangadhi").toString()).data;
     expect(html).toContain(fixtureDay.panchanga.sunrise.slice(11, 16));

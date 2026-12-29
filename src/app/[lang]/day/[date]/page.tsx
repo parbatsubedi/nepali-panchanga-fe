@@ -27,11 +27,10 @@ export default function DayPage(props: PageProps<"/[lang]/day/[date]">) {
 
 async function DayContent({ params }: Pick<PageProps<"/[lang]/day/[date]">, "params">) {
   const { date } = await params;
-  const { city, method, query } = await selected();
+  const { place, method, query } = await selected();
   const lang = await getLocale();
   const [t, c] = await Promise.all([getTranslations("day"), getTranslations("calendar")]);
-  const [place, g, labels, form] = await Promise.all([
-    getTranslations("cities"),
+  const [g, labels, form] = await Promise.all([
     getTranslations("graha"),
     getTranslations("officialFields"),
     getTranslations("official"),
@@ -127,7 +126,7 @@ async function DayContent({ params }: Pick<PageProps<"/[lang]/day/[date]">, "par
           <h2 className="np-h2">{t("degrees")}</h2>
           <FactList items={sky.map(([term, value]) => [term, `${value.toFixed(4)}°`] as const)} />
         </section>
-        <CalculationNote calculation={day.calculation} city={place(city.id)} method={method.id} />
+        <CalculationNote calculation={day.calculation} city={place.name} method={method.id} />
       </div>
       <div className="np-split-side">
         <FactList items={facts.map(([term, value]) => [String(term), value] as const)} />

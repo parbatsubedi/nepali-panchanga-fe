@@ -1,9 +1,9 @@
 import type { Kundali } from "@/lib/api/types";
 import { dms } from "@/lib/china";
-import type { findCity } from "@/lib/cities";
+import type { Place } from "@/lib/places";
 import { localDigits } from "@/lib/format";
 
-export type City = ReturnType<typeof findCity>;
+export type City = Place;
 
 export type People = Record<"name" | "father" | "mother" | "gotra" | "grandfather" | "address" | "jyotishi" | "contact", string> & {
   child: "son" | "daughter";

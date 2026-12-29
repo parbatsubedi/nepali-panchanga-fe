@@ -1,27 +1,32 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { castKundali, type KundaliState } from "@/lib/cast-kundali";
-import { cities, findCity, type CityId } from "@/lib/cities";
 import { KundaliResult } from "./kundali-result";
+import { PlaceFields, type PlaceState } from "./place-fields";
 
-export function KundaliForm({ city }: { city: CityId }) {
+export function KundaliForm({ initial }: { initial: PlaceState }) {
+  // Remembered here, because the form is rebuilt after each submit.
+  const [where, setWhere] = useState(initial);
   const [state, action, pending] = useActionState(castKundali, {
-    values: { calendar: "bs", date: "", time: "", city },
+    values: { calendar: "bs", date: "", time: "" },
   } satisfies KundaliState);
   const v = state.values;
   const lang = useLocale();
   const t = useTranslations("kundali");
-  const place = useTranslations("cities");
 
   return (
     <div className="np-split">
       {/* Keyed so that a submitted form keeps what was typed. */}
       <div className="np-split-lead">
         <h1 className="np-h1">{t("title")}</h1>
-        <form key={JSON.stringify(v)} action={action} className="flex flex-col items-start gap-[18px] pt-4">
+        <form
+          key={JSON.stringify(v)}
+          action={action}
+          // What was typed and chosen stays after a submit.
+          onReset={(e) => e.preventDefault()}
+          className="flex flex-col items-start gap-[18px] pt-4">
           <input type="hidden" name="lang" value={lang} />
           <fieldset className="np-seg">
             <legend className="sr-only">{t("calendar")}</legend>
@@ -40,19 +45,7 @@ export function KundaliForm({ city }: { city: CityId }) {
             <label htmlFor="birth-time">{t("time")}</label>
             <input id="birth-time" name="time" type="time" required defaultValue={v.time} />
           </div>
-          <div className="np-select w-full">
-            <label htmlFor="birth-place">{t("place")}</label>
-            <div>
-              <select id="birth-place" name="city" defaultValue={v.city}>
-                {cities.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {place(c.id)}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="np-icon size-4" aria-hidden />
-            </div>
-          </div>
+          <PlaceFields initial={where} name="place" onState={setWhere} />
           <button disabled={pending} className="np-btn np-btn--primary np-btn--md">
             {pending ? t("working") : t("submit")}
           </button>
@@ -76,7 +69,7 @@ export function KundaliForm({ city }: { city: CityId }) {
             <figcaption className="text-sm text-muted-foreground">{t("empty")}</figcaption>
           </figure>
         )}
-        {state.chart && <KundaliResult chart={state.chart} city={findCity(v.city)} />}
+        {state.chart && state.place && <KundaliResult chart={state.chart} city={state.place} />}
       </div>
     </div>
   );

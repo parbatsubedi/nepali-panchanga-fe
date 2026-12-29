@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import type { Calculation, Conversion, Day, Month, OfficialDay, Year } from "./types";
+import type { Location } from "../places";
 
 const base = () => process.env.API_URL ?? "http://127.0.0.1:8081";
 
@@ -57,3 +58,22 @@ export async function getOfficialDay(lang: string, bs: string) {
   }).catch(() => null);
   return res?.ok ? ((await res.json()) as { data: OfficialDay }).data : null;
 }
+
+/**
+ * The places of Nepal. They need the API's database, so when they cannot be read
+ * the pages still work, for Kathmandu. Failures are not cached.
+ */
+async function readPlaces(lang: string, path: string, query: Record<string, string> = {}) {
+  "use cache";
+  cacheLife("days");
+  const body = await request<Location[]>(path, lang, query);
+  if (!body) throw new Error("no such place");
+  return body.data;
+}
+
+/** The places under `parent`, or the provinces. */
+export const getPlaces = (lang: string, parent?: number) =>
+  readPlaces(lang, "/locations", parent ? { parent: String(parent) } : {}).catch((): Location[] => []);
+
+/** A place and those above it, province first; empty if unknown. */
+export const getPlacePath = (lang: string, id: number) => readPlaces(lang, `/locations/${id}`).catch((): Location[] => []);

@@ -17,6 +17,7 @@ Motion, Vitest. Data comes from the Go API in `../nepali-panchanga-be`.
 - Calculated data must never be presented as official.
 - Server Components by default; initial route JS at most 200 KB gzip (171 KB on 2026-12-25).
 - Nepali (default) and English UI with `next-intl`; the language is the first path segment. No Zustand, TanStack Query, React Hook Form or Zod until a feature needs them.
+- The reader picks any province, district and local level (from the API); Kathmandu when unset. Needs the API database.
 
 ## Acceptance
 `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:feature` pass; no horizontal scroll at 390px.

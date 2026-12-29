@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { KundaliForm } from "@/components/kundali-form";
 import { Loading } from "@/components/loading";
+import { placeState } from "@/lib/place-state";
 import { selected } from "@/lib/selected";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,6 +19,6 @@ export default async function KundaliPage() {
 }
 
 async function Form() {
-  const { city } = await selected();
-  return <KundaliForm city={city.id} />;
+  const { path } = await selected();
+  return <KundaliForm initial={await placeState(await getLocale(), path)} />;
 }
