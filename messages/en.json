@@ -21,8 +21,9 @@
     "festivals": "Festivals",
     "kundali": "Birth chart",
     "converter": "Convert dates",
-    "official": "Official",
-    "connect": "Messages"
+    "official": "Admin",
+    "connect": "Messages",
+    "signIn": "Sign in"
   },
   "weekdays": {
     "0": "Sun",
@@ -119,7 +120,8 @@
     "title": "Festivals {year}",
     "previous": "Previous year",
     "next": "Next year",
-    "note": "Dates calculated from rules. This is not the list of public holidays."
+    "note": "Dates calculated from rules. This is not the list of public holidays.",
+    "months": "Jump to month"
   },
   "converter": {
     "title": "Convert dates",
@@ -128,7 +130,9 @@
     "toAd": "To AD",
     "toBs": "To BS",
     "invalid": "That date is not valid or is outside the calendar.",
-    "dayLink": "Panchanga of this day"
+    "dayLink": "Panchanga of this day",
+    "fromBs": "From BS to AD",
+    "fromAd": "From AD to BS"
   },
   "kundali": {
     "calendar": "Calendar",
@@ -153,7 +157,8 @@
     "lagnaChart": "Birth chart",
     "navamsa": "Navamsa",
     "dasha": "Vimshottari dasha",
-    "note": "Positions are modern (drik), with mean Rahu and Ketu. Houses are whole signs and a dasha year is 365.25 days. A chart made the traditional way may differ. No predictions are given."
+    "note": "Positions are modern (drik), with mean Rahu and Ketu. Houses are whole signs and a dasha year is 365.25 days. A chart made the traditional way may differ. No predictions are given.",
+    "empty": "Fill in the birth date, time and place and the chart appears here."
   },
   "china": {
     "title": "China (horoscope scroll)",
@@ -172,7 +177,6 @@
   },
   "official": {
     "title": "Official panchanga",
-    "key": "Upload key",
     "file": "Panchanga PDF",
     "upload": "Upload",
     "pages": "{count} pages received.",
@@ -212,7 +216,6 @@
     "opening": "Opening…",
     "needHttps": "A secure connection (HTTPS) and a recent browser are needed.",
     "otherTab": "Messages is open in another tab. Close it and reload this page.",
-    "intro": "Private chat and video calls for family and pujas. Messages are encrypted on your device; the server cannot read them.",
     "access": "Access",
     "login": "Sign in",
     "newAccount": "New account",
@@ -264,7 +267,13 @@
     "phonePlaceholder": "+977 98XXXXXXXX",
     "google": "Continue with Google",
     "googleUnavailable": "Google sign-in is not set up on this server yet.",
-    "or": "or"
+    "or": "or",
+    "signInTitle": "Sign in",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "pointChat": "Private chat with family and friends",
+    "pointCall": "Video calls for your pujas",
+    "pointPrivate": "Messages are encrypted on your device; the server cannot read them"
   },
   "people": {
     "addByName": "Add by username",
@@ -370,5 +379,33 @@
     "7": "Sa",
     "8": "Ra",
     "9": "Ke"
+  },
+  "bsMonths": {
+    "1": "Baisakh",
+    "2": "Jestha",
+    "3": "Asar",
+    "4": "Shrawan",
+    "5": "Bhadra",
+    "6": "Ashwin",
+    "7": "Kartik",
+    "8": "Mangsir",
+    "9": "Poush",
+    "10": "Magh",
+    "11": "Falgun",
+    "12": "Chaitra"
+  },
+  "admin": {
+    "checking": "Checking your access…",
+    "signedOut": "This page is for administrators. Sign in first.",
+    "signIn": "Sign in",
+    "forbidden": "This page is for administrators only.",
+    "failed": "The server cannot be reached just now.",
+    "admins": "Administrators",
+    "username": "Username",
+    "add": "Make administrator",
+    "remove": "Remove",
+    "added": "{username} is now an administrator.",
+    "removed": "{username} is no longer an administrator.",
+    "title": "Admin"
   }
 }

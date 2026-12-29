@@ -11,13 +11,12 @@ const input = "h-9 rounded-md border bg-background px-2";
 const button =
   "h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] transition-transform duration-100 active:scale-[0.98] disabled:opacity-50";
 
-export function OfficialUpload() {
+export function OfficialUpload({ token }: { token: string }) {
   const lang = useLocale();
   const t = useTranslations("official");
   const labels = useTranslations("officialFields");
   const why = (result: { error: string } | { failure: "unreachable" | "noPdf" }) =>
     "error" in result ? result.error : t(result.failure);
-  const [key, setKey] = useState("");
   const [upload, setUpload] = useState<{ id: string; pages: number }>();
   const [page, setPage] = useState(1);
   const [start, setStart] = useState("");
@@ -28,7 +27,7 @@ export function OfficialUpload() {
 
   const send = (form: FormData) =>
     startTransition(async () => {
-      form.set("key", key);
+      form.set("token", token);
       form.set("lang", lang);
       const res = await uploadPanchanga(form);
       if (!("data" in res)) return setMessage(why(res));
@@ -40,7 +39,7 @@ export function OfficialUpload() {
 
   const readPage = () =>
     startTransition(async () => {
-      const res = await readPanchangaPage(lang, key, upload!.id, page, start);
+      const res = await readPanchangaPage(lang, token, upload!.id, page, start);
       setRead("data" in res ? res.data : undefined);
       setAsPrinted({});
       setMessage("data" in res ? "" : why(res));
@@ -49,7 +48,7 @@ export function OfficialUpload() {
   const approve = () =>
     startTransition(async () => {
       const rows = read!.rows.map((r) => ({ date: r.date, values: r.values, as_printed: !!asPrinted[r.date] }));
-      const res = await approvePanchangaPage(lang, key, upload!.id, page, rows);
+      const res = await approvePanchangaPage(lang, token, upload!.id, page, rows);
       if (!("data" in res)) return setMessage(why(res));
       setMessage(t("approved", { page, days: res.data.days }));
       setStart(read!.next);
@@ -68,10 +67,6 @@ export function OfficialUpload() {
   return (
     <div className="space-y-6">
       <form action={send} className="flex flex-wrap items-end gap-3">
-        <label className="space-y-1 text-sm">
-          <span className="block">{t("key")}</span>
-          <input type="password" value={key} onChange={(e) => setKey(e.target.value)} required className={input} />
-        </label>
         <label className="space-y-1 text-sm">
           <span className="block">{t("file")}</span>
           <input type="file" name="pdf" accept="application/pdf" required className="text-sm" />

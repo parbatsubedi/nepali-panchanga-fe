@@ -10,7 +10,7 @@ import { StatusNote } from "./status-note";
 export function MonthView({ month, todayAd }: { month: Month; todayAd?: string }) {
   const lang = useLocale();
   const t = useTranslations("calendar");
-  const arrow = buttonVariants({ variant: "ghost", size: "icon" });
+  const arrow = buttonVariants({ variant: "outline", size: "icon", className: "size-11" });
   const href = (step: 1 | -1) => {
     const next = adjacentMonth(month.year, month.month, step);
     return `/patro/${next.year}/${next.month}`;
