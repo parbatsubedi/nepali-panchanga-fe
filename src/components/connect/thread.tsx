@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeft, Phone, Send, Video } from "lucide-react";
+import { ArrowLeft, Phone, Send, Smile, Video } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EMOJI, showsHeader, TYPING_EVERY } from "@/lib/chat";
 import { fromBase64 } from "@/lib/secure/bytes";
 import type { Engine } from "@/lib/secure/engine";
 import { safetyCode } from "@/lib/secure/protocol";
@@ -132,6 +133,8 @@ export function Thread({
   puja,
   contacts,
   version,
+  typing,
+  onTyping,
   onBack,
   onCall,
   onLeft,
@@ -144,6 +147,9 @@ export function Thread({
   contacts: Contact[];
   /** Rises whenever something may have changed. */
   version: number;
+  /** Ids of the others who are writing now. */
+  typing: string[];
+  onTyping: (on: boolean) => void;
   onBack: () => void;
   onCall: (video: boolean) => Promise<void>;
   onLeft: () => void;
@@ -156,6 +162,8 @@ export function Thread({
   const [details, setDetails] = useState(false);
   const { busy, problem, run } = useAction();
   const end = useRef<HTMLDivElement>(null);
+  const toldAt = useRef(0);
+  const [picking, setPicking] = useState(false);
   const t = useTranslations("thread");
   const locale = useLocale();
   const clock = new Intl.DateTimeFormat(locale === "ne" ? "ne-NP" : "en-GB", { hour: "2-digit", minute: "2-digit" });
@@ -175,6 +183,20 @@ export function Thread({
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
   }, [messages.length]);
+
+  /** Says "typing" now and then while there are words, and takes it back when there are none. */
+  function write(text: string) {
+    setDraft(text);
+    if (!text.trim()) {
+      if (toldAt.current) onTyping(false);
+      toldAt.current = 0;
+    } else if (Date.now() - toldAt.current > TYPING_EVERY) {
+      toldAt.current = Date.now();
+      onTyping(true);
+    }
+  }
+
+  const writers = (roster?.members ?? []).filter((member) => typing.includes(member.user_id)).map((member) => member.username);
 
   const startsCalls = roster && (roster.kind !== "puja" || roster.role !== "member");
 
@@ -212,13 +234,18 @@ export function Thread({
           <p className="py-8 text-center text-sm text-muted-foreground">{t("empty")}</p>
         ) : (
           <div role="log" aria-label={t("messages")}>
-          <ul className="space-y-3 py-4">
-            {messages.map((message) => (
-              <li key={message.id} className={message.mine ? "text-right" : ""}>
-                <p className="text-xs text-muted-foreground">
-                  {message.mine ? t("you") : message.senderName} · <time className="tabular-nums">{clock.format(new Date(message.sentAt))}</time>
-                </p>
-                <p className={`inline-block max-w-[65ch] whitespace-pre-wrap break-words rounded-lg px-3 py-1.5 text-left ${message.mine ? "bg-secondary" : "border"}`}>
+          <ul className="py-4">
+            {messages.map((message, index) => (
+              <li
+                key={message.id}
+                className={`${showsHeader(messages[index - 1], message) ? "mt-3 first:mt-0" : "mt-1"} ${message.mine ? "text-right" : ""}`}
+              >
+                {showsHeader(messages[index - 1], message) && (
+                  <p className="text-xs text-muted-foreground">
+                    {message.mine ? t("you") : message.senderName} · <time className="tabular-nums">{clock.format(new Date(message.sentAt))}</time>
+                  </p>
+                )}
+                <p className={`inline-block max-w-[65ch] whitespace-pre-wrap break-words rounded-3xl px-4 py-1.5 text-left ${message.mine ? "bg-secondary" : "border"}`}>
                   {message.failed ? <span className="text-muted-foreground">{t("unreadable")}</span> : message.text}
                 </p>
               </li>
@@ -229,21 +256,42 @@ export function Thread({
         <div ref={end} />
       </div>
       <Problem message={problem} />
+      {/* The line keeps its height, so that nothing jumps when someone starts. */}
+      <p role="status" className="h-5 truncate text-xs text-muted-foreground">
+        {writers.length > 0 && t("typing", { count: writers.length, names: writers.join(", ") })}
+      </p>
+      {picking && (
+        <div role="group" aria-label={t("emoji")} className="flex max-h-32 flex-wrap overflow-y-auto border-t py-1">
+          {EMOJI.map((emoji) => (
+            <button
+              key={emoji}
+              type="button"
+              onClick={() => write(draft + emoji)}
+              className="size-11 rounded-full text-xl outline-none transition-colors duration-150 ease-out hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
+      )}
       <form
-        className="flex gap-2 border-t py-3"
+        className="flex items-center gap-2 border-t py-3"
         onSubmit={(event) => {
           event.preventDefault();
           const text = draft.trim();
           if (!text || busy) return;
           void run(async () => {
             await engine.send(conversationId, text);
-            setDraft("");
+            write("");
             await reload();
           });
         }}
       >
-        <Input aria-label={t("write")} placeholder={t("write")} value={draft} maxLength={4000} onChange={(event) => setDraft(event.target.value)} className="h-9" />
-        <Button type="submit" size="icon-lg" disabled={busy || !draft.trim()} aria-label={t("send")}>
+        <Button type="button" variant="ghost" size="icon-lg" className="rounded-full" aria-label={t("emoji")} aria-expanded={picking} onClick={() => setPicking(!picking)}>
+          <Smile />
+        </Button>
+        <Input aria-label={t("write")} placeholder={t("write")} value={draft} maxLength={4000} onChange={(event) => write(event.target.value)} className="h-10 rounded-full px-4" />
+        <Button type="submit" size="icon-lg" className="rounded-full" disabled={busy || !draft.trim()} aria-label={t("send")}>
           <Send />
         </Button>
       </form>
