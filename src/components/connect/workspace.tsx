@@ -99,7 +99,7 @@ export function Workspace({
 
   const reload = useCallback(async () => {
     const [me, contacts, conversations, groups, pujas] = await Promise.all([
-      engine.api.get<Me & { devices: Device[] }>("/me"),
+      engine.api.get<{ user: Me; devices: Device[] }>("/me"),
       engine.api.get<Contact[]>("/contacts"),
       engine.api.get<Conversation[]>("/conversations"),
       engine.api.get<Group[]>("/groups"),
@@ -114,7 +114,7 @@ export function Workspace({
           return { id: conversation.id, title: other ? nameOf(other) : "?", username: other?.username };
         }),
     );
-    setLists({ me: { username: me.username, first_name: me.first_name, last_name: me.last_name }, contacts, devices: me.devices, chats, groups, pujas });
+    setLists({ me: me.user, contacts, devices: me.devices, chats, groups, pujas });
     setVersion((current) => current + 1);
   }, [engine, account.userId]);
 
