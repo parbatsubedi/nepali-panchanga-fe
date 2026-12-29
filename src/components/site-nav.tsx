@@ -3,6 +3,7 @@
 import * as m from "motion/react-m";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
+import { useIsAdmin } from "@/lib/signed-in";
 
 const items = [
   { href: "/", key: "calendar", match: /^\/($|patro|day)/ },
@@ -15,9 +16,10 @@ const items = [
 export function SiteNav() {
   const pathname = usePathname();
   const t = useTranslations("nav");
+  const admin = useIsAdmin();
   return (
     <nav aria-label={t("label")} className="-mx-3 flex gap-x-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none]">
-      {items.map((item) => {
+      {items.filter((item) => admin || item.key !== "official").map((item) => {
         const active = item.match.test(pathname);
         return (
           <Link

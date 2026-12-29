@@ -21,7 +21,7 @@
     "festivals": "Festivals",
     "kundali": "Birth chart",
     "converter": "Convert dates",
-    "official": "Official",
+    "official": "Admin",
     "connect": "Messages",
     "signIn": "Sign in"
   },
@@ -177,7 +177,6 @@
   },
   "official": {
     "title": "Official panchanga",
-    "key": "Upload key",
     "file": "Panchanga PDF",
     "upload": "Upload",
     "pages": "{count} pages received.",
@@ -394,5 +393,19 @@
     "10": "Magh",
     "11": "Falgun",
     "12": "Chaitra"
+  },
+  "admin": {
+    "checking": "Checking your access…",
+    "signedOut": "This page is for administrators. Sign in first.",
+    "signIn": "Sign in",
+    "forbidden": "This page is for administrators only.",
+    "failed": "The server cannot be reached just now.",
+    "admins": "Administrators",
+    "username": "Username",
+    "add": "Make administrator",
+    "remove": "Remove",
+    "added": "{username} is now an administrator.",
+    "removed": "{username} is no longer an administrator.",
+    "title": "Admin"
   }
 }
