@@ -4,14 +4,17 @@ const digits = "०१२३४५६७८९";
 export const toNepaliDigits = (value: number | string) =>
   String(value).replace(/\d/g, (d) => digits[Number(d)]);
 
+/** Digits as the reader's language writes them. */
+export const localDigits = (value: number | string, lang: string) => (lang === "ne" ? toNepaliDigits(value) : String(value));
+
 /** Clock time of an API timestamp, already in the location's zone. */
 export const clock = (iso: string) => iso.slice(11, 16);
 
 /** Clock time, marked when it falls on another date than `date`. */
-export function clockOn(iso: string, date: string) {
+export function clockOn(iso: string, date: string, other: { next: string; previous: string }) {
   const day = iso.slice(0, 10);
   if (day === date) return clock(iso);
-  return `${clock(iso)} ${day > date ? "(भोलिपल्ट)" : "(अघिल्लो दिन)"}`;
+  return `${clock(iso)} (${day > date ? other.next : other.previous})`;
 }
 
 export function adjacentMonth(year: number, month: number, step: 1 | -1) {
@@ -21,8 +24,6 @@ export function adjacentMonth(year: number, month: number, step: 1 | -1) {
     month: ((index + 12) % 12) + 1,
   };
 }
-
-export const weekdaysNe = ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"];
 
 /**
  * Where a span sits inside a window, in percent, for drawing. Null when none of
@@ -43,10 +44,7 @@ export function degreesMinutes(degrees: number) {
   return `${Math.floor(minutes / 60)}° ${String(minutes % 60).padStart(2, "0")}′`;
 }
 
-/** Short graha names as written inside a chart, by graha id. */
-const grahaMarks = ["सू", "चं", "मं", "बु", "गु", "शु", "श", "रा", "के"];
-
 /** The marks in each of the twelve houses, first house first. */
-export function byHouse(placed: { id: number; house: number }[]) {
-  return Array.from({ length: 12 }, (_, i) => placed.filter((g) => g.house === i + 1).map((g) => grahaMarks[g.id - 1]));
+export function byHouse(placed: { id: number; house: number }[], marks: (id: number) => string) {
+  return Array.from({ length: 12 }, (_, i) => placed.filter((g) => g.house === i + 1).map((g) => marks(g.id)));
 }

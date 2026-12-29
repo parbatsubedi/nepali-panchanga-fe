@@ -1,0 +1,12 @@
+{
+  "ne": {
+    "title": "केही बिग्रियो",
+    "text": "पेज लोड हुन सकेन।",
+    "retry": "फेरि प्रयास गर्नुहोस्"
+  },
+  "en": {
+    "title": "Something went wrong",
+    "text": "The page could not load.",
+    "retry": "Try again"
+  }
+}

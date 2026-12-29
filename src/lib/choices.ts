@@ -2,8 +2,8 @@ import { cityQuery, findCity, type CityId } from "./cities";
 
 /** The calculation methods the API offers. The first is its default. */
 export const methods = [
-  { id: "surya", name: "परम्परागत" },
-  { id: "drik", name: "दृक् (आधुनिक)" },
+  { id: "surya" },
+  { id: "drik" },
 ] as const;
 
 export type MethodId = (typeof methods)[number]["id"];

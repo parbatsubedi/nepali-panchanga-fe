@@ -3,15 +3,18 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
+import { useTranslations } from "next-intl";
 import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type State = "idle" | "copied" | "failed";
 
-const labels: Record<State, string> = { idle: "मिति कपी", copied: "कपी भयो", failed: "कपी भएन" };
+const labels = { idle: "copy", copied: "copied", failed: "copyFailed" } as const;
 
 export function CopyButton({ text }: { text: string }) {
   const [state, setState] = useState<State>("idle");
+
+  const t = useTranslations("calendar");
 
   useEffect(() => {
     if (state === "idle") return;
@@ -40,7 +43,7 @@ export function CopyButton({ text }: { text: string }) {
           transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
         >
           {state === "copied" ? <Check /> : <Copy />}
-          {labels[state]}
+          {t(labels[state])}
         </m.span>
       </AnimatePresence>
     </Button>

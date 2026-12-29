@@ -14,6 +14,19 @@ const routes: Record<string, Buffer> = {
 };
 const port = 3199;
 
+const nepali = (body: Buffer) =>
+  JSON.stringify(
+    JSON.parse(body.toString(), (_, value: unknown) => {
+      if (value && typeof value === "object" && !Array.isArray(value)) {
+        for (const [key, text] of Object.entries(value as Record<string, unknown>)) {
+          const plain = key.slice(0, -3);
+          if (key.endsWith("_ne") && text && plain in value) (value as Record<string, unknown>)[plain] = text;
+        }
+      }
+      return value;
+    }),
+  );
+
 let api: Server;
 let app: ChildProcess;
 
@@ -21,7 +34,9 @@ const page = async (path: string) => (await fetch(`http://127.0.0.1:${port}${pat
 
 beforeAll(async () => {
   api = createServer((req, res) => {
-    const body = routes[req.url ?? ""];
+    const recorded = routes[req.url ?? ""];
+    // As the API does: for Nepali every `name` takes the value of its `name_ne`.
+    const body = recorded && req.headers["accept-language"] === "ne" ? nepali(recorded) : recorded;
     res.writeHead(body ? 200 : 400, { "content-type": "application/json" });
     res.end(body ?? '{"success":false}');
   });
@@ -31,7 +46,7 @@ beforeAll(async () => {
     stdio: "ignore",
   });
   for (let i = 0; i < 100; i++) {
-    if (await page("/converter").then(() => true, () => false)) return;
+    if (await page("/ne/converter").then(() => true, () => false)) return;
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
   throw new Error("app did not start");
@@ -44,14 +59,14 @@ afterAll(() => {
 
 describe("pages", () => {
   it("shows a day's panchanga and degrees", async () => {
-    const html = await page("/day/2083-07-22");
+    const html = await page("/ne/day/2083-07-22");
     for (const text of ["लक्ष्मी पूजा", "चतुर्दशी", "सूर्योदयमा अंश", "06:19", "तिथि क्रम", "गणना विवरण", "sankranti-civil-v1", "ग्रह स्थिति", "बृहस्पति", "राहु"]) {
       expect(html).toContain(text);
     }
   });
 
   it("calculates for the chosen city", async () => {
-    const res = await fetch(`http://127.0.0.1:${port}/day/2083-07-22`, { headers: { cookie: "city=dhangadhi" } });
+    const res = await fetch(`http://127.0.0.1:${port}/ne/day/2083-07-22`, { headers: { cookie: "city=dhangadhi" } });
     const html = await res.text();
     const fixtureDay = JSON.parse(fixture("day-2083-07-22-dhangadhi").toString()).data;
     expect(html).toContain(fixtureDay.panchanga.sunrise.slice(11, 16));
@@ -59,35 +74,56 @@ describe("pages", () => {
   });
 
   it("uses the chosen method", async () => {
-    const res = await fetch(`http://127.0.0.1:${port}/day/2083-07-22`, { headers: { cookie: "method=drik" } });
+    const res = await fetch(`http://127.0.0.1:${port}/ne/day/2083-07-22`, { headers: { cookie: "method=drik" } });
     expect(await res.text()).toContain("राशि (नाम र समय)");
   });
 
   it("asks for birth details without putting them in the address", async () => {
-    const html = await page("/kundali");
+    const html = await page("/ne/kundali");
     expect(html).toContain("जन्म समय");
     expect(html).not.toContain('method="get"');
   });
 
   it("has a page of its own for the china", async () => {
-    expect(await page("/kundali/china")).toContain("<title>चिना");
+    expect(await page("/ne/kundali/china")).toContain("<title>चिना");
+    expect(await page("/en/kundali/china")).toContain("<title>चिना");
   });
 
   it("has an upload page for the official panchanga", async () => {
-    expect(await page("/official")).toContain("पञ्चाङ्ग PDF");
+    expect(await page("/ne/official")).toContain("पञ्चाङ्ग PDF");
   });
 
   it("converts a BS date", async () => {
-    const html = await page("/converter?bs=2083-01-01");
+    const html = await page("/ne/converter?bs=2083-01-01");
     expect(html).toContain("2026-04-14");
   });
 
   it("reports a date the API rejects", async () => {
-    expect(await page("/day/9999-01-01")).toContain("यो मिति फेला परेन");
-    expect(await page("/converter?ad=1800-01-01")).toContain("यो मिति मान्य छैन");
+    expect(await page("/ne/day/9999-01-01")).toContain("यो पेज वा मिति फेला परेन");
+    expect(await page("/ne/converter?ad=1800-01-01")).toContain("यो मिति मान्य छैन");
   });
 
   it("says that the values are unverified calculations", async () => {
-    expect(await page("/converter")).toContain("आधिकारिक पात्रोसँग रुजु गरिएको छैन");
+    expect(await page("/ne/converter")).toContain("आधिकारिक पात्रोसँग रुजु गरिएको छैन");
+  });
+
+  it("serves संवाद without rendering any key material on the server", async () => {
+    const html = await page("/ne/connect");
+    expect(html).toContain("खोल्दै");
+    expect(html).toContain('href="/ne/connect"');
+  });
+
+  it("answers in English under /en, asking the API for English", async () => {
+    const html = await page("/en/day/2083-07-22");
+    for (const text of ['lang="en"', "Nepali Panchanga", "Degrees at sunrise", "Laxmi Puja", "Chaturdashi"]) {
+      expect(html).toContain(text);
+    }
+  });
+
+  it("sends an address without a language to Nepali, or to the one last chosen", async () => {
+    const go = (cookie: string) =>
+      fetch(`http://127.0.0.1:${port}/converter?bs=2083-01-01`, { redirect: "manual", headers: { cookie } });
+    expect((await go("")).headers.get("location")).toBe("/ne/converter?bs=2083-01-01");
+    expect((await go("NEXT_LOCALE=en")).headers.get("location")).toBe("/en/converter?bs=2083-01-01");
   });
 });

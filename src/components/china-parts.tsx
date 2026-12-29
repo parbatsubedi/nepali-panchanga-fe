@@ -1,12 +1,12 @@
-import type { GhadiPala, Kundali } from "@/lib/api/types";
+import type { Kundali } from "@/lib/api/types";
 import { dms } from "@/lib/china";
 import type { findCity } from "@/lib/cities";
-import { toNepaliDigits as ne } from "@/lib/format";
+import { localDigits } from "@/lib/format";
 
 export type City = ReturnType<typeof findCity>;
 
 export type People = Record<"name" | "father" | "mother" | "gotra" | "grandfather" | "address" | "jyotishi" | "contact", string> & {
-  child: "पुत्र" | "पुत्री";
+  child: "son" | "daughter";
 };
 
 export interface ChinaProps {
@@ -17,16 +17,11 @@ export interface ChinaProps {
 
 export const blank = "..............................";
 
-/** Short graha names by id, the lagna being 0. */
-export const marks = ["ल", "सू", "चं", "मं", "बु", "गु", "शु", "श", "रा", "के"];
-
 /** A value filled into the fixed text, coloured like a handwritten entry. */
 export const V = ({ children }: { children: React.ReactNode }) => <b>{children}</b>;
 
-export const ghadi = (t: GhadiPala) => `${ne(t.ghadi)} घ. ${ne(t.pala)} प.`;
-
-/** 27.7172 as २७।४३, degrees and minutes. */
-export const arc = (value: string) => {
+/** 27.7172 as 27।43, degrees and minutes, in the reader's digits. */
+export const arc = (value: string, lang: string) => {
   const [d, m] = dms(Number(value));
-  return `${ne(d)}।${ne(m)}`;
+  return `${localDigits(d, lang)}।${localDigits(m, lang)}`;
 };

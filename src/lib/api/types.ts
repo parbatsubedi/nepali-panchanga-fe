@@ -152,7 +152,7 @@ export interface Kundali {
   };
   tribhagi: Period[];
   yogini: Period[];
-  samvatsara: { id: number; name_ne: string };
+  samvatsara: Name;
   nakshatra_bhukta: GhadiPala;
   nakshatra_bhabhoga: GhadiPala;
   lunar_month: Name & { adhik: boolean };

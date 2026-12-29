@@ -1,4 +1,5 @@
-import { byHouse, toNepaliDigits } from "@/lib/format";
+import { useLocale, useTranslations } from "next-intl";
+import { byHouse, localDigits } from "@/lib/format";
 
 // North Indian style: houses stay put, the first at the top, counted anticlockwise.
 const centres = [
@@ -16,6 +17,8 @@ export function KundaliChart({
   lagnaSign: number;
   placed: { id: number; house: number }[];
 }) {
+  const lang = useLocale();
+  const mark = useTranslations("marks");
   return (
     <figure>
       <figcaption className="mb-2 text-sm text-muted-foreground">{title}</figcaption>
@@ -24,12 +27,12 @@ export function KundaliChart({
           d="M1 1H299V299H1Z M1 1L299 299 M299 1L1 299 M150 1L299 150L150 299L1 150Z"
           className="fill-none stroke-border"
         />
-        {byHouse(placed).map((marks, i) => {
+        {byHouse(placed, (id) => mark(String(id) as "1")).map((marks, i) => {
           const [x, y] = centres[i];
           return (
             <g key={i} textAnchor="middle">
               <text x={x} y={y - 8} className="fill-primary font-mono text-[11px]">
-                {toNepaliDigits(((lagnaSign - 1 + i) % 12) + 1)}
+                {localDigits(((lagnaSign - 1 + i) % 12) + 1, lang)}
               </text>
               {[marks.slice(0, 3), marks.slice(3)].map((row, line) => (
                 <text key={line} x={x} y={y + 8 + line * 15} className="text-[13px]">

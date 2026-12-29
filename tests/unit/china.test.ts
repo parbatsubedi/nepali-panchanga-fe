@@ -4,7 +4,7 @@ import { avakahada, ayana, dms, fromMoon, ritu, varga } from "@/lib/china";
 describe("china tables", () => {
   it("reads the avakahada of a birth", () => {
     // Krittika first pada, Moon in Mesha.
-    expect(avakahada(3, 1, 1)).toEqual({ syllable: "अ", gana: "राक्षस", yoni: "मेष", nadi: "अन्त्य", varna: "क्षत्रिय", lord: "मंगल" });
+    expect(avakahada(3, 1, 1)).toEqual({ syllable: "अ", gana: "rakshasa", yoni: "sheep", nadi: "antya", varna: "kshatriya", lord: "mars" });
   });
 
   it("shares gana and nadi equally among the 27 nakshatras", () => {
@@ -15,14 +15,14 @@ describe("china tables", () => {
       expect(counts).toEqual([9, 9, 9]);
     }
     const ganaOf = (name: string) => all.flatMap((a, i) => (a.gana === name ? [i + 1] : []));
-    expect(ganaOf("देव")).toEqual([1, 5, 7, 8, 13, 15, 17, 22, 27]);
-    expect(ganaOf("राक्षस")).toEqual([3, 9, 10, 14, 16, 18, 19, 23, 24]);
+    expect(ganaOf("deva")).toEqual([1, 5, 7, 8, 13, 15, 17, 22, 27]);
+    expect(ganaOf("rakshasa")).toEqual([3, 9, 10, 14, 16, 18, 19, 23, 24]);
     expect(all.every((a) => a.syllable && a.yoni)).toBe(true);
   });
 
   it("names the season and half-year from the Sun's rashi", () => {
-    expect([12, 1, 2, 4, 10].map(ritu)).toEqual(["वसन्त", "वसन्त", "ग्रीष्म", "वर्षा", "शिशिर"]);
-    expect([10, 3, 4, 9].map(ayana)).toEqual(["उत्तरायण", "उत्तरायण", "दक्षिणायन", "दक्षिणायन"]);
+    expect([12, 1, 2, 4, 10].map(ritu)).toEqual(["vasanta", "vasanta", "grishma", "varsha", "shishira"]);
+    expect([10, 3, 4, 9].map(ayana)).toEqual(["north", "north", "south", "south"]);
   });
 
   it("counts houses from the Moon", () => {
@@ -34,7 +34,7 @@ describe("china tables", () => {
 
   it("finds the varga of a syllable", () => {
     expect(["अ", "घ", "चू", "डो", "नो", "मा", "ला", "हे"].map(varga)).toEqual(
-      ["गरुड", "मार्जार", "सिंह", "श्वान", "सर्प", "मूषक", "मृग", "मेष"],
+      ["garuda", "cat", "lion", "dog", "snake", "rat", "deer", "sheep"],
     );
   });
 

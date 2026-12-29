@@ -7,9 +7,10 @@ describe("format", () => {
   });
 
   it("marks times that fall on another date", () => {
-    expect(clockOn("2026-11-08T10:54:23+05:45", "2026-11-08")).toBe("10:54");
-    expect(clockOn("2026-11-09T11:32:58+05:45", "2026-11-08")).toBe("11:32 (भोलिपल्ट)");
-    expect(clockOn("2026-11-07T22:46:44+05:45", "2026-11-08")).toBe("22:46 (अघिल्लो दिन)");
+    const other = { next: "भोलिपल्ट", previous: "अघिल्लो दिन" };
+    expect(clockOn("2026-11-08T10:54:23+05:45", "2026-11-08", other)).toBe("10:54");
+    expect(clockOn("2026-11-09T11:32:58+05:45", "2026-11-08", other)).toBe("11:32 (भोलिपल्ट)");
+    expect(clockOn("2026-11-07T22:46:44+05:45", "2026-11-08", other)).toBe("22:46 (अघिल्लो दिन)");
   });
 
   it("steps across year boundaries", () => {
@@ -30,7 +31,7 @@ describe("format", () => {
   });
 
   it("puts each graha in its house", () => {
-    const houses = byHouse([{ id: 1, house: 8 }, { id: 6, house: 8 }, { id: 9, house: 12 }]);
+    const houses = byHouse([{ id: 1, house: 8 }, { id: 6, house: 8 }, { id: 9, house: 12 }], (id) => ({ 1: "सू", 6: "शु", 9: "के" })[id]!);
     expect(houses).toHaveLength(12);
     expect(houses[7]).toEqual(["सू", "शु"]);
     expect(houses[11]).toEqual(["के"]);
