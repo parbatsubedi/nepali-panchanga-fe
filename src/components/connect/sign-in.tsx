@@ -54,6 +54,16 @@ function GoogleButton({ onToken }: { onToken: (token: string) => void }) {
   );
 }
 
+/** The names inside an ID token, only to fill the form in; the server checks the token itself. */
+function googleNames(token: string): { given_name?: string; family_name?: string } {
+  try {
+    const bytes = Uint8Array.from(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")), (letter) => letter.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return {};
+  }
+}
+
 const values = (form: HTMLFormElement) => Object.fromEntries(new FormData(form)) as Record<string, string>;
 
 export function SignIn({ store, base, onDone }: { store: Store; base: string; onDone: (account: Account) => void }) {
@@ -78,7 +88,7 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
     run(async () => {
       const entered = values(form);
       if (googleToken) {
-        onDone(await registerGoogle(store, base, googleToken, entered.username));
+        onDone(await registerGoogle(store, base, googleToken, { first_name: entered.first_name, last_name: entered.last_name }));
       } else if (!registration) {
         const phone = entered.phone.replace(/[\s-]/g, "");
         setRegistration((await startPhone(base, phone, entered.email)).registration_id);
@@ -88,7 +98,8 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
             registration_id: registration,
             phone_code: entered.phone_code,
             email_code: entered.email_code,
-            username: entered.username,
+            first_name: entered.first_name,
+            last_name: entered.last_name,
             password: entered.password,
           }),
         );
@@ -158,7 +169,10 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
               </label>
             </>
           ) : googleToken ? (
-            <Field label={t("username")} name="username" hint={t("usernameHint")} autoComplete="username" required />
+            <>
+              <Field label={t("firstName")} name="first_name" defaultValue={googleNames(googleToken).given_name} autoComplete="given-name" maxLength={40} required />
+              <Field label={t("lastName")} name="last_name" defaultValue={googleNames(googleToken).family_name} autoComplete="family-name" maxLength={40} required />
+            </>
           ) : !registration ? (
             <>
               <Field label={t("phone")} name="phone" type="tel" placeholder={t("phonePlaceholder")} autoComplete="tel" required />
@@ -168,7 +182,8 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
             <>
               <Field label={t("phoneCode")} name="phone_code" inputMode="numeric" autoComplete="one-time-code" required />
               <Field label={t("emailCode")} name="email_code" inputMode="numeric" required />
-              <Field label={t("username")} name="username" hint={t("usernameHint")} autoComplete="username" required />
+              <Field label={t("firstName")} name="first_name" autoComplete="given-name" maxLength={40} required />
+              <Field label={t("lastName")} name="last_name" autoComplete="family-name" maxLength={40} required />
               <Field label={t("password")} name="password" type="password" hint={t("passwordHint")} minLength={10} autoComplete="new-password" required />
             </>
           )}

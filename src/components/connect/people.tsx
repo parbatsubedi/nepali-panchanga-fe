@@ -7,6 +7,8 @@ import { toBase64, fromBase64 } from "@/lib/secure/bytes";
 import type { Engine } from "@/lib/secure/engine";
 import { deviceRecordBytes, safetyCode, sign } from "@/lib/secure/protocol";
 import type { Contact, Device } from "@/lib/secure/types";
+import { nameOf } from "@/lib/chat";
+import { Avatar } from "./avatar";
 import { Field, Problem, Submit, useAction } from "./fields";
 
 export const deviceCode = (signingKey: string | Uint8Array, dhKey: string | Uint8Array) =>
@@ -18,6 +20,7 @@ export const deviceCode = (signingKey: string | Uint8Array, dhKey: string | Uint
 /** Contacts by username, and this account's devices. */
 export function People({
   engine,
+  me,
   contacts,
   devices,
   reload,
@@ -28,6 +31,7 @@ export function People({
   devices: Device[];
   reload: () => Promise<void>;
   onChat: (username: string) => void;
+  me?: { username: string; first_name: string; last_name: string };
 }) {
   const [sent, setSent] = useState(false);
   const { busy, problem, run } = useAction();
@@ -47,6 +51,25 @@ export function People({
 
   return (
     <div className="space-y-4">
+      {me && (
+        // Keyed so that the fields follow a name changed elsewhere.
+        <form
+          key={`${me.first_name} ${me.last_name}`}
+          className="space-y-2 border-b pb-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const form = new FormData(event.currentTarget);
+            void act(() => engine.api.put("/me", { first_name: String(form.get("first_name")), last_name: String(form.get("last_name")) }));
+          }}
+        >
+          <p className="text-sm text-muted-foreground">@{me.username}</p>
+          <div className="grid grid-cols-2 gap-2">
+            <Field label={t("firstName")} name="first_name" defaultValue={me.first_name} autoComplete="given-name" maxLength={40} required />
+            <Field label={t("lastName")} name="last_name" defaultValue={me.last_name} autoComplete="family-name" maxLength={40} required />
+          </div>
+          <Submit busy={busy}>{t("saveName")}</Submit>
+        </form>
+      )}
       <form
         className="flex items-end gap-2"
         onSubmit={(event) => {
@@ -74,7 +97,11 @@ export function People({
         <ul className="divide-y">
           {contacts.map((contact) => (
             <li key={contact.user_id} className="flex flex-wrap items-center gap-2 py-2">
-              <span className="mr-auto">{contact.username}</span>
+              <Avatar name={nameOf(contact)} />
+              <span className="mr-auto">
+                {nameOf(contact)}
+                <span className="block text-xs text-muted-foreground">@{contact.username}</span>
+              </span>
               {contact.status === "incoming" && (
                 <Button onClick={() => act(() => engine.api.post(`/contacts/${contact.user_id}/accept`))}>{t("accept")}</Button>
               )}
@@ -84,7 +111,7 @@ export function People({
                   {t("chat")}
                 </Button>
               )}
-              <Button variant="ghost" aria-label={t("removeNamed", { name: contact.username })} onClick={() => act(() => engine.api.remove(`/contacts/${contact.user_id}`))}>
+              <Button variant="ghost" aria-label={t("removeNamed", { name: nameOf(contact) })} onClick={() => act(() => engine.api.remove(`/contacts/${contact.user_id}`))}>
                 {t("remove")}
               </Button>
             </li>

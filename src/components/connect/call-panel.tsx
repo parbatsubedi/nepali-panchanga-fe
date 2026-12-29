@@ -48,13 +48,16 @@ export function CallPanel({
   canEnd,
   onLeave,
   onEnd,
+  onExit,
 }: {
   session: CallSession;
-  /** Device id to username. */
+  /** Device id to name. */
   names: Record<string, string>;
   canEnd: boolean;
   onLeave: () => void;
   onEnd: () => void;
+  /** Set for a group call: told the name of whoever leaves. */
+  onExit?: (name: string) => void;
 }) {
   const { room } = session;
   const [, setTick] = useState(0);
@@ -80,6 +83,15 @@ export function CallPanel({
       room.off(RoomEvent.Disconnected, onLeave);
     };
   }, [room, onLeave]);
+
+  useEffect(() => {
+    if (!onExit) return;
+    const left = (participant: Participant) => {
+      if (names[participant.identity]) onExit(names[participant.identity]);
+    };
+    room.on(RoomEvent.ParticipantDisconnected, left);
+    return () => void room.off(RoomEvent.ParticipantDisconnected, left);
+  }, [room, names, onExit]);
 
   const me = room.localParticipant;
   const canPublish = me.permissions?.canPublish ?? false;

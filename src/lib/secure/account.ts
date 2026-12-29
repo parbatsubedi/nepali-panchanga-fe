@@ -65,12 +65,18 @@ export async function current(store: Store) {
 export const startPhone = (base: string, phone: string, email: string) =>
   createApi(base).post<{ registration_id: string }>("/auth/phone/start", { phone, email });
 
-async function register(store: Store, base: string, path: string, username: string, body: object) {
-  username = username.trim().toLowerCase();
+type Names = { first_name: string; last_name: string };
+
+/** The server makes the username; the first device is signed over it, so it is asked for first. */
+async function register(store: Store, base: string, path: string, names: Names, body: object) {
+  const { first_name, last_name } = names;
+  const { username } = await createApi(base).post<{ username: string }>("/auth/username", { first_name, last_name });
   const identity = signingKeys();
   const keys = newKeys(username, identity);
   const result = await createApi(base).post<Result>(path, {
     ...body,
+    first_name,
+    last_name,
     username,
     identity_key: toBase64(identity.publicKey),
     device: keys.device,
@@ -81,11 +87,11 @@ async function register(store: Store, base: string, path: string, username: stri
 export const registerPhone = (
   store: Store,
   base: string,
-  form: { registration_id: string; phone_code: string; email_code: string; username: string; password: string },
-) => register(store, base, "/auth/phone/register", form.username, form);
+  form: Names & { registration_id: string; phone_code: string; email_code: string; password: string },
+) => register(store, base, "/auth/phone/register", form, form);
 
-export const registerGoogle = (store: Store, base: string, idToken: string, username: string) =>
-  register(store, base, "/auth/google/register", username, { id_token: idToken });
+export const registerGoogle = (store: Store, base: string, idToken: string, names: Names) =>
+  register(store, base, "/auth/google/register", names, { id_token: idToken });
 
 /** A browser seen before proves itself with its device key; a new one waits for approval. */
 export async function signIn(store: Store, base: string, credential: Credential) {
