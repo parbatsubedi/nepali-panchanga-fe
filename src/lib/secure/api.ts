@@ -17,6 +17,8 @@ export function createApi(base: string, token = "") {
     const response = await fetch(`${base}${path}`, {
       method,
       headers: {
+        // The page's language, so that the API answers in it.
+        "Accept-Language": globalThis.document?.documentElement.lang || "en",
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },

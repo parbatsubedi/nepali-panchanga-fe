@@ -7,49 +7,51 @@ const base = () => process.env.API_URL ?? "http://127.0.0.1:8081";
  * Returns null when the API rejects the input (400), so pages can show a
  * not-found state. Other failures throw, which also keeps them out of the cache.
  */
-async function request<T>(path: string, query: Record<string, string>) {
+/** The API answers in the language of Accept-Language; it is also part of each cache key. */
+async function request<T>(path: string, lang: string, query: Record<string, string>) {
   const url = new URL(`/api${path}`, base());
   url.search = new URLSearchParams(query).toString();
-  const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+  const res = await fetch(url, { headers: { "Accept-Language": lang }, signal: AbortSignal.timeout(15_000) });
   if (res.status === 400) return null;
   if (!res.ok) throw new Error(`API ${path} returned ${res.status}`);
   return (await res.json()) as { data: T; meta: unknown };
 }
 
-const get = async <T>(path: string, query: Record<string, string> = {}) =>
-  (await request<T>(path, query))?.data ?? null;
+const get = async <T>(path: string, lang: string, query: Record<string, string> = {}) =>
+  (await request<T>(path, lang, query))?.data ?? null;
 
 /** Depends on the moment of the request, so it is never cached. */
-export const getToday = (query: Record<string, string> = {}) => get<Day>("/patro/day", query);
+export const getToday = (lang: string, query: Record<string, string> = {}) => get<Day>("/patro/day", lang, query);
 
-export async function getDay(bs: string, query: Record<string, string> = {}) {
+export async function getDay(lang: string, bs: string, query: Record<string, string> = {}) {
   "use cache";
   cacheLife("days");
-  const body = await request<Day>("/patro/day", { bs, ...query });
+  const body = await request<Day>("/patro/day", lang, { bs, ...query });
   return body && { ...body.data, calculation: body.meta as Calculation };
 }
 
-export async function getMonth(year: string, month: string, query: Record<string, string> = {}) {
+export async function getMonth(lang: string, year: string, month: string, query: Record<string, string> = {}) {
   "use cache";
   cacheLife("days");
-  return get<Month>("/patro/month", { year, month, ...query });
+  return get<Month>("/patro/month", lang, { year, month, ...query });
 }
 
-export async function getYear(year: string) {
+export async function getYear(lang: string, year: string) {
   "use cache";
   cacheLife("days");
-  return get<Year>("/patro/year", { year });
+  return get<Year>("/patro/year", lang, { year });
 }
 
-export async function convert(calendar: "ad" | "bs", date: string) {
+export async function convert(lang: string, calendar: "ad" | "bs", date: string) {
   "use cache";
   cacheLife("days");
-  return get<Conversion>("/calendar/convert", { [calendar]: date });
+  return get<Conversion>("/calendar/convert", lang, { [calendar]: date });
 }
 
 /** Not cached: an approval should show at once. Missing values are not an error. */
-export async function getOfficialDay(bs: string) {
+export async function getOfficialDay(lang: string, bs: string) {
   const res = await fetch(new URL(`/api/official/days/${encodeURIComponent(bs)}`, base()), {
+    headers: { "Accept-Language": lang },
     cache: "no-store",
     signal: AbortSignal.timeout(15_000),
   }).catch(() => null);

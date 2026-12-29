@@ -13,21 +13,24 @@ const syllables = (
   .split(",")
   .map((row) => row.split(" "));
 
-const ganaGroups = ["देव", "मनुष्य", "राक्षस"];
+// The values below are keys of the `gana`, `nadi`, `animals`, `lords`, `varna`, `ritu` and `ayana` messages.
+const ganaGroups = ["deva", "manushya", "rakshasa"] as const;
 // One digit per nakshatra, indexing ganaGroups.
 const gana = "012101002211020202211022110".split("").map(Number);
 
-const nadiNames = ["आदि", "मध्य", "अन्त्य"];
+const nadiNames = ["adi", "madhya", "antya"] as const;
 const nadi = (nakshatra: number) => nadiNames[[0, 1, 2, 2, 1, 0][(nakshatra - 1) % 6]];
 
-const yoni = (
-  "अश्व गज मेष सर्प सर्प श्वान मार्जार मेष मार्जार मूषक मूषक गौ महिष व्याघ्र महिष व्याघ्र मृग मृग श्वान वानर " +
-  "नकुल वानर सिंह अश्व सिंह गौ गज"
-).split(" ");
+const yoni = [
+  "horse", "elephant", "sheep", "snake", "snake", "dog", "cat", "sheep", "cat", "rat", "rat", "cow", "buffalo", "tiger",
+  "buffalo", "tiger", "deer", "deer", "dog", "monkey", "mongoose", "monkey", "lion", "horse", "lion", "cow", "elephant",
+] as const;
 
 // By rashi, Mesha first.
-const rashiLords = "मंगल शुक्र बुध चन्द्र सूर्य बुध शुक्र मंगल बृहस्पति शनि शनि बृहस्पति".split(" ");
-const varnas = ["क्षत्रिय", "वैश्य", "शूद्र", "ब्राह्मण"];
+const rashiLords = [
+  "mars", "venus", "mercury", "moon", "sun", "mercury", "venus", "mars", "jupiter", "saturn", "saturn", "jupiter",
+] as const;
+const varnas = ["kshatriya", "vaishya", "shudra", "brahmin"] as const;
 
 export function avakahada(nakshatra: number, pada: number, rashi: number) {
   return {
@@ -41,28 +44,28 @@ export function avakahada(nakshatra: number, pada: number, rashi: number) {
 }
 
 /** Season and half-year by the sidereal Sun's rashi, 1 is Mesha. */
-export const ritu = (sunRashi: number) =>
-  ["वसन्त", "ग्रीष्म", "वर्षा", "शरद्", "हेमन्त", "शिशिर"][Math.floor((sunRashi % 12) / 2)];
+const seasons = ["vasanta", "grishma", "varsha", "sharad", "hemanta", "shishira"] as const;
+export const ritu = (sunRashi: number) => seasons[Math.floor((sunRashi % 12) / 2)];
 
-export const ayana = (sunRashi: number) => (sunRashi >= 4 && sunRashi <= 9 ? "दक्षिणायन" : "उत्तरायण");
+export const ayana = (sunRashi: number) => (sunRashi >= 4 && sunRashi <= 9 ? "south" : "north");
 
 /** Houses counted from the Moon's rashi, for the chandra kundali. */
 export const fromMoon = (grahas: { id: number; rashi: { id: number } }[], moonRashi: number) =>
   grahas.map((g) => ({ id: g.id, house: ((g.rashi.id - moonRashi + 12) % 12) + 1 }));
 
 // The eight classes (varga) by the first letter of the name syllable.
-const vargas: [string, string][] = [
-  ["अआइईउऊएऐओऔ", "गरुड"],
-  ["कखगघङ", "मार्जार"],
-  ["चछजझञ", "सिंह"],
-  ["टठडढण", "श्वान"],
-  ["तथदधन", "सर्प"],
-  ["पफबभम", "मूषक"],
-  ["यरलव", "मृग"],
-  ["शषसह", "मेष"],
-];
+const vargas = [
+  ["अआइईउऊएऐओऔ", "garuda"],
+  ["कखगघङ", "cat"],
+  ["चछजझञ", "lion"],
+  ["टठडढण", "dog"],
+  ["तथदधन", "snake"],
+  ["पफबभम", "rat"],
+  ["यरलव", "deer"],
+  ["शषसह", "sheep"],
+] as const;
 
-export const varga = (syllable: string) => vargas.find(([letters]) => letters.includes(syllable[0]))?.[1] ?? "";
+export const varga = (syllable: string) => vargas.find(([letters]) => letters.includes(syllable[0]))![1];
 
 /** Whole degrees, minutes and seconds, never rounding up. */
 export function dms(degrees: number) {

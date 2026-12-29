@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Account } from "@/lib/secure/account";
@@ -9,7 +10,7 @@ import { createEngine } from "@/lib/secure/engine";
 import type { Store } from "@/lib/secure/store";
 import type { Call, Contact, Conversation, Device, Group, Puja, Ticket } from "@/lib/secure/types";
 import { CallPanel } from "./call-panel";
-import { explain } from "./copy";
+import { useExplain } from "./copy";
 import { Field, Problem, Submit, Tabs, useAction } from "./fields";
 import { deviceCode, People } from "./people";
 import { Thread } from "./thread";
@@ -20,7 +21,6 @@ type Lists = { contacts: Contact[]; devices: Device[]; chats: Item[]; groups: Gr
 type ActiveCall = { session: CallSession; call: Call; names: Record<string, string>; canEnd: boolean };
 
 const empty: Lists = { contacts: [], devices: [], chats: [], groups: [], pujas: [] };
-const day = new Intl.DateTimeFormat("ne-NP", { dateStyle: "medium", timeStyle: "short" });
 
 export function Workspace({
   store,
@@ -45,6 +45,10 @@ export function Workspace({
   const [ringing, setRinging] = useState<Call | null>(null);
   const [online, setOnline] = useState(false);
   const [trouble, setTrouble] = useState("");
+  const t = useTranslations("connect");
+  const explain = useExplain();
+  const locale = useLocale();
+  const day = new Intl.DateTimeFormat(locale === "ne" ? "ne-NP" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
   const activeRef = useRef<ActiveCall | null>(null);
   const { busy, problem, run } = useAction();
 
@@ -82,7 +86,7 @@ export function Workspace({
       if (error instanceof ApiError && error.status === 401) onSignOut();
       else setTrouble(explain(error));
     }
-  }, [engine, reload, onSignOut]);
+  }, [engine, reload, onSignOut, explain]);
 
   /* A new browser waits here until the first device approves it. */
   useEffect(() => {
@@ -110,7 +114,7 @@ export function Workspace({
       stopped = true;
       clearTimeout(timer);
     };
-  }, [engine, account.deviceId, onSignOut]);
+  }, [engine, account.deviceId, onSignOut, explain]);
 
   const hangUp = useCallback(async () => {
     const current = activeRef.current;
@@ -193,16 +197,16 @@ export function Workspace({
     setSelected(created.id);
   }
 
-  if (status === "loading") return <p role="status">{trouble || "खोल्दै…"}</p>;
+  if (status === "loading") return <p role="status">{trouble || t("opening")}</p>;
 
   if (status === "pending") {
     return (
       <div className="max-w-md space-y-4">
-        <h1 className="font-heading text-3xl tracking-[-0.025em]">यो यन्त्र स्वीकार्नुहोस्</h1>
-        <p>पहिलो यन्त्रमा &ldquo;सम्पर्क&rdquo; खोल्नुहोस् र यही कोड देखेर स्वीकार्नुहोस्:</p>
+        <h1 className="font-heading text-3xl tracking-[-0.025em]">{t("approveTitle")}</h1>
+        <p>{t("approveText")}</p>
         <p className="font-mono text-lg tabular-nums">{deviceCode(account.signing.publicKey, account.dh.publicKey)}</p>
         <Button variant="outline" onClick={onSignOut}>
-          लग आउट गर्नुहोस्
+          {t("logOutLong")}
         </Button>
       </div>
     );
@@ -216,7 +220,7 @@ export function Workspace({
         : lists.pujas.map((puja) => ({
             id: puja.id,
             title: puja.title,
-            note: puja.status === "ended" ? "सकियो" : day.format(new Date(puja.starts_at)),
+            note: puja.status === "ended" ? t("ended") : day.format(new Date(puja.starts_at)),
           }));
   const all = [...lists.chats, ...lists.groups.map((group) => ({ id: group.id, title: group.name })), ...lists.pujas];
   const title = all.find((item) => item.id === selected)?.title;
@@ -228,19 +232,19 @@ export function Workspace({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto font-heading text-3xl tracking-[-0.025em]">संवाद</h1>
+        <h1 className="mr-auto font-heading text-3xl tracking-[-0.025em]">{t("title")}</h1>
         <p role="status" className="text-sm text-muted-foreground">
-          {account.username} · {online ? "जोडिएको" : "जोडिँदै…"}
+          {account.username} · {online ? t("online") : t("connecting")}
         </p>
         <Button variant="ghost" onClick={() => hangUp().then(onSignOut)}>
-          लग आउट
+          {t("logOut")}
         </Button>
       </div>
       <Problem message={trouble} />
       {ringing && active?.call.id !== ringing.id && (
-        <div role="alert" aria-label="आउँदो कल" className="flex flex-wrap items-center gap-3 border-y bg-muted/40 px-3 py-2">
+        <div role="alert" aria-label={t("incomingCall")} className="flex flex-wrap items-center gap-3 border-y bg-muted/40 px-3 py-2">
           <p className="mr-auto">
-            {all.find((item) => item.id === ringing.conversation_id)?.title ?? ""} मा {ringing.video ? "भिडियो" : "अडियो"} कल
+            {t(ringing.video ? "ringingVideo" : "ringingAudio", { name: all.find((item) => item.id === ringing.conversation_id)?.title ?? "" })}
           </p>
           <Button
             disabled={busy}
@@ -251,7 +255,7 @@ export function Workspace({
               })
             }
           >
-            उठाउनुहोस्
+            {t("answer")}
           </Button>
           <Button
             variant="outline"
@@ -260,7 +264,7 @@ export function Workspace({
               setRinging(null);
             }}
           >
-            अहिले होइन
+            {t("notNow")}
           </Button>
         </div>
       )}
@@ -277,14 +281,14 @@ export function Workspace({
       <div className="grid gap-6 md:grid-cols-12">
         <div className={`space-y-3 md:col-span-4 ${selected ? "hidden md:block" : ""}`}>
           <Tabs
-            name="सूची"
+            name={t("list")}
             value={tab}
             onChange={setTab}
             options={[
-              { value: "chats", label: "च्याट" },
-              { value: "groups", label: "समूह" },
-              { value: "pujas", label: "पूजा" },
-              { value: "people", label: "सम्पर्क", badge: waiting },
+              { value: "chats", label: t("chats") },
+              { value: "groups", label: t("groups") },
+              { value: "pujas", label: t("pujas") },
+              { value: "people", label: t("people"), badge: waiting },
             ]}
           />
           {tab === "people" ? (
@@ -304,9 +308,9 @@ export function Workspace({
             <>
               {items.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  {tab === "chats" && "अझै च्याट छैन। सम्पर्कबाट साथी छानेर सुरु गर्नुहोस्।"}
-                  {tab === "groups" && "अझै समूह छैन। तल नाम लेखेर बनाउनुहोस्।"}
-                  {tab === "pujas" && "अझै पूजा छैन। नयाँ बनाउनुहोस् वा निम्तो कोडले जोडिनुहोस्।"}
+                  {tab === "chats" && t("noChats")}
+                  {tab === "groups" && t("noGroups")}
+                  {tab === "pujas" && t("noPujas")}
                 </p>
               ) : (
                 <ul className="divide-y">
@@ -338,10 +342,10 @@ export function Workspace({
                     });
                   }}
                 >
-                  <Field label="समूहको नाम" name="name" required />
+                  <Field label={t("groupName")} name="name" required />
                   {accepted.length > 0 && (
                     <fieldset className="space-y-1">
-                      <legend className="text-sm font-medium">सदस्य</legend>
+                      <legend className="text-sm font-medium">{t("members")}</legend>
                       {accepted.map((contact) => (
                         <label key={contact.user_id} className="flex min-h-8 items-center gap-2 text-sm">
                           <input type="checkbox" name="users" value={contact.username} />
@@ -350,7 +354,7 @@ export function Workspace({
                       ))}
                     </fieldset>
                   )}
-                  <Submit busy={busy}>समूह बनाउनुहोस्</Submit>
+                  <Submit busy={busy}>{t("createGroup")}</Submit>
                 </form>
               )}
               {tab === "pujas" && (
@@ -367,9 +371,9 @@ export function Workspace({
                     }}
                   >
                     <div className="flex-1">
-                      <Field label="निम्तो कोड" name="code" autoComplete="off" required />
+                      <Field label={t("inviteCode")} name="code" autoComplete="off" required />
                     </div>
-                    <Submit busy={busy}>जोडिनुहोस्</Submit>
+                    <Submit busy={busy}>{t("join")}</Submit>
                   </form>
                   <form
                     className="space-y-3 border-t pt-3"
@@ -387,12 +391,12 @@ export function Workspace({
                       });
                     }}
                   >
-                    <Field label="पूजाको नाम" name="title" required />
-                    <Field label="समय" name="starts_at" type="datetime-local" required />
+                    <Field label={t("pujaName")} name="title" required />
+                    <Field label={t("pujaTime")} name="starts_at" type="datetime-local" required />
                     <label className="flex min-h-8 items-center gap-2 text-sm">
-                      <input type="checkbox" name="publish" /> सबैले क्यामेरा र माइक खोल्न पाउने
+                      <input type="checkbox" name="publish" /> {t("everyonePublishes")}
                     </label>
-                    <Submit busy={busy}>पूजा बनाउनुहोस्</Submit>
+                    <Submit busy={busy}>{t("createPuja")}</Submit>
                   </form>
                 </div>
               )}
@@ -418,7 +422,7 @@ export function Workspace({
               }}
             />
           ) : (
-            <p className="border-t py-8 text-center text-sm text-muted-foreground">कुरा गर्न बायाँबाट एउटा छान्नुहोस्।</p>
+            <p className="border-t py-8 text-center text-sm text-muted-foreground">{t("pick")}</p>
           )}
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { getLocale } from "next-intl/server";
 import { Loading } from "@/components/loading";
 import { getToday } from "@/lib/api/client";
 
@@ -14,7 +15,8 @@ export default function FestivalsIndex() {
 
 async function CurrentYear(): Promise<never> {
   await connection();
-  const today = await getToday();
+  const lang = await getLocale();
+  const today = await getToday(lang);
   if (!today) throw new Error("Today is outside the calendar");
-  redirect(`/festivals/${today.bs.year}`);
+  redirect(`/${lang}/festivals/${today.bs.year}`);
 }

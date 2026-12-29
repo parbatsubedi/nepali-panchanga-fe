@@ -6,7 +6,7 @@ import { findCity } from "./cities";
 export interface KundaliState {
   values: { calendar: string; date: string; time: string; city: string };
   chart?: Kundali;
-  error?: string;
+  error?: "invalid" | "unavailable";
 }
 
 /**
@@ -21,7 +21,7 @@ export async function castKundali(_: KundaliState, form: FormData): Promise<Kund
     const res = await fetch(`${process.env.API_URL ?? "http://127.0.0.1:8081"}/api/kundali`, {
       method: "POST",
       cache: "no-store",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", "Accept-Language": text("lang") || "ne" },
       body: JSON.stringify({
         [values.calendar === "ad" ? "ad" : "bs"]: values.date,
         time: values.time,
@@ -31,10 +31,10 @@ export async function castKundali(_: KundaliState, form: FormData): Promise<Kund
       }),
       signal: AbortSignal.timeout(15_000),
     });
-    if (res.status === 400) return { values, error: "मिति वा समय मिलेन। मिति YYYY-MM-DD ढाँचामा लेख्नुहोस्।" };
+    if (res.status === 400) return { values, error: "invalid" };
     if (!res.ok) throw new Error(String(res.status));
     return { values, chart: ((await res.json()) as { data: Kundali }).data };
   } catch {
-    return { values, error: "अहिले गणना गर्न सकिएन। फेरि प्रयास गर्नुहोस्।" };
+    return { values, error: "unavailable" };
   }
 }

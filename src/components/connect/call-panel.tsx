@@ -1,6 +1,7 @@
 "use client";
 
 import { Mic, MicOff, PhoneOff, Video, VideoOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { RoomEvent, Track, type Participant } from "livekit-client";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,7 @@ export function CallPanel({
 }) {
   const { room } = session;
   const [, setTick] = useState(0);
+  const t = useTranslations("call");
 
   useEffect(() => {
     const redraw = () => setTick((tick) => tick + 1);
@@ -84,35 +86,35 @@ export function CallPanel({
   const others = [...room.remoteParticipants.values()];
 
   return (
-    <section aria-label="कल" className="space-y-3 border-b pb-4">
+    <section aria-label={t("label")} className="space-y-3 border-b pb-4">
       <p role="status" className="text-sm text-muted-foreground">
-        कल जारी · <span className="tabular-nums">{others.length + 1}</span> जना · सुरक्षित
+        {t("status", { count: others.length + 1 })}
       </p>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        <Tile participant={me} name="तपाईं" local />
+        <Tile participant={me} name={t("you")} local />
         {others.map((participant) => (
-          <Tile key={participant.identity} participant={participant} name={names[participant.identity] ?? "सहभागी"} local={false} />
+          <Tile key={participant.identity} participant={participant} name={names[participant.identity] ?? t("participant")} local={false} />
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {canPublish ? (
           <>
-            <Button variant="outline" size="icon-lg" aria-label={me.isMicrophoneEnabled ? "माइक बन्द गर्नुहोस्" : "माइक खोल्नुहोस्"} onClick={() => me.setMicrophoneEnabled(!me.isMicrophoneEnabled)}>
+            <Button variant="outline" size="icon-lg" aria-label={me.isMicrophoneEnabled ? t("micOff") : t("micOn")} onClick={() => me.setMicrophoneEnabled(!me.isMicrophoneEnabled)}>
               {me.isMicrophoneEnabled ? <Mic /> : <MicOff />}
             </Button>
-            <Button variant="outline" size="icon-lg" aria-label={me.isCameraEnabled ? "क्यामेरा बन्द गर्नुहोस्" : "क्यामेरा खोल्नुहोस्"} onClick={() => me.setCameraEnabled(!me.isCameraEnabled)}>
+            <Button variant="outline" size="icon-lg" aria-label={me.isCameraEnabled ? t("cameraOff") : t("cameraOn")} onClick={() => me.setCameraEnabled(!me.isCameraEnabled)}>
               {me.isCameraEnabled ? <Video /> : <VideoOff />}
             </Button>
           </>
         ) : (
-          <span className="text-sm text-muted-foreground">तपाईं सुन्न र हेर्न मात्र सक्नुहुन्छ।</span>
+          <span className="text-sm text-muted-foreground">{t("listenOnly")}</span>
         )}
         <Button variant="destructive" size="lg" onClick={onLeave}>
-          <PhoneOff /> कल छोड्नुहोस्
+          <PhoneOff /> {t("leave")}
         </Button>
         {canEnd && (
           <Button variant="ghost" onClick={onEnd}>
-            सबैका लागि समाप्त गर्नुहोस्
+            {t("end")}
           </Button>
         )}
       </div>

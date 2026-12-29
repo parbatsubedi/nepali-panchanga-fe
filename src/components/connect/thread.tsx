@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, Phone, Send, Video } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,8 +11,6 @@ import { safetyCode } from "@/lib/secure/protocol";
 import type { Contact, Member, Message, Puja, Roster } from "@/lib/secure/types";
 import { Field, Problem, Submit, useAction } from "./fields";
 
-const clock = new Intl.DateTimeFormat("ne-NP", { hour: "2-digit", minute: "2-digit" });
-const roles = { host: "आयोजक", cohost: "सह-आयोजक", member: "" };
 
 /** Members, safety codes and what this person may change. */
 function Details({
@@ -30,6 +29,7 @@ function Details({
   onLeft: () => void;
 }) {
   const [invite, setInvite] = useState("");
+  const t = useTranslations("thread");
   const { busy, problem, run } = useAction();
   const manages = roster.role !== "member";
   const prefix = roster.kind === "puja" ? `/pujas/${roster.id}` : `/groups/${roster.id}`;
@@ -55,16 +55,16 @@ function Details({
           <li key={member.user_id} className="space-y-1 py-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="mr-auto">
-                {member.username} <span className="text-xs text-muted-foreground">{roles[member.role]}</span>
+                {member.username} <span className="text-xs text-muted-foreground">{member.role === "member" ? "" : t(member.role)}</span>
               </span>
               {roster.kind !== "direct" && manages && member.role === "member" && (
                 <Button variant="ghost" size="sm" onClick={() => act(() => engine.api.put(`${prefix}/members/${member.user_id}/role`, { role: "cohost" }))}>
-                  सह-आयोजक बनाउनुहोस्
+                  {t("makeCohost")}
                 </Button>
               )}
               {roster.kind !== "direct" && manages && member.user_id !== me && member.role !== "host" && (
                 <Button variant="ghost" size="sm" onClick={() => remove(member)}>
-                  हटाउनुहोस्
+                  {t("remove")}
                 </Button>
               )}
             </div>
@@ -73,7 +73,7 @@ function Details({
         ))}
       </ul>
       <p className="text-xs text-muted-foreground">
-        सुरक्षा कोड भेटेर वा फोनमा मिलाउनुहोस्। मिल्यो भने बीचमा कसैले कुञ्जी फेरेको छैन।
+        {t("safety")}
       </p>
       {roster.kind !== "direct" && manages && addable.length > 0 && (
         <form
@@ -85,14 +85,14 @@ function Details({
           }}
         >
           <label className="flex-1 space-y-1 text-sm font-medium">
-            <span className="block">सम्पर्कबाट थप्नुहोस्</span>
+            <span className="block">{t("addFromContacts")}</span>
             <select name="username" className="h-9 w-full rounded-lg border border-input bg-background px-2">
               {addable.map((contact) => (
                 <option key={contact.user_id}>{contact.username}</option>
               ))}
             </select>
           </label>
-          <Submit busy={busy}>थप्नुहोस्</Submit>
+          <Submit busy={busy}>{t("add")}</Submit>
         </form>
       )}
       {puja && manages && (
@@ -104,20 +104,20 @@ function Details({
                 run(async () => setInvite((await engine.api.post<{ code: string }>(`${prefix}/invites`, { max_uses: 100, expires_in_hours: 72 })).code))
               }
             >
-              निम्तो कोड बनाउनुहोस्
+              {t("makeInvite")}
             </Button>
             {puja.status !== "ended" && (
               <Button variant="destructive" onClick={() => act(async () => { await engine.api.request("PATCH", prefix, { status: "ended" }); })}>
-                पूजा समाप्त गर्नुहोस्
+                {t("endPuja")}
               </Button>
             )}
           </div>
-          {invite && <Field label="निम्तो कोड (७२ घण्टा)" value={invite} readOnly onFocus={(event) => event.target.select()} />}
+          {invite && <Field label={t("inviteFor")} value={invite} readOnly onFocus={(event) => event.target.select()} />}
         </div>
       )}
       {roster.kind !== "direct" && !(roster.kind === "puja" && roster.role === "host") && (
         <Button variant="destructive" onClick={() => remove(roster.members.find((member) => member.user_id === me)!)}>
-          बाहिरिनुहोस्
+          {t("leave")}
         </Button>
       )}
       <Problem message={problem} />
@@ -156,6 +156,9 @@ export function Thread({
   const [details, setDetails] = useState(false);
   const { busy, problem, run } = useAction();
   const end = useRef<HTMLDivElement>(null);
+  const t = useTranslations("thread");
+  const locale = useLocale();
+  const clock = new Intl.DateTimeFormat(locale === "ne" ? "ne-NP" : "en-GB", { hour: "2-digit", minute: "2-digit" });
 
   const reload = useCallback(async () => {
     const [current, history] = await Promise.all([engine.roster(conversationId), engine.history(conversationId)]);
@@ -178,27 +181,27 @@ export function Thread({
   return (
     <section aria-label={title} className="flex h-[70dvh] min-h-96 flex-col">
       <header className="flex items-center gap-2 border-b py-2">
-        <Button variant="ghost" size="icon-lg" className="md:hidden" aria-label="सूचीमा फर्कनुहोस्" onClick={onBack}>
+        <Button variant="ghost" size="icon-lg" className="md:hidden" aria-label={t("backToList")} onClick={onBack}>
           <ArrowLeft />
         </Button>
         <h2 className="mr-auto min-w-0 truncate font-heading text-2xl tracking-[-0.025em]">{title}</h2>
         {!inCall && startsCalls && (
           <>
-            <Button variant="outline" size="icon-lg" aria-label="अडियो कल" onClick={() => run(() => onCall(false))}>
+            <Button variant="outline" size="icon-lg" aria-label={t("audioCall")} onClick={() => run(() => onCall(false))}>
               <Phone />
             </Button>
-            <Button size="icon-lg" aria-label="भिडियो कल" onClick={() => run(() => onCall(true))}>
+            <Button size="icon-lg" aria-label={t("videoCall")} onClick={() => run(() => onCall(true))}>
               <Video />
             </Button>
           </>
         )}
         <Button variant="ghost" aria-expanded={details} onClick={() => setDetails(!details)}>
-          विवरण
+          {t("details")}
         </Button>
       </header>
       {changedKeys.length > 0 && (
         <p role="alert" className="border-b py-2 text-sm text-destructive">
-          {changedKeys.join(", ")} को सुरक्षा कोड फेरियो। अगाडि बढ्नुअघि विवरणमा मिलाउनुहोस्।
+          {t("keyChanged", { names: changedKeys.join(", ") })}
         </p>
       )}
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -206,17 +209,17 @@ export function Thread({
           <Details engine={engine} roster={roster} puja={puja} contacts={contacts} reload={reload} onLeft={onLeft} />
         )}
         {messages.length === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">अझै सन्देश छैन। तल लेखेर कुरा सुरु गर्नुहोस्।</p>
+          <p className="py-8 text-center text-sm text-muted-foreground">{t("empty")}</p>
         ) : (
-          <div role="log" aria-label="सन्देश">
+          <div role="log" aria-label={t("messages")}>
           <ul className="space-y-3 py-4">
             {messages.map((message) => (
               <li key={message.id} className={message.mine ? "text-right" : ""}>
                 <p className="text-xs text-muted-foreground">
-                  {message.mine ? "तपाईं" : message.senderName} · <time className="tabular-nums">{clock.format(new Date(message.sentAt))}</time>
+                  {message.mine ? t("you") : message.senderName} · <time className="tabular-nums">{clock.format(new Date(message.sentAt))}</time>
                 </p>
                 <p className={`inline-block max-w-[65ch] whitespace-pre-wrap break-words rounded-lg px-3 py-1.5 text-left ${message.mine ? "bg-secondary" : "border"}`}>
-                  {message.failed ? <span className="text-muted-foreground">यो सन्देश खोल्न सकिएन।</span> : message.text}
+                  {message.failed ? <span className="text-muted-foreground">{t("unreadable")}</span> : message.text}
                 </p>
               </li>
             ))}
@@ -239,8 +242,8 @@ export function Thread({
           });
         }}
       >
-        <Input aria-label="सन्देश लेख्नुहोस्" placeholder="सन्देश लेख्नुहोस्" value={draft} maxLength={4000} onChange={(event) => setDraft(event.target.value)} className="h-9" />
-        <Button type="submit" size="icon-lg" disabled={busy || !draft.trim()} aria-label="पठाउनुहोस्">
+        <Input aria-label={t("write")} placeholder={t("write")} value={draft} maxLength={4000} onChange={(event) => setDraft(event.target.value)} className="h-9" />
+        <Button type="submit" size="icon-lg" disabled={busy || !draft.trim()} aria-label={t("send")}>
           <Send />
         </Button>
       </form>

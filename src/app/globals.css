@@ -2,7 +2,16 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (@media (prefers-color-scheme: dark));
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -49,48 +58,33 @@
 }
 
 :root {
-  --background: #faf9f6;
-  --foreground: #1c1917;
-  --card: #faf9f6;
-  --card-foreground: #1c1917;
-  --popover: #faf9f6;
-  --popover-foreground: #1c1917;
-  --primary: #b02a1a;
-  --primary-foreground: #ffffff;
-  --secondary: #f0eeea;
-  --secondary-foreground: #1c1917;
-  --muted: #f0eeea;
-  --muted-foreground: #6b645e;
-  --accent: #f0eeea;
-  --accent-foreground: #1c1917;
-  --destructive: #b02a1a;
-  --border: #e3dfd8;
-  --input: #e3dfd8;
-  --ring: #b02a1a;
-  --radius: 0.5rem;
+  /* light-dark() follows color-scheme: the system's, unless the reader chose one. */
+  color-scheme: light dark;
+  --background: light-dark(#faf9f6, #0c0c0e);
+  --foreground: light-dark(#1c1917, #f2f0ec);
+  --card: light-dark(#faf9f6, #0c0c0e);
+  --card-foreground: light-dark(#1c1917, #f2f0ec);
+  --popover: light-dark(#faf9f6, #0c0c0e);
+  --popover-foreground: light-dark(#1c1917, #f2f0ec);
+  --primary: light-dark(#b02a1a, #f0705c);
+  --primary-foreground: light-dark(#ffffff, #1c0b08);
+  --secondary: light-dark(#f0eeea, #1b1a1d);
+  --secondary-foreground: light-dark(#1c1917, #f2f0ec);
+  --muted: light-dark(#f0eeea, #1b1a1d);
+  --muted-foreground: light-dark(#6b645e, #a39d96);
+  --accent: light-dark(#f0eeea, #1b1a1d);
+  --accent-foreground: light-dark(#1c1917, #f2f0ec);
+  --destructive: light-dark(#b02a1a, #f0705c);
+  --border: light-dark(#e3dfd8, #2a282c);
+  --input: light-dark(#e3dfd8, #2a282c);
+  --ring: light-dark(#b02a1a, #f0705c);
+  --radius: 0.25rem;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-  --background: #0c0c0e;
-  --foreground: #f2f0ec;
-  --card: #0c0c0e;
-  --card-foreground: #f2f0ec;
-  --popover: #0c0c0e;
-  --popover-foreground: #f2f0ec;
-  --primary: #f0705c;
-  --primary-foreground: #1c0b08;
-  --secondary: #1b1a1d;
-  --secondary-foreground: #f2f0ec;
-  --muted: #1b1a1d;
-  --muted-foreground: #a39d96;
-  --accent: #1b1a1d;
-  --accent-foreground: #f2f0ec;
-  --destructive: #f0705c;
-  --border: #2a282c;
-  --input: #2a282c;
-  --ring: #f0705c;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @layer base {
@@ -104,6 +98,12 @@
     @apply font-sans;
   }
 }
+@layer components {
+  /* A section of the पात्रो opens with a heavy rule, as in print. */
+  .section-title {
+    @apply font-heading border-foreground mb-3 border-t-2 pt-2 text-2xl tracking-[-0.025em];
+  }
+}
 /*
  * The china: a narrow scroll in the printed Nepali layout, only ever seen on
  * paper. It is laid out off screen so that its height can be measured, and
@@ -112,6 +112,7 @@
  */
 /* The printed china, on its own page: nothing of the site around it. */
 body:has(.china-page) {
+  color-scheme: light;
   background: #e9e5df;
 
   & > header,

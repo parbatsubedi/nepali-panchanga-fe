@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { current, signOut, type Account } from "@/lib/secure/account";
 import { browserStore, type Store } from "@/lib/secure/store";
@@ -14,19 +15,20 @@ const socketUrl = () =>
 export default function ConnectApp() {
   const [store, setStore] = useState<Store | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
-  const [blocked, setBlocked] = useState("");
+  const [blocked, setBlocked] = useState<"" | "needHttps" | "otherTab">("");
+  const t = useTranslations("connect");
 
   useEffect(() => {
     let release = () => {};
     let stopped = false;
     // Two tabs changing the same keys would break them, so only one may run.
     if (!navigator.locks || !window.isSecureContext) {
-      queueMicrotask(() => setBlocked("सुरक्षित जडान (HTTPS) र नयाँ ब्राउजर चाहिन्छ।"));
+      queueMicrotask(() => setBlocked("needHttps"));
       return;
     }
     void navigator.locks.request("puja-connect", { ifAvailable: true }, async (lock) => {
       if (stopped) return;
-      if (!lock) return setBlocked("संवाद अर्को ट्याबमा खुला छ। त्यो बन्द गरेर यो पेज फेरि खोल्नुहोस्।");
+      if (!lock) return setBlocked("otherTab");
       const opened = await browserStore();
       const found = await current(opened);
       if (stopped) return;
@@ -49,8 +51,8 @@ export default function ConnectApp() {
   // Field borders at 3:1 against the page, and 44px touch targets on small screens.
   const frame = "[--input:#8f877d] dark:[--input:#6b6670] max-md:[&_button]:min-h-11 max-md:[&_input:not([type=checkbox])]:min-h-11";
 
-  if (blocked) return <p role="alert">{blocked}</p>;
-  if (!store) return <p role="status">खोल्दै…</p>;
+  if (blocked) return <p role="alert">{t(blocked)}</p>;
+  if (!store) return <p role="status">{t("opening")}</p>;
   return (
     <div className={frame}>
       {account ? (

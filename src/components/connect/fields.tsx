@@ -1,10 +1,11 @@
 "use client";
 
 import * as m from "motion/react-m";
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { explain } from "./copy";
+import { useExplain } from "./copy";
 
 export function Field({ label, hint, ...props }: React.ComponentProps<"input"> & { label: string; hint?: string }) {
   const id = useId();
@@ -33,6 +34,7 @@ export function Problem({ message }: { message: string }) {
 
 /** Runs one action at a time and keeps what went wrong. */
 export function useAction() {
+  const explain = useExplain();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   async function run(work: () => Promise<unknown>) {
@@ -50,9 +52,10 @@ export function useAction() {
 }
 
 export function Submit({ busy, children, ...props }: React.ComponentProps<typeof Button> & { busy: boolean }) {
+  const t = useTranslations("connect");
   return (
     <Button type="submit" size="lg" disabled={busy} {...props}>
-      {busy ? "पर्खनुहोस्…" : children}
+      {busy ? t("wait") : children}
     </Button>
   );
 }

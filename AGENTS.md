@@ -24,18 +24,20 @@ Frontend for NepaliPanchanga. Goals and constraints: `requirements.md`. API cont
 |---|---|
 | API calls, caching, types | `src/lib/api/{client,types}.ts` |
 | Formatting (digits, clock, month stepping) | `src/lib/format.ts` |
-| Home: today + current month | `src/app/page.tsx`, `src/components/{day-summary,month-view,month-grid}.tsx` |
-| Month | `src/app/patro/[year]/[month]/page.tsx` |
-| Day panchanga, tithi timeline, calculation note, degrees | `src/app/day/[date]/page.tsx`, `src/components/{tithi-timeline,graha-table,calculation-note}.tsx` |
-| Festivals by year | `src/app/festivals/` |
-| AD/BS converter | `src/app/converter/page.tsx` |
-| Birth chart | `src/app/kundali/`, `src/components/{kundali-form,kundali-result,kundali-chart,kundali-china,china-sheet,china-view,china-parts}.tsx`, `public/china/`, `src/lib/{cast-kundali,china}.ts`, print CSS in `globals.css` |
-| Official panchanga upload (`/official`) and its values on the day page | `src/app/official/`, `src/components/{official-upload,official-day}.tsx`, `src/lib/{official,official-fields}.ts` |
-| Layout, fonts, nav, footer notice | `src/app/layout.tsx`, `src/components/site-nav.tsx` |
-| City and method choice (cookies) | `src/lib/{cities,choices,selected,choose}.ts`, `src/components/choice-select.tsx` |
-| संवाद (`/connect`): accounts, contacts, groups, pujas, encrypted chat and calls | `src/app/connect/`, `src/components/connect/` |
+| Home: today + current month | `src/app/[lang]/page.tsx`, `src/components/{day-summary,month-view,month-grid}.tsx` |
+| Month | `src/app/[lang]/patro/[year]/[month]/page.tsx` |
+| Day panchanga, tithi timeline, calculation note, degrees | `src/app/[lang]/day/[date]/page.tsx`, `src/components/{tithi-timeline,graha-table,calculation-note}.tsx` |
+| Festivals by year | `src/app/[lang]/festivals/` |
+| AD/BS converter | `src/app/[lang]/converter/page.tsx` |
+| Birth chart | `src/app/[lang]/kundali/`, `src/components/{kundali-form,kundali-result,kundali-chart,kundali-china,china-sheet,china-view,china-parts}.tsx`, `public/china/`, `src/lib/{cast-kundali,china}.ts`, print CSS in `globals.css` |
+| Official panchanga upload (`/official`) and its values on the day page | `src/app/[lang]/official/`, `src/components/{official-upload,official-day}.tsx`, `src/lib/{official,official-fields}.ts` |
+| Layout, fonts, nav, footer notice | `src/app/[lang]/layout.tsx`, `src/components/site-nav.tsx` |
+| City (navbar) and method (day page's calculation note) choice, cookies | `src/lib/{cities,choices,selected,choose}.ts`, `src/components/choice-select.tsx` |
+| संवाद (`/connect`): accounts, contacts, groups, pujas, encrypted chat and calls | `src/app/[lang]/connect/`, `src/components/connect/` |
 | Browser encryption, key store, calling API client | `src/lib/secure/`; proxy `/calling/*` in `next.config.ts` |
-| Theme tokens, shadcn | `src/app/globals.css`, `src/components/ui/` |
+| Languages (ne default, en): routing, Link, switch, wording | `src/i18n/`, `messages/{ne,en}.json`, `src/components/language-switch.tsx`, redirects in `next.config.ts`, `src/app/global-error.tsx` (`messages/fatal.json`) |
+| Light/dark/system switch (`data-theme`, colours use `light-dark()`) | `src/components/theme-switch.tsx`, `globals.css` |
+| Theme tokens, `.section-title`, shadcn | `src/app/globals.css`, `src/components/ui/` |
 | Motion (lazy), copy button | `src/components/{motion-provider,motion-features,copy-button}.tsx` |
 
 ## Commands
@@ -47,6 +49,12 @@ Frontend for NepaliPanchanga. Goals and constraints: `requirements.md`. API cont
 - Image: `docker build -t NepaliPanchanga-fe .`; run with `docker run --network host NepaliPanchanga-fe`.
 
 ## Conventions
+- The china (`/kundali/china`) is Nepali in every language: its wording is in `ne.json` only.
+- "Continue with Google" needs `NEXT_PUBLIC_GOOGLE_CLIENT_ID` at build and the same id in the API's `GOOGLE_CLIENT_IDS`.
+- No wording in code: add a key to **both** `messages/ne.json` and `en.json` (`tests/unit/messages.test.ts` enforces it).
+  Link with `Link` from `@/i18n/navigation`. Server fetches take `lang` and send `Accept-Language`; show `name`
+  (the API localizes it), not `name_ne`.
+- Look: a printed पात्रो — ruled grid, heavy rule above sections, double rule under the masthead, red for Saturday.
 - Tests only under `tests/unit` and `tests/feature`; recorded responses in `tests/fixtures`.
 - Use `m` from `motion/react-m` (LazyMotion is strict), never `motion.*`.
 - Request-time data goes inside `<Suspense>`; cached reads use `"use cache"` in the API client.

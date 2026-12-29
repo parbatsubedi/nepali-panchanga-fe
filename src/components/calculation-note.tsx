@@ -1,3 +1,7 @@
+import { useTranslations } from "next-intl";
+import { chooseMethod } from "@/lib/choose";
+import { methods } from "@/lib/choices";
+import { ChoiceSelect } from "./choice-select";
 import type { Calculation } from "@/lib/api/types";
 import type { MethodId } from "@/lib/choices";
 
@@ -11,24 +15,33 @@ export function CalculationNote({
   city: string;
   method: MethodId;
 }) {
+  const t = useTranslations("calculation");
+  const app = useTranslations("app");
+  const how = useTranslations("methods");
   const drik = method === "drik";
   const elements = drik
-    ? [["तिथि, नक्षत्र, योग, करण, राशि (नाम र समय)", "आधुनिक (दृक्) गणना"]]
+    ? [[t("drikElements"), t("modern")]]
     : [
-        ["तिथि, नक्षत्र, योग, करण, राशिका नाम", "सूर्यसिद्धान्त (बीज संस्कार सहित)"],
-        ["तिथि सुरु र अन्त्य हुने समय", "आधुनिक (दृक्) गणना"],
-        ["नक्षत्र, योग, करण, राशिका समय", "सूर्यसिद्धान्त"],
+        [t("suryaNames"), t("suryaBija")],
+        [t("tithiTimes"), t("modern")],
+        [t("otherTimes"), t("surya")],
       ];
-  const rows = [
-    ...elements,
-    ["सूर्य र चन्द्रको उदय-अस्त", `आधुनिक गणना, ${city}`],
-    ["चाडपर्व र महिनाका दिन", "काठमाडौंको गणना, सबै ठाउँमा एउटै"],
-  ];
+  const rows = [...elements, [t("riseSet"), t("modernAt", { city })], [t("festivalDays"), t("kathmandu")]];
   return (
     <section aria-labelledby="calculation-note" className="text-sm">
       <h2 id="calculation-note" className="mb-2 text-muted-foreground">
-        गणना विवरण
+        {t("title")}
       </h2>
+      {/* Rarely changed, so it sits with the explanation and not in the navigation. */}
+      <p className="mb-2 flex items-center gap-2 text-muted-foreground">
+        {app("method")}
+        <ChoiceSelect
+          label={app("method")}
+          value={method}
+          options={methods.map(({ id }) => ({ id, name: how(id) }))}
+          choose={chooseMethod}
+        />
+      </p>
       <dl className="divide-y border-y">
         {rows.map(([term, how]) => (
           <div key={term} className="grid gap-x-4 py-2 sm:grid-cols-2">
@@ -38,12 +51,11 @@ export function CalculationNote({
         ))}
       </dl>
       <p className="mt-2 max-w-[65ch] text-muted-foreground">
-        {!drik && "दुई विधि मिसिएकाले कुनै दिन तिथिको नाम र समय नमिल्न सक्छ। "}
-        यी मान आधिकारिक पात्रोसँग रुजु गरिएका छैनन्।
+        {!drik && `${t("mixed")} `}
+        {t("unchecked")}
       </p>
       <p className="mt-2 font-mono text-xs break-words text-muted-foreground tabular-nums">
-        engine {calculation.engine_version} · {calculation.profile} · {calculation.calendar_rule_version} · festivals{" "}
-        {calculation.festival_rules_version}
+        {t("versions", { engine: calculation.engine_version, profile: calculation.profile, rules: calculation.calendar_rule_version, festivals: calculation.festival_rules_version })}
       </p>
     </section>
   );

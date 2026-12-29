@@ -1,16 +1,18 @@
+import { useTranslations } from "next-intl";
 import type { Graha } from "@/lib/api/types";
 import { degreesMinutes } from "@/lib/format";
 
 export function GrahaTable({ grahas }: { grahas: Graha[] }) {
+  const t = useTranslations("graha");
   return (
     <section aria-labelledby="graha">
-      <h2 id="graha" className="font-heading mb-3 text-2xl tracking-[-0.025em]">
-        ग्रह स्थिति
+      <h2 id="graha" className="section-title">
+        {t("title")}
       </h2>
       <table className="w-full text-sm">
         <thead className="border-b text-left text-muted-foreground">
           <tr>
-            {["ग्रह", "राशि", "अंश", "नक्षत्र"].map((h) => (
+            {[t("graha"), t("rashi"), t("degree"), t("nakshatra")].map((h) => (
               <th key={h} scope="col" className="py-2 font-normal">
                 {h}
               </th>
@@ -21,19 +23,19 @@ export function GrahaTable({ grahas }: { grahas: Graha[] }) {
           {grahas.map((g) => (
             <tr key={g.id}>
               <th scope="row" className="py-2 text-left font-normal">
-                {g.name_ne}
-                {g.retrograde && <span className="text-muted-foreground"> (वक्री)</span>}
+                {g.name}
+                {g.retrograde && <span className="text-muted-foreground"> ({t("retrograde")})</span>}
               </th>
-              <td>{g.rashi.name_ne}</td>
+              <td>{g.rashi.name}</td>
               <td className="font-mono tabular-nums">{degreesMinutes(g.degree_in_rashi)}</td>
               <td>
-                {g.nakshatra.name_ne} {g.pada}
+                {g.nakshatra.name} {g.pada}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-sm text-muted-foreground">सूर्योदयमा, आधुनिक गणना; राहु-केतु मध्यम।</p>
+      <p className="mt-2 text-sm text-muted-foreground">{t("note")}</p>
     </section>
   );
 }
