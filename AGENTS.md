@@ -37,6 +37,7 @@ Frontend for NepaliPanchanga. Goals and constraints: `requirements.md`. API cont
 | Browser encryption, key store, calling API client | `src/lib/secure/`; proxy `/calling/*` in `next.config.ts` |
 | Languages (ne default, en): routing, Link, switch, wording | `src/i18n/`, `messages/{ne,en}.json`, `src/components/language-switch.tsx`, redirects in `next.config.ts`, `src/app/global-error.tsx` (`messages/fatal.json`) |
 | Light/dark/system switch (`data-theme`, colours use `light-dark()`) | `src/components/theme-switch.tsx`, `globals.css` |
+| Header sign-in / account link (name only, no keys) | `src/components/account-link.tsx`, `src/lib/signed-in.ts` |
 | Theme tokens, `.section-title`, shadcn | `src/app/globals.css`, `src/components/ui/` |
 | Motion (lazy), copy button | `src/components/{motion-provider,motion-features,copy-button}.tsx` |
 

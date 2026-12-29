@@ -109,14 +109,23 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
     });
 
   return (
-    <div className="grid gap-10 md:grid-cols-12">
-      <div className="space-y-4 md:col-span-5">
-        <h1 className="font-heading text-4xl tracking-[-0.025em]">{t("title")}</h1>
-        <p className="max-w-[45ch] text-muted-foreground">
-          {t("intro")}
-        </p>
+    <div className="grid gap-5 md:grid-cols-12 md:gap-10">
+      <div className="space-y-5 md:col-span-5">
+        <h1 className="font-heading text-4xl tracking-[-0.025em] sm:text-5xl">{t("signInTitle")}</h1>
+        <ul className="hidden max-w-[45ch] divide-y border-y text-sm md:block">
+          {(["pointChat", "pointCall", "pointPrivate"] as const).map((point) => (
+            <li key={point} className="py-3">
+              {t(point)}
+            </li>
+          ))}
+        </ul>
       </div>
-      <div className="max-w-md space-y-5 md:col-span-7">
+      {/* One ruled sheet, the quickest way in at the top. */}
+      <div className="w-full max-w-md space-y-5 border-t-2 border-foreground pt-5 md:col-span-7 md:justify-self-end">
+        <GoogleButton onToken={google} />
+        <p className="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+          {t("or")}
+        </p>
         <Tabs
           name={t("access")}
           value={mode}
@@ -165,7 +174,7 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
           )}
           <Problem message={problem} />
           <div className="flex flex-wrap items-center gap-3">
-            <Submit busy={busy}>
+            <Submit busy={busy} className="h-11 flex-1">
               {mode === "login" ? t("doLogin") : registration || googleToken ? t("create") : t("sendCode")}
             </Submit>
             {(registration || googleToken) && (
@@ -182,10 +191,6 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
             )}
           </div>
         </form>
-        <p className="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
-          {t("or")}
-        </p>
-        <GoogleButton onToken={google} />
       </div>
     </div>
   );

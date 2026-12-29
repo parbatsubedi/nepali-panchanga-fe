@@ -10,14 +10,13 @@ const items = [
   { href: "/kundali", key: "kundali", match: /^\/kundali/ },
   { href: "/converter", key: "converter", match: /^\/converter/ },
   { href: "/official", key: "official", match: /^\/official/ },
-  { href: "/connect", key: "connect", match: /^\/connect/ },
 ] as const;
 
 export function SiteNav() {
   const pathname = usePathname();
   const t = useTranslations("nav");
   return (
-    <nav aria-label={t("label")} className="-mx-3 flex flex-wrap gap-x-1">
+    <nav aria-label={t("label")} className="-mx-3 flex gap-x-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none]">
       {items.map((item) => {
         const active = item.match.test(pathname);
         return (
@@ -25,7 +24,7 @@ export function SiteNav() {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className="relative px-3 py-3 text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-[current=page]:text-foreground"
+            className="relative shrink-0 px-3 py-3 text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-[current=page]:text-foreground"
           >
             {t(item.key)}
             {active && (

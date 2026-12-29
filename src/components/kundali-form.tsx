@@ -61,6 +61,17 @@ export function KundaliForm({ city }: { city: CityId }) {
             {t(state.error)}
           </p>
         )}
+        {!state.chart && !state.error && (
+          <figure className="hidden max-w-sm space-y-3 lg:block">
+            <svg viewBox="0 0 300 300" aria-hidden className="w-full">
+              <path
+                d="M1 1H299V299H1Z M1 1L299 299 M299 1L1 299 M150 1L299 150L150 299L1 150Z"
+                className="fill-none stroke-foreground/25"
+              />
+            </svg>
+            <figcaption className="text-sm text-muted-foreground">{t("empty")}</figcaption>
+          </figure>
+        )}
         {state.chart && <KundaliResult chart={state.chart} city={findCity(v.city)} />}
       </div>
     </div>

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { current, signOut, type Account } from "@/lib/secure/account";
 import { browserStore, type Store } from "@/lib/secure/store";
+import { rememberSignedIn } from "@/lib/signed-in";
 import { SignIn } from "./sign-in";
 import { Workspace } from "./workspace";
 
@@ -34,6 +35,7 @@ export default function ConnectApp() {
       if (stopped) return;
       setStore(opened);
       setAccount(found ?? null);
+      rememberSignedIn(found?.username ?? null);
       setBlocked("");
       await new Promise<void>((resolve) => (release = resolve));
     });
@@ -46,6 +48,7 @@ export default function ConnectApp() {
   const leave = useCallback(async () => {
     if (store && account) await signOut(store, base, account);
     setAccount(null);
+    rememberSignedIn(null);
   }, [store, account]);
 
   // Field borders at 3:1 against the page, and 44px touch targets on small screens.
@@ -58,7 +61,10 @@ export default function ConnectApp() {
       {account ? (
         <Workspace key={account.deviceId} store={store} base={base} socketUrl={socketUrl()} account={account} onSignOut={leave} />
       ) : (
-        <SignIn store={store} base={base} onDone={setAccount} />
+        <SignIn store={store} base={base} onDone={(signedIn) => {
+            setAccount(signedIn);
+            rememberSignedIn(signedIn.username);
+          }} />
       )}
     </div>
   );

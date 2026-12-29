@@ -3,18 +3,41 @@
 import * as m from "motion/react-m";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useExplain } from "./copy";
 
-export function Field({ label, hint, ...props }: React.ComponentProps<"input"> & { label: string; hint?: string }) {
+export function Field({ label, hint, type, ...props }: React.ComponentProps<"input"> & { label: string; hint?: string }) {
   const id = useId();
+  const t = useTranslations("connect");
+  const [shown, setShown] = useState(false);
+  const secret = type === "password";
   return (
     <div className="space-y-1">
       <label htmlFor={id} className="block text-sm font-medium">
         {label}
       </label>
-      <Input id={id} aria-describedby={hint ? `${id}-hint` : undefined} {...props} />
+      <div className="relative">
+        <Input
+          id={id}
+          type={secret && shown ? "text" : type}
+          aria-describedby={hint ? `${id}-hint` : undefined}
+          className={secret ? "h-11 pr-12" : "h-11"}
+          {...props}
+        />
+        {secret && (
+          <button
+            type="button"
+            aria-label={shown ? t("hidePassword") : t("showPassword")}
+            aria-pressed={shown}
+            onClick={() => setShown(!shown)}
+            className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {shown ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+          </button>
+        )}
+      </div>
       {hint && (
         <p id={`${id}-hint`} className="text-xs text-muted-foreground">
           {hint}

@@ -25,7 +25,7 @@ export function ChoiceSelect({
         const id = e.target.value;
         start(() => choose(id));
       }}
-      className="h-8 rounded-md border bg-background px-2 text-sm transition-opacity duration-150 disabled:opacity-60"
+      className="h-11 sm:h-9 rounded-md border bg-background px-2 text-sm transition-opacity duration-150 disabled:opacity-60"
     >
       {options.map((o) => (
         <option key={o.id} value={o.id}>
