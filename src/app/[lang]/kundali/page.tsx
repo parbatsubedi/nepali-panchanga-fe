@@ -10,14 +10,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function KundaliPage() {
-  const t = await getTranslations("nav");
   return (
-    <div className="space-y-6">
-      <h1 className="font-heading text-4xl tracking-[-0.025em]">{t("kundali")}</h1>
-      <Suspense fallback={<Loading />}>
-        <Form />
-      </Suspense>
-    </div>
+    <Suspense fallback={<Loading />}>
+      <Form />
+    </Suspense>
   );
 }
 

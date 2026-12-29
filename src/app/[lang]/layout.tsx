@@ -34,7 +34,7 @@ async function Choices() {
   const { city } = await selected();
   const [t, place] = await Promise.all([getTranslations("app"), getTranslations("cities")]);
   return (
-    <div>
+    <div className="min-w-0">
       <ChoiceSelect label={t("place")} value={city.id} options={cities.map(({ id }) => ({ id, name: place(id) }))} choose={chooseCity} />
     </div>
   );
@@ -50,37 +50,36 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="flex min-h-dvh flex-col">
+      <body className="np-root flex min-h-dvh flex-col">
         <NextIntlClientProvider>
           <MotionProvider>
-            {/* The double rule of a printed पात्रो's masthead. */}
-            <header className="border-b-4 border-double border-foreground/40">
-              <div className="mx-auto max-w-6xl px-4">
-                {/* On a phone: name and sign-in, then the settings on their own line. */}
-                <div className="flex flex-wrap items-center gap-x-4 border-b border-foreground/15 py-1">
-                  <Link href="/" className="font-heading mr-auto py-2 text-2xl tracking-[-0.025em] sm:text-3xl">
-                    {t("brand")}
-                  </Link>
-                  <div className="order-last flex w-full items-center justify-between gap-x-3 sm:order-none sm:w-auto">
-                    <Suspense fallback={<div className="h-11 w-28" />}>
-                      <Choices />
-                    </Suspense>
-                    <LanguageSwitch />
-                    <ThemeSwitch />
-                  </div>
+            <header className="np-header">
+              <div>
+                <Link href="/" className="np-brand">
+                  {t("brand")}
+                </Link>
+                <Suspense fallback={<nav />}>
+                  <SiteNav />
+                </Suspense>
+                <div className="np-header-end">
+                  <Suspense fallback={<div className="h-9 w-28" />}>
+                    <Choices />
+                  </Suspense>
+                  <LanguageSwitch />
+                  <ThemeSwitch />
                   <Suspense fallback={<div className="h-11 w-20" />}>
                     <AccountLink />
                   </Suspense>
                 </div>
-                <Suspense fallback={<div className="h-12" />}>
-                  <SiteNav />
-                </Suspense>
               </div>
             </header>
-            <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
-            <footer className="border-t-4 border-double border-foreground/40">
-              <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-muted-foreground">{t("footer")}</p>
+            <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 pt-8 pb-14 sm:px-6">{children}</main>
+            <footer className="border-t">
+              <p className="mx-auto max-w-[1240px] px-4 py-4 text-sm text-muted-foreground sm:px-6">{t("footer")}</p>
             </footer>
+            <Suspense>
+              <SiteNav tabs />
+            </Suspense>
           </MotionProvider>
         </NextIntlClientProvider>
       </body>

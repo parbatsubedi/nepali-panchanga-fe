@@ -111,7 +111,7 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
   return (
     <div className="grid gap-5 md:grid-cols-12 md:gap-10">
       <div className="space-y-5 md:col-span-5">
-        <h1 className="font-heading text-4xl tracking-[-0.025em] sm:text-5xl">{t("signInTitle")}</h1>
+        <h1 className="font-heading text-4xl sm:text-5xl">{t("signInTitle")}</h1>
         <ul className="hidden max-w-[45ch] divide-y border-y text-sm md:block">
           {(["pointChat", "pointCall", "pointPrivate"] as const).map((point) => (
             <li key={point} className="py-3">

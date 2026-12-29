@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
-import { DaySummary } from "@/components/day-summary";
+import { DayPanel } from "@/components/day-panel";
+import { FestivalList } from "@/components/festival-list";
 import { Loading } from "@/components/loading";
 import { MonthView } from "@/components/month-view";
-import { getMonth, getToday } from "@/lib/api/client";
+import { getMonth, getToday, getYear } from "@/lib/api/client";
 import { selected } from "@/lib/selected";
 
 export default function Home() {
@@ -23,15 +24,23 @@ async function CurrentMonth() {
   const today = await getToday(lang, query);
   const month = today && (await getMonth(lang, String(today.bs.year), String(today.bs.month), query));
   if (!today || !month) throw new Error("Today is outside the calendar");
+  const year = await getYear(lang, String(today.bs.year));
+  const upcoming = year?.festivals.filter((f) => f.ad > today.ad).slice(0, 4) ?? [];
   return (
-    <div className="grid gap-10 lg:grid-cols-12">
-      <aside className="lg:col-span-4">
-        <div className="lg:sticky lg:top-8">
-          <DaySummary day={today} label={t("today")} />
-        </div>
-      </aside>
-      <div className="lg:col-span-8">
+    <div className="np-split">
+      <div className="np-split-lead">
+        <DayPanel day={today} label={t("today")} open />
+      </div>
+      <div className="np-split-main">
         <MonthView month={month} todayAd={today.ad} />
+      </div>
+      <div className="np-split-side">
+        {upcoming.length > 0 && (
+          <section>
+            <h2 className="np-h2">{t("upcoming")}</h2>
+            <FestivalList festivals={upcoming} compact />
+          </section>
+        )}
       </div>
     </div>
   );

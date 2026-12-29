@@ -1,20 +1,21 @@
 import { Suspense } from "react";
-import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
+import { CalendarDays } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CalculationNote } from "@/components/calculation-note";
+import { DayBands } from "@/components/day-bands";
+import { DayPanel } from "@/components/day-panel";
+import { ElementTable } from "@/components/element-table";
+import { FactList } from "@/components/fact-list";
 import { GrahaTable } from "@/components/graha-table";
-import { DaySummary } from "@/components/day-summary";
 import { Loading } from "@/components/loading";
-import { OfficialDayTable } from "@/components/official-day";
+import { Pager } from "@/components/pager";
 import { StatusNote } from "@/components/status-note";
-import { TithiTimeline } from "@/components/tithi-timeline";
-import { getDay } from "@/lib/api/client";
-import type { ElementKey } from "@/lib/api/types";
+import { Link } from "@/i18n/navigation";
+import { getDay, getMonth, getOfficialDay } from "@/lib/api/client";
+import { adjacentMonth, clock } from "@/lib/format";
+import { shown } from "@/lib/official-fields";
 import { selected } from "@/lib/selected";
-import { clock, clockOn } from "@/lib/format";
-
-const elementKeys: ElementKey[] = ["tithi", "nakshatra", "nakshatra_pada", "yoga", "karana", "moon_rashi", "sun_rashi"];
 
 export default function DayPage(props: PageProps<"/[lang]/day/[date]">) {
   return (
@@ -29,7 +30,12 @@ async function DayContent({ params }: Pick<PageProps<"/[lang]/day/[date]">, "par
   const { city, method, query } = await selected();
   const lang = await getLocale();
   const [t, c] = await Promise.all([getTranslations("day"), getTranslations("calendar")]);
-  const place = await getTranslations("cities");
+  const [place, g, labels, form] = await Promise.all([
+    getTranslations("cities"),
+    getTranslations("graha"),
+    getTranslations("officialFields"),
+    getTranslations("official"),
+  ]);
   const day = await getDay(lang, date, query);
   if (!day) notFound();
   const p = day.panchanga;
@@ -54,77 +60,77 @@ async function DayContent({ params }: Pick<PageProps<"/[lang]/day/[date]">, "par
     [t("ayanamsa"), degrees.ayanamsa],
   ] as const;
 
+  const { year, month, day: number } = day.bs;
+  const [list, official] = await Promise.all([
+    getMonth(lang, String(year), String(month), query),
+    getOfficialDay(lang, date),
+  ]);
+  // Neighbouring dates come from the API's months: no calendar arithmetic here.
+  const neighbour = async (step: 1 | -1) => {
+    const near = list?.days?.[number - 1 + step];
+    if (near) return `/day/${near.bs.date}`;
+    const next = adjacentMonth(year, month, step);
+    const days = (await getMonth(lang, String(next.year), String(next.month), query))?.days;
+    const edge = step > 0 ? days?.[0] : days?.at(-1);
+    return edge && `/day/${edge.bs.date}`;
+  };
+  const [previous, next] = await Promise.all([neighbour(-1), neighbour(1)]);
+  const dayTithi = p.elements.tithi[0];
+
   return (
-    <div className="grid gap-10 lg:grid-cols-12">
-      <aside className="space-y-4 lg:col-span-4">
-        <Link href={`/patro/${day.bs.year}/${day.bs.month}`} className="text-sm underline underline-offset-4">
-          {t("monthLink", { month: day.bs.month_name })}
-        </Link>
+    <div className="np-split">
+      <div className="np-split-lead">
+        <DayPanel day={day} label={c("day")} />
+      </div>
+      <div className="np-split-main">
+        <Pager
+          title={t("full")}
+          sub={day.ad}
+          previous={{ label: t("previousDay"), href: previous }}
+          next={{ label: t("nextDay"), href: next }}
+        >
+          <Link href={`/patro/${year}/${month}`} className="np-btn np-btn--ghost np-btn--md">
+            <CalendarDays className="size-4" aria-hidden />
+            {t("monthLink", { month: day.bs.month_name })}
+          </Link>
+        </Pager>
         <StatusNote status={day.calendar_status} />
-        <DaySummary day={day} label={c("day")} />
-      </aside>
-      <div className="space-y-10 lg:col-span-8">
-        <OfficialDayTable date={date} />
-        <TithiTimeline panchanga={p} />
         <section>
-          <h2 className="section-title">{t("panchanga")}</h2>
-          <table className="w-full text-sm">
-            <thead className="sr-only">
-              <tr>
-                <th>{t("element")}</th>
-                <th>{t("value")}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y border-y">
-              {elementKeys.map((key) => (
-                <tr key={key} className="align-top">
-                  <th scope="row" className="w-32 py-2.5 text-left font-normal text-muted-foreground">
-                    {key === "tithi" || key === "nakshatra" ? c(key) : t(key)}
-                  </th>
-                  <td className="py-2.5">
-                    <ul className="space-y-1">
-                      {p.elements[key].map((el) => (
-                        <li key={el.start} className="flex flex-wrap justify-between gap-x-4">
-                          <span>
-                            {el.paksha && `${el.paksha.name} `}
-                            {el.name}
-                            {key === "nakshatra_pada" && ` ${el.number}`}
-                          </span>
-                          <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                            {c("until", { time: clockOn(el.end, p.date, { next: c("nextDay"), previous: c("previousDay") }) })}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <h2 className="np-h2">{t("sunToSun")}</h2>
+          <DayBands panchanga={p} />
+          {Date.parse(dayTithi.end) <= Date.parse(p.sunrise) && (
+            <p className="np-muted mt-2">{t("endedBeforeSunrise", { tithi: dayTithi.name })}</p>
+          )}
         </section>
-        <div className="grid gap-10 sm:grid-cols-12">
-          <dl className="divide-y border-y text-sm sm:col-span-5">
-            {facts.map(([term, value]) => (
-              <div key={term} className="flex justify-between gap-3 py-2">
-                <dt className="text-muted-foreground">{term}</dt>
-                <dd className="tabular-nums">{value}</dd>
+        <section>
+          <h2 className="np-h2">{t("panchanga")}</h2>
+          <ElementTable panchanga={p} official={official} />
+          {official && (
+            <>
+              <div className="mt-4">
+                <FactList
+                  items={(["dinaman", "sunrise", "sunset"] as const).map(
+                    (field) => [labels(field), shown(official.values[field] ?? "", form("wholeDay"))] as const,
+                  )}
+                />
               </div>
-            ))}
-          </dl>
-          <section className="sm:col-span-7">
-            <h2 className="mb-2 text-sm text-muted-foreground">{t("degrees")}</h2>
-            <dl className="divide-y border-y text-sm">
-              {sky.map(([term, value]) => (
-                <div key={term} className="flex justify-between gap-3 py-2">
-                  <dt>{term}</dt>
-                  <dd className="font-mono tabular-nums">{value.toFixed(4)}°</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        </div>
-        <GrahaTable grahas={p.grahas_at_sunrise} />
+              <p className="np-muted mt-2">{t("officialNote")}</p>
+            </>
+          )}
+        </section>
+        <section>
+          <h2 className="np-h2">{g("title")}</h2>
+          <GrahaTable grahas={p.grahas_at_sunrise} />
+          <p className="np-muted mt-3">{g("note")}</p>
+        </section>
+        <section>
+          <h2 className="np-h2">{t("degrees")}</h2>
+          <FactList items={sky.map(([term, value]) => [term, `${value.toFixed(4)}°`] as const)} />
+        </section>
         <CalculationNote calculation={day.calculation} city={place(city.id)} method={method.id} />
+      </div>
+      <div className="np-split-side">
+        <FactList items={facts.map(([term, value]) => [String(term), value] as const)} />
       </div>
     </div>
   );

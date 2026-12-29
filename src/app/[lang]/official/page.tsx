@@ -10,7 +10,7 @@ export default async function AdminPage() {
   const t = await getTranslations("admin");
   return (
     <div className="space-y-6">
-      <h1 className="font-heading text-4xl tracking-[-0.025em]">{t("title")}</h1>
+      <h1 className="np-h1">{t("title")}</h1>
       <AdminLoader />
     </div>
   );

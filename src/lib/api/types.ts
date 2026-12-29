@@ -104,7 +104,8 @@ export interface Month {
 export interface Year {
   year: number;
   calendar_status: CalendarStatus;
-  festivals: (Festival & { date: string; ad: string })[];
+  festivals: (Festival & { date: string; ad: string; vara?: Name; tithi?: Element })[];
+  months?: { start_ad: string; end_ad: string }[];
 }
 
 export interface Conversion {

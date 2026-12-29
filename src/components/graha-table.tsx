@@ -2,40 +2,37 @@ import { useTranslations } from "next-intl";
 import type { Graha } from "@/lib/api/types";
 import { degreesMinutes } from "@/lib/format";
 
-export function GrahaTable({ grahas }: { grahas: Graha[] }) {
+/** `houses` adds the house of each graha, as a birth chart needs. */
+export function GrahaTable({ grahas, houses }: { grahas: (Graha & { house?: number })[]; houses?: boolean }) {
   const t = useTranslations("graha");
+  const heads = [t("graha"), t("rashi"), t("degree"), ...(houses ? [t("house")] : []), t("nakshatra")];
   return (
-    <section aria-labelledby="graha">
-      <h2 id="graha" className="section-title">
-        {t("title")}
-      </h2>
-      <table className="w-full text-sm">
-        <thead className="border-b text-left text-muted-foreground">
-          <tr>
-            {[t("graha"), t("rashi"), t("degree"), t("nakshatra")].map((h) => (
-              <th key={h} scope="col" className="py-2 font-normal">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y border-b">
-          {grahas.map((g) => (
-            <tr key={g.id}>
-              <th scope="row" className="py-2 text-left font-normal">
-                {g.name}
-                {g.retrograde && <span className="text-muted-foreground"> ({t("retrograde")})</span>}
-              </th>
-              <td>{g.rashi.name}</td>
-              <td className="font-mono tabular-nums">{degreesMinutes(g.degree_in_rashi)}</td>
-              <td>
-                {g.nakshatra.name} {g.pada}
-              </td>
-            </tr>
+    <table className="np-table">
+      <thead>
+        <tr>
+          {heads.map((h) => (
+            <th key={h} scope="col">
+              {h}
+            </th>
           ))}
-        </tbody>
-      </table>
-      <p className="mt-2 text-sm text-muted-foreground">{t("note")}</p>
-    </section>
+        </tr>
+      </thead>
+      <tbody>
+        {grahas.map((g) => (
+          <tr key={g.id}>
+            <th scope="row">
+              {g.name}
+              {g.retrograde && <small> ({t("retrograde")})</small>}
+            </th>
+            <td>{g.rashi.name}</td>
+            <td className="np-mono">{degreesMinutes(g.degree_in_rashi)}</td>
+            {houses && <td className="tabular-nums">{g.house}</td>}
+            <td>
+              {g.nakshatra.name} {g.pada}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
