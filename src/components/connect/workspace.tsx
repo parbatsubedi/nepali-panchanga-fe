@@ -152,8 +152,11 @@ export function Workspace({
     const current = activeRef.current;
     activeRef.current = null;
     setActive(null);
-    await current?.session.leave();
-  }, []);
+    if (!current) return;
+    await current.session.leave();
+    // The server ends a call that is left with one person; one already over answers 404.
+    await engine.api.post(`/calls/${current.call.id}/leave`).catch(() => {});
+  }, [engine]);
 
   /* The socket only says that something changed; the data is then fetched. */
   useEffect(() => {
