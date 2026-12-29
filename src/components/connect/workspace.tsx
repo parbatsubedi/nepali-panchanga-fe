@@ -1,0 +1,427 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import type { Account } from "@/lib/secure/account";
+import { ApiError } from "@/lib/secure/api";
+import type { CallSession } from "@/lib/secure/call";
+import { createEngine } from "@/lib/secure/engine";
+import type { Store } from "@/lib/secure/store";
+import type { Call, Contact, Conversation, Device, Group, Puja, Ticket } from "@/lib/secure/types";
+import { CallPanel } from "./call-panel";
+import { explain } from "./copy";
+import { Field, Problem, Submit, Tabs, useAction } from "./fields";
+import { deviceCode, People } from "./people";
+import { Thread } from "./thread";
+
+type Tab = "chats" | "groups" | "pujas" | "people";
+type Item = { id: string; title: string; note?: string };
+type Lists = { contacts: Contact[]; devices: Device[]; chats: Item[]; groups: Group[]; pujas: Puja[] };
+type ActiveCall = { session: CallSession; call: Call; names: Record<string, string>; canEnd: boolean };
+
+const empty: Lists = { contacts: [], devices: [], chats: [], groups: [], pujas: [] };
+const day = new Intl.DateTimeFormat("ne-NP", { dateStyle: "medium", timeStyle: "short" });
+
+export function Workspace({
+  store,
+  base,
+  socketUrl,
+  account,
+  onSignOut,
+}: {
+  store: Store;
+  base: string;
+  socketUrl: string;
+  account: Account;
+  onSignOut: () => void;
+}) {
+  const [engine] = useState(() => createEngine(store, base, account));
+  const [status, setStatus] = useState<"loading" | "pending" | "active">("loading");
+  const [lists, setLists] = useState<Lists>(empty);
+  const [tab, setTab] = useState<Tab>("chats");
+  const [selected, setSelected] = useState("");
+  const [version, setVersion] = useState(0);
+  const [active, setActive] = useState<ActiveCall | null>(null);
+  const [ringing, setRinging] = useState<Call | null>(null);
+  const [online, setOnline] = useState(false);
+  const [trouble, setTrouble] = useState("");
+  const activeRef = useRef<ActiveCall | null>(null);
+  const { busy, problem, run } = useAction();
+
+  useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
+
+  const reload = useCallback(async () => {
+    const [me, contacts, conversations, groups, pujas] = await Promise.all([
+      engine.api.get<{ devices: Device[] }>("/me"),
+      engine.api.get<Contact[]>("/contacts"),
+      engine.api.get<Conversation[]>("/conversations"),
+      engine.api.get<Group[]>("/groups"),
+      engine.api.get<Puja[]>("/pujas"),
+    ]);
+    const chats = await Promise.all(
+      conversations
+        .filter((conversation) => conversation.kind === "direct")
+        .map(async (conversation) => {
+          const roster = await engine.roster(conversation.id);
+          const other = roster.members.find((member) => member.user_id !== account.userId);
+          return { id: conversation.id, title: other?.username ?? "?" };
+        }),
+    );
+    setLists({ contacts, devices: me.devices, chats, groups, pujas });
+    setVersion((current) => current + 1);
+  }, [engine, account.userId]);
+
+  const refresh = useCallback(async () => {
+    try {
+      await engine.sync();
+      await reload();
+      setTrouble("");
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) onSignOut();
+      else setTrouble(explain(error));
+    }
+  }, [engine, reload, onSignOut]);
+
+  /* A new browser waits here until the first device approves it. */
+  useEffect(() => {
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    async function check() {
+      try {
+        const me = await engine.api.get<{ devices: Device[] }>("/me");
+        const mine = me.devices.find((device) => device.id === account.deviceId);
+        if (stopped) return;
+        if (mine?.status === "active") {
+          await engine.publishPrekeys();
+          setStatus("active");
+          return;
+        }
+        setStatus("pending");
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) return onSignOut();
+        setTrouble(explain(error));
+      }
+      timer = setTimeout(check, 4000);
+    }
+    void check();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [engine, account.deviceId, onSignOut]);
+
+  const hangUp = useCallback(async () => {
+    const current = activeRef.current;
+    activeRef.current = null;
+    setActive(null);
+    await current?.session.leave();
+  }, []);
+
+  /* The socket only says that something changed; the data is then fetched. */
+  useEffect(() => {
+    if (status !== "active") return;
+    let socket: WebSocket;
+    let timer: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    let delay = 1000;
+    function connect() {
+      socket = new WebSocket(socketUrl);
+      socket.onopen = () => socket.send(JSON.stringify({ type: "auth", data: { token: account.token } }));
+      socket.onmessage = (event) => {
+        const frame = JSON.parse(event.data as string) as { type: string; data?: unknown };
+        if (frame.type === "ready") {
+          delay = 1000;
+          setOnline(true);
+        }
+        if (frame.type === "call.ringing") {
+          const call = frame.data as Call;
+          if (call.started_by !== account.userId) setRinging(call);
+        }
+        if (frame.type === "call.ended") {
+          const { call_id } = frame.data as { call_id: string };
+          setRinging((current) => (current?.id === call_id ? null : current));
+          if (activeRef.current?.call.id === call_id) void hangUp();
+        }
+        if (frame.type === "roster.changed") void activeRef.current?.session.rekey();
+        if (frame.type === "prekeys.low") void engine.publishPrekeys();
+        if (["ready", "message.new", "roster.changed", "contacts.changed", "puja.changed", "device.changed"].includes(frame.type)) {
+          void refresh();
+        }
+      };
+      socket.onclose = () => {
+        setOnline(false);
+        if (stopped) return;
+        void refresh();
+        timer = setTimeout(connect, delay);
+        delay = Math.min(delay * 2, 30_000);
+      };
+    }
+    connect();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      socket.close();
+    };
+  }, [status, socketUrl, account.token, account.userId, engine, refresh, hangUp]);
+
+  useEffect(() => () => void activeRef.current?.session.leave(), []);
+
+  async function join(conversationId: string, call: Call, video: boolean) {
+    await hangUp();
+    const ticket = await engine.api.post<Ticket>(`/calls/${call.id}/token`);
+    // Loaded only when a call starts: the media library is large.
+    const { joinCall } = await import("@/lib/secure/call");
+    const session = await joinCall(engine, conversationId, ticket, video);
+    const roster = await engine.roster(conversationId);
+    const names = Object.fromEntries(roster.members.flatMap((member) => (member.devices ?? []).map((device) => [device.id, member.username])));
+    const next = { session, call, names, canEnd: roster.kind === "direct" || roster.role !== "member" || call.started_by === account.userId };
+    activeRef.current = next;
+    setActive(next);
+    setRinging(null);
+  }
+
+  async function startCall(video: boolean) {
+    const call = await engine.api.post<Call>(`/conversations/${selected}/calls`, { video });
+    await join(selected, call, call.video);
+  }
+
+  async function open(path: string, body: unknown) {
+    const created = await engine.api.post<{ id: string }>(path, body);
+    await reload();
+    setSelected(created.id);
+  }
+
+  if (status === "loading") return <p role="status">{trouble || "खोल्दै…"}</p>;
+
+  if (status === "pending") {
+    return (
+      <div className="max-w-md space-y-4">
+        <h1 className="font-heading text-3xl tracking-[-0.025em]">यो यन्त्र स्वीकार्नुहोस्</h1>
+        <p>पहिलो यन्त्रमा &ldquo;सम्पर्क&rdquo; खोल्नुहोस् र यही कोड देखेर स्वीकार्नुहोस्:</p>
+        <p className="font-mono text-lg tabular-nums">{deviceCode(account.signing.publicKey, account.dh.publicKey)}</p>
+        <Button variant="outline" onClick={onSignOut}>
+          लग आउट गर्नुहोस्
+        </Button>
+      </div>
+    );
+  }
+
+  const items: Item[] =
+    tab === "chats"
+      ? lists.chats
+      : tab === "groups"
+        ? lists.groups.map((group) => ({ id: group.id, title: group.name }))
+        : lists.pujas.map((puja) => ({
+            id: puja.id,
+            title: puja.title,
+            note: puja.status === "ended" ? "सकियो" : day.format(new Date(puja.starts_at)),
+          }));
+  const all = [...lists.chats, ...lists.groups.map((group) => ({ id: group.id, title: group.name })), ...lists.pujas];
+  const title = all.find((item) => item.id === selected)?.title;
+  const waiting =
+    lists.contacts.filter((contact) => contact.status === "incoming").length +
+    lists.devices.filter((device) => device.status === "pending").length;
+  const accepted = lists.contacts.filter((contact) => contact.status === "accepted");
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="mr-auto font-heading text-3xl tracking-[-0.025em]">संवाद</h1>
+        <p role="status" className="text-sm text-muted-foreground">
+          {account.username} · {online ? "जोडिएको" : "जोडिँदै…"}
+        </p>
+        <Button variant="ghost" onClick={() => hangUp().then(onSignOut)}>
+          लग आउट
+        </Button>
+      </div>
+      <Problem message={trouble} />
+      {ringing && active?.call.id !== ringing.id && (
+        <div role="alert" aria-label="आउँदो कल" className="flex flex-wrap items-center gap-3 border-y bg-muted/40 px-3 py-2">
+          <p className="mr-auto">
+            {all.find((item) => item.id === ringing.conversation_id)?.title ?? ""} मा {ringing.video ? "भिडियो" : "अडियो"} कल
+          </p>
+          <Button
+            disabled={busy}
+            onClick={() =>
+              run(async () => {
+                setSelected(ringing.conversation_id);
+                await join(ringing.conversation_id, ringing, ringing.video);
+              })
+            }
+          >
+            उठाउनुहोस्
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => {
+              void engine.api.post(`/calls/${ringing.id}/decline`).catch(() => {});
+              setRinging(null);
+            }}
+          >
+            अहिले होइन
+          </Button>
+        </div>
+      )}
+      <Problem message={problem} />
+      {active && (
+        <CallPanel
+          session={active.session}
+          names={active.names}
+          canEnd={active.canEnd}
+          onLeave={hangUp}
+          onEnd={() => run(() => engine.api.post(`/calls/${active.call.id}/end`).then(hangUp))}
+        />
+      )}
+      <div className="grid gap-6 md:grid-cols-12">
+        <div className={`space-y-3 md:col-span-4 ${selected ? "hidden md:block" : ""}`}>
+          <Tabs
+            name="सूची"
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: "chats", label: "च्याट" },
+              { value: "groups", label: "समूह" },
+              { value: "pujas", label: "पूजा" },
+              { value: "people", label: "सम्पर्क", badge: waiting },
+            ]}
+          />
+          {tab === "people" ? (
+            <People
+              engine={engine}
+              contacts={lists.contacts}
+              devices={lists.devices}
+              reload={reload}
+              onChat={(username) =>
+                run(async () => {
+                  await open("/conversations/direct", { user: username });
+                  setTab("chats");
+                })
+              }
+            />
+          ) : (
+            <>
+              {items.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  {tab === "chats" && "अझै च्याट छैन। सम्पर्कबाट साथी छानेर सुरु गर्नुहोस्।"}
+                  {tab === "groups" && "अझै समूह छैन। तल नाम लेखेर बनाउनुहोस्।"}
+                  {tab === "pujas" && "अझै पूजा छैन। नयाँ बनाउनुहोस् वा निम्तो कोडले जोडिनुहोस्।"}
+                </p>
+              ) : (
+                <ul className="divide-y">
+                  {items.map((item) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        aria-current={item.id === selected}
+                        onClick={() => setSelected(item.id)}
+                        className="flex min-h-11 w-full items-center justify-between gap-2 px-2 text-left outline-none transition-colors duration-150 ease-out hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-current:bg-muted"
+                      >
+                        <span className="truncate">{item.title}</span>
+                        {item.note && <span className="shrink-0 text-xs text-muted-foreground">{item.note}</span>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {tab === "groups" && (
+                <form
+                  className="space-y-3 border-t pt-3"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const form = event.currentTarget;
+                    const data = new FormData(form);
+                    void run(async () => {
+                      await open("/groups", { name: data.get("name"), users: data.getAll("users") });
+                      form.reset();
+                    });
+                  }}
+                >
+                  <Field label="समूहको नाम" name="name" required />
+                  {accepted.length > 0 && (
+                    <fieldset className="space-y-1">
+                      <legend className="text-sm font-medium">सदस्य</legend>
+                      {accepted.map((contact) => (
+                        <label key={contact.user_id} className="flex min-h-8 items-center gap-2 text-sm">
+                          <input type="checkbox" name="users" value={contact.username} />
+                          {contact.username}
+                        </label>
+                      ))}
+                    </fieldset>
+                  )}
+                  <Submit busy={busy}>समूह बनाउनुहोस्</Submit>
+                </form>
+              )}
+              {tab === "pujas" && (
+                <div className="space-y-4 border-t pt-3">
+                  <form
+                    className="flex items-end gap-2"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      const form = event.currentTarget;
+                      void run(async () => {
+                        await open("/pujas/join", { code: String(new FormData(form).get("code")).trim() });
+                        form.reset();
+                      });
+                    }}
+                  >
+                    <div className="flex-1">
+                      <Field label="निम्तो कोड" name="code" autoComplete="off" required />
+                    </div>
+                    <Submit busy={busy}>जोडिनुहोस्</Submit>
+                  </form>
+                  <form
+                    className="space-y-3 border-t pt-3"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      const form = event.currentTarget;
+                      const data = new FormData(form);
+                      void run(async () => {
+                        await open("/pujas", {
+                          title: data.get("title"),
+                          starts_at: new Date(String(data.get("starts_at"))).toISOString(),
+                          attendees_can_publish: data.has("publish"),
+                        });
+                        form.reset();
+                      });
+                    }}
+                  >
+                    <Field label="पूजाको नाम" name="title" required />
+                    <Field label="समय" name="starts_at" type="datetime-local" required />
+                    <label className="flex min-h-8 items-center gap-2 text-sm">
+                      <input type="checkbox" name="publish" /> सबैले क्यामेरा र माइक खोल्न पाउने
+                    </label>
+                    <Submit busy={busy}>पूजा बनाउनुहोस्</Submit>
+                  </form>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+        <div className={`md:col-span-8 ${selected ? "" : "hidden md:block"}`}>
+          {selected && title !== undefined ? (
+            <Thread
+              key={selected}
+              engine={engine}
+              conversationId={selected}
+              title={title}
+              puja={lists.pujas.find((puja) => puja.id === selected)}
+              contacts={lists.contacts}
+              version={version}
+              inCall={active?.call.conversation_id === selected}
+              onBack={() => setSelected("")}
+              onCall={startCall}
+              onLeft={() => {
+                setSelected("");
+                void refresh();
+              }}
+            />
+          ) : (
+            <p className="border-t py-8 text-center text-sm text-muted-foreground">कुरा गर्न बायाँबाट एउटा छान्नुहोस्।</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

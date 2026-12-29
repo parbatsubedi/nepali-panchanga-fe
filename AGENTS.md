@@ -33,12 +33,17 @@ Frontend for NepaliPanchanga. Goals and constraints: `requirements.md`. API cont
 | Official panchanga upload (`/official`) and its values on the day page | `src/app/official/`, `src/components/{official-upload,official-day}.tsx`, `src/lib/{official,official-fields}.ts` |
 | Layout, fonts, nav, footer notice | `src/app/layout.tsx`, `src/components/site-nav.tsx` |
 | City and method choice (cookies) | `src/lib/{cities,choices,selected,choose}.ts`, `src/components/choice-select.tsx` |
+| संवाद (`/connect`): accounts, contacts, groups, pujas, encrypted chat and calls | `src/app/connect/`, `src/components/connect/` |
+| Browser encryption, key store, calling API client | `src/lib/secure/`; proxy `/calling/*` in `next.config.ts` |
 | Theme tokens, shadcn | `src/app/globals.css`, `src/components/ui/` |
 | Motion (lazy), copy button | `src/components/{motion-provider,motion-features,copy-button}.tsx` |
 
 ## Commands
 - API first: `make up` in `../nepali-panchanga-be` (127.0.0.1:8081). Override with `API_URL`.
 - `npm run dev` · `npm run typecheck` · `npm run lint` · `npm test` (unit) · `npm run test:feature` (build + pages)
+- Calling test: `CALLING_API_URL=... CALLING_API_LOG=... npx vitest run tests/feature/secure.test.ts` (dev API, codes read from its log)
+- The `/calling` proxy target is `API_URL` at **build** time. Set the API's `WS_ALLOWED_ORIGINS` to this site's host and
+  `TRUSTED_PROXIES` to this server, or all users share one rate limit.
 - Image: `docker build -t NepaliPanchanga-fe .`; run with `docker run --network host NepaliPanchanga-fe`.
 
 ## Conventions

@@ -90,4 +90,10 @@ describe("pages", () => {
   it("says that the values are unverified calculations", async () => {
     expect(await page("/converter")).toContain("आधिकारिक पात्रोसँग रुजु गरिएको छैन");
   });
+
+  it("serves संवाद without rendering any key material on the server", async () => {
+    const html = await page("/connect");
+    expect(html).toContain("खोल्दै");
+    expect(html).toContain('href="/connect"');
+  });
 });

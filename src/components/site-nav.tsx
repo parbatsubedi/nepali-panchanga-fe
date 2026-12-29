@@ -10,12 +10,13 @@ const items = [
   { href: "/kundali", label: "कुण्डली", match: /^\/kundali/ },
   { href: "/converter", label: "मिति परिवर्तन", match: /^\/converter/ },
   { href: "/official", label: "आधिकारिक", match: /^\/official/ },
+  { href: "/connect", label: "संवाद", match: /^\/connect/ },
 ];
 
 export function SiteNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Main" className="flex gap-1">
+    <nav aria-label="Main" className="flex flex-wrap gap-x-1">
       {items.map((item) => {
         const active = item.match.test(pathname);
         return (

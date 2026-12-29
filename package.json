@@ -13,8 +13,12 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
+    "@noble/curves": "^2.5.2",
+    "@noble/hashes": "^2.5.1",
+    "@noble/post-quantum": "^0.8.1",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.4.0",
+    "livekit-client": "^2.26.3",
     "lucide-react": "^1.96.0",
     "motion": "^15.0.3",
     "next": "16.5.3",

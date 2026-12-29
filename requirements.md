@@ -4,6 +4,9 @@
 - Public Nepali patro: month calendar, day panchanga, festivals by year, AD/BS conversion.
 - Accuracy and transparency: show provisional/disputed status.
 
+- संवाद: private chat and audio/video calls, end-to-end encrypted in the browser (`/connect`). Private keys and message
+  history stay in that browser. Cryptography is `@noble/*` plus WebCrypto; media is `livekit-client` frame encryption.
+
 ## Stack
 Next.js 16 (App Router, Cache Components), React 19, TypeScript strict, Tailwind 4, shadcn/ui (base-nova),
 Motion, Vitest. Data comes from the Go API in `../nepali-panchanga-be`.

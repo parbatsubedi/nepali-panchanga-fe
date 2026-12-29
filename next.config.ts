@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   // Only the container image needs the standalone server.
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
+  // The browser reaches the calling API through this site, so it needs no CORS.
+  async rewrites() {
+    const api = process.env.API_URL ?? "http://127.0.0.1:8081";
+    return [{ source: "/calling/:path*", destination: `${api}/api/:path*` }];
+  },
   turbopack: {
     rules: {
       "*.css": {
