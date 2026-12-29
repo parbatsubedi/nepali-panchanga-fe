@@ -18,6 +18,7 @@ export type Conversation = { id: string; kind: Kind; epoch: number; roster_versi
 export type Member = {
   user_id: string;
   username: string;
+  full_name?: string;
   role: Role;
   identity_key: string;
   identity_version: number;
@@ -26,7 +27,7 @@ export type Member = {
 
 export type Roster = Conversation & { members: Member[] };
 
-export type Contact = { user_id: string; username: string; status: "accepted" | "incoming" | "outgoing" };
+export type Contact = { user_id: string; username: string; full_name?: string; status: "accepted" | "incoming" | "outgoing" };
 export type Group = { id: string; name: string; role: Role };
 export type Puja = {
   id: string;

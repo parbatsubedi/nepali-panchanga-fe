@@ -289,7 +289,10 @@
     "hidePassword": "Hide password",
     "pointChat": "Private chat with family and friends",
     "pointCall": "Video calls for your pujas",
-    "pointPrivate": "Messages are encrypted on your device; the server cannot read them"
+    "pointPrivate": "Messages are encrypted on your device; the server cannot read them",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "exited": "{name} exited the call"
   },
   "people": {
     "addByName": "Add by username",
@@ -304,7 +307,10 @@
     "pendingDevices": "Devices waiting for approval",
     "checkCode": "Approve only if the new device shows this code:",
     "reject": "Reject",
-    "fromFirst": "Approve it from the device that created the account."
+    "fromFirst": "Approve it from the device that created the account.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "saveName": "Save name"
   },
   "thread": {
     "makeCohost": "Make co-host",

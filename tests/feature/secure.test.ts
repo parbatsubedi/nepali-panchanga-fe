@@ -22,20 +22,20 @@ const code = (to: string) =>
 
 async function user(name: string, digit: number) {
   const store = memoryStore();
-  const username = `${name}_${run}`;
   const phone = `+97798${digit}${run}`;
-  const email = `${username}@yopmail.com`;
+  const email = `${name}_${run}@yopmail.com`;
   const { registration_id } = await startPhone(base, phone, email);
   const account = await registerPhone(store, base, {
     registration_id,
     phone_code: code(phone),
     email_code: code(email),
-    username,
+    first_name: name,
+    last_name: run,
     password,
   });
   const engine = createEngine(store, base, account);
   await engine.publishPrekeys();
-  return { store, username, account: account as Account, engine };
+  return { store, username: account.username, account: account as Account, engine };
 }
 
 describe.skipIf(!url)("two and three people through the API", () => {

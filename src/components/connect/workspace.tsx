@@ -2,8 +2,9 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Avatar } from "./avatar";
 import { Button } from "@/components/ui/button";
-import { TYPING_LIFE } from "@/lib/chat";
+import { TYPING_LIFE, nameOf } from "@/lib/chat";
 import type { Account } from "@/lib/secure/account";
 import { ApiError } from "@/lib/secure/api";
 import type { CallSession } from "@/lib/secure/call";
@@ -17,12 +18,13 @@ import { deviceCode, People } from "./people";
 import { Thread } from "./thread";
 
 type Tab = "chats" | "groups" | "pujas" | "people";
-type Item = { id: string; title: string; note?: string };
-type Lists = { contacts: Contact[]; devices: Device[]; chats: Item[]; groups: Group[]; pujas: Puja[] };
+type Item = { id: string; title: string; note?: string; username?: string };
+type Me = { username: string; first_name: string; last_name: string };
+type Lists = { me?: Me; contacts: Contact[]; devices: Device[]; chats: Item[]; groups: Group[]; pujas: Puja[] };
 /** How long a tab may be hidden before its connection is closed. */
 const HIDDEN_LIMIT = 60_000;
 
-type ActiveCall = { session: CallSession; call: Call; names: Record<string, string>; canEnd: boolean };
+type ActiveCall = { session: CallSession; call: Call; names: Record<string, string>; canEnd: boolean; group: boolean };
 
 const empty: Lists = { contacts: [], devices: [], chats: [], groups: [], pujas: [] };
 
@@ -48,6 +50,13 @@ export function Workspace({
   const [active, setActive] = useState<ActiveCall | null>(null);
   const [ringing, setRinging] = useState<Call | null>(null);
   const [online, setOnline] = useState(false);
+  /** Who just left the group call; said for a few seconds. */
+  const [exited, setExited] = useState("");
+  useEffect(() => {
+    if (!exited) return;
+    const timer = setTimeout(() => setExited(""), 4000);
+    return () => clearTimeout(timer);
+  }, [exited]);
   const [trouble, setTrouble] = useState("");
   const t = useTranslations("connect");
   const explain = useExplain();
@@ -90,7 +99,7 @@ export function Workspace({
 
   const reload = useCallback(async () => {
     const [me, contacts, conversations, groups, pujas] = await Promise.all([
-      engine.api.get<{ devices: Device[] }>("/me"),
+      engine.api.get<Me & { devices: Device[] }>("/me"),
       engine.api.get<Contact[]>("/contacts"),
       engine.api.get<Conversation[]>("/conversations"),
       engine.api.get<Group[]>("/groups"),
@@ -102,10 +111,10 @@ export function Workspace({
         .map(async (conversation) => {
           const roster = await engine.roster(conversation.id);
           const other = roster.members.find((member) => member.user_id !== account.userId);
-          return { id: conversation.id, title: other?.username ?? "?" };
+          return { id: conversation.id, title: other ? nameOf(other) : "?", username: other?.username };
         }),
     );
-    setLists({ contacts, devices: me.devices, chats, groups, pujas });
+    setLists({ me: { username: me.username, first_name: me.first_name, last_name: me.last_name }, contacts, devices: me.devices, chats, groups, pujas });
     setVersion((current) => current + 1);
   }, [engine, account.userId]);
 
@@ -240,8 +249,8 @@ export function Workspace({
     const { joinCall } = await import("@/lib/secure/call");
     const session = await joinCall(engine, conversationId, ticket, video);
     const roster = await engine.roster(conversationId);
-    const names = Object.fromEntries(roster.members.flatMap((member) => (member.devices ?? []).map((device) => [device.id, member.username])));
-    const next = { session, call, names, canEnd: roster.kind === "direct" || roster.role !== "member" || call.started_by === account.userId };
+    const names = Object.fromEntries(roster.members.flatMap((member) => (member.devices ?? []).map((device) => [device.id, nameOf(member)])));
+    const next = { session, call, names, canEnd: roster.kind === "direct" || roster.role !== "member" || call.started_by === account.userId, group: roster.kind !== "direct" };
     activeRef.current = next;
     setActive(next);
     setRinging(null);
@@ -295,7 +304,7 @@ export function Workspace({
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="mr-auto font-heading text-3xl">{t("title")}</h1>
         <p role="status" className="text-sm text-muted-foreground">
-          {account.username} · {online ? t("online") : t("connecting")}
+          {lists.me ? nameOf({ username: lists.me.username, full_name: `${lists.me.first_name} ${lists.me.last_name}`.trim() }) : account.username} · {online ? t("online") : t("connecting")}
         </p>
         <Button variant="ghost" onClick={() => hangUp().then(onSignOut)}>
           {t("logOut")}
@@ -330,11 +339,16 @@ export function Workspace({
         </div>
       )}
       <Problem message={problem} />
+      {/* Stays after the call has closed, which it does when only one is left. */}
+      <p role="status" className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
+        {exited && <span className="rounded-full bg-foreground px-4 py-2 text-sm text-background">{t("exited", { name: exited })}</span>}
+      </p>
       {active && (
         <CallPanel
           session={active.session}
           names={active.names}
           canEnd={active.canEnd}
+          onExit={active.group ? setExited : undefined}
           onLeave={hangUp}
           onEnd={() => run(() => engine.api.post(`/calls/${active.call.id}/end`).then(hangUp))}
         />
@@ -355,6 +369,7 @@ export function Workspace({
           {tab === "people" ? (
             <People
               engine={engine}
+              me={lists.me}
               contacts={lists.contacts}
               devices={lists.devices}
               reload={reload}
@@ -381,9 +396,13 @@ export function Workspace({
                         type="button"
                         aria-current={item.id === selected}
                         onClick={() => setSelected(item.id)}
-                        className="flex min-h-11 w-full items-center justify-between gap-2 px-2 text-left outline-none transition-colors duration-150 ease-out hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-current:bg-muted"
+                        className="flex min-h-12 w-full items-center gap-3 px-2 py-1.5 text-left outline-none transition-colors duration-150 ease-out hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-current:bg-muted"
                       >
-                        <span className="truncate">{item.title}</span>
+                        <Avatar name={item.title} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate">{item.title}</span>
+                          {item.username && <span className="block truncate text-xs text-muted-foreground">@{item.username}</span>}
+                        </span>
                         {item.note && <span className="shrink-0 text-xs text-muted-foreground">{item.note}</span>}
                       </button>
                     </li>
@@ -410,7 +429,7 @@ export function Workspace({
                       {accepted.map((contact) => (
                         <label key={contact.user_id} className="flex min-h-8 items-center gap-2 text-sm">
                           <input type="checkbox" name="users" value={contact.username} />
-                          {contact.username}
+                          {nameOf(contact)}
                         </label>
                       ))}
                     </fieldset>

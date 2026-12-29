@@ -3,9 +3,10 @@
 import { ArrowLeft, Phone, Send, Smile, Video } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Avatar } from "./avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { EMOJI, showsHeader, TYPING_EVERY } from "@/lib/chat";
+import { EMOJI, nameOf, showsHeader, TYPING_EVERY } from "@/lib/chat";
 import { fromBase64 } from "@/lib/secure/bytes";
 import type { Engine } from "@/lib/secure/engine";
 import { safetyCode } from "@/lib/secure/protocol";
@@ -56,7 +57,7 @@ function Details({
           <li key={member.user_id} className="space-y-1 py-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="mr-auto">
-                {member.username} <span className="text-xs text-muted-foreground">{member.role === "member" ? "" : t(member.role)}</span>
+                {nameOf(member)} <span className="text-xs text-muted-foreground">{member.role === "member" ? "" : t(member.role)}</span>
               </span>
               {roster.kind !== "direct" && manages && member.role === "member" && (
                 <Button variant="ghost" size="sm" onClick={() => act(() => engine.api.put(`${prefix}/members/${member.user_id}/role`, { role: "cohost" }))}>
@@ -89,7 +90,7 @@ function Details({
             <span className="block">{t("addFromContacts")}</span>
             <select name="username" className="h-9 w-full rounded-lg border border-input bg-background px-2">
               {addable.map((contact) => (
-                <option key={contact.user_id}>{contact.username}</option>
+                <option key={contact.user_id} value={contact.username}>{nameOf(contact)}</option>
               ))}
             </select>
           </label>
@@ -196,7 +197,7 @@ export function Thread({
     }
   }
 
-  const writers = (roster?.members ?? []).filter((member) => typing.includes(member.user_id)).map((member) => member.username);
+  const writers = (roster?.members ?? []).filter((member) => typing.includes(member.user_id)).map(nameOf);
 
   const startsCalls = roster && (roster.kind !== "puja" || roster.role !== "member");
 
@@ -235,21 +236,28 @@ export function Thread({
         ) : (
           <div role="log" aria-label={t("messages")}>
           <ul className="py-4">
-            {messages.map((message, index) => (
+            {messages.map((message, index) => {
+              // The last bubble of a run points back at whoever wrote it.
+              const last = !messages[index + 1] || showsHeader(message, messages[index + 1]);
+              const writer = roster?.members.find((member) => member.user_id === message.senderUserId);
+              const name = writer ? nameOf(writer) : message.senderName;
+              return (
               <li
                 key={message.id}
                 className={`${showsHeader(messages[index - 1], message) ? "mt-3 first:mt-0" : "mt-1"} ${message.mine ? "text-right" : ""}`}
               >
                 {showsHeader(messages[index - 1], message) && (
                   <p className="text-xs text-muted-foreground">
-                    {message.mine ? t("you") : message.senderName} · <time className="tabular-nums">{clock.format(new Date(message.sentAt))}</time>
+                    {!message.mine && <Avatar name={name} className="mr-2 size-7 align-middle text-xs" />}
+                    {message.mine ? t("you") : name} · <time className="tabular-nums">{clock.format(new Date(message.sentAt))}</time>
                   </p>
                 )}
-                <p className={`inline-block max-w-[65ch] whitespace-pre-wrap break-words rounded-3xl px-4 py-1.5 text-left ${message.mine ? "bg-secondary" : "border"}`}>
+                <p className={`inline-block max-w-[65ch] whitespace-pre-wrap break-words rounded-3xl px-4 py-1.5 text-left ${message.mine ? "bg-secondary" : "border"} ${last ? (message.mine ? "rounded-br-sm" : "rounded-bl-sm") : ""}`}>
                   {message.failed ? <span className="text-muted-foreground">{t("unreadable")}</span> : message.text}
                 </p>
               </li>
-            ))}
+              );
+            })}
           </ul>
           </div>
         )}
