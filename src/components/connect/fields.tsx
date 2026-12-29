@@ -17,8 +17,9 @@ export function Field({
   error,
   invalid,
   patternError,
+  missing,
   ...props
-}: React.ComponentProps<"input"> & { label: string; hint?: string; error?: string; invalid?: boolean; patternError?: string }) {
+}: React.ComponentProps<"input"> & { label: string; hint?: string; error?: string; invalid?: boolean; patternError?: string; missing?: string }) {
   const id = useId();
   const t = useTranslations("connect");
   const [shown, setShown] = useState(false);
@@ -53,7 +54,7 @@ export function Field({
             const { validity } = input;
             setRefused(
               validity.valueMissing
-                ? t("required")
+                ? (missing ?? input.validationMessage)
                 : validity.typeMismatch
                   ? t("invalidEmail")
                   : validity.patternMismatch

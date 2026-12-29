@@ -39,7 +39,7 @@ export function KundaliForm({ initial }: { initial: PlaceState }) {
             ))}
           </fieldset>
           <div className="w-full">
-            <Field
+            <Field missing={t("enterDate")}
               label={t("date")}
               name="date"
               required
@@ -51,7 +51,7 @@ export function KundaliForm({ initial }: { initial: PlaceState }) {
             />
           </div>
           <div className="w-full">
-            <Field label={t("time")} name="time" type="time" required defaultValue={v.time} />
+            <Field missing={t("enterTime")} label={t("time")} name="time" type="time" required defaultValue={v.time} />
           </div>
           <PlaceFields initial={where} name="place" onState={setWhere} />
           <button disabled={pending} className="np-btn np-btn--primary np-btn--md">

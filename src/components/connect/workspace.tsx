@@ -429,7 +429,7 @@ export function Workspace({
                     });
                   }}
                 >
-                  <Field label={t("groupName")} name="name" required />
+                  <Field missing={t("enterGroupName")} label={t("groupName")} name="name" required />
                   {accepted.length > 0 && (
                     <fieldset className="space-y-1">
                       <legend className="text-sm font-medium">{t("members")}</legend>
@@ -458,7 +458,7 @@ export function Workspace({
                     }}
                   >
                     <div className="flex-1">
-                      <Field label={t("inviteCode")} name="code" autoComplete="off" error={joining.problem} required />
+                      <Field missing={t("enterInvite")} label={t("inviteCode")} name="code" autoComplete="off" error={joining.problem} required />
                     </div>
                     <Submit busy={joining.busy}>{t("join")}</Submit>
                   </form>
@@ -478,8 +478,8 @@ export function Workspace({
                       });
                     }}
                   >
-                    <Field label={t("pujaName")} name="title" required />
-                    <Field label={t("pujaTime")} name="starts_at" type="datetime-local" required />
+                    <Field missing={t("enterPujaName")} label={t("pujaName")} name="title" required />
+                    <Field missing={t("choosePujaTime")} label={t("pujaTime")} name="starts_at" type="datetime-local" required />
                     <label className="flex min-h-8 items-center gap-2 text-sm">
                       <input type="checkbox" name="publish" /> {t("everyonePublishes")}
                     </label>

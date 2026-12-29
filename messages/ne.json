@@ -143,7 +143,9 @@
     "dayLink": "यो दिनको पञ्चाङ्ग",
     "fromBs": "वि.सं. बाट इस्वी",
     "fromAd": "इस्वी बाट वि.सं.",
-    "which": "कुन मितिबाट"
+    "which": "कुन मितिबाट",
+    "enterDate": "मिति लेख्नुहोस्",
+    "chooseDate": "मिति रोज्नुहोस्"
   },
   "kundali": {
     "calendar": "पात्रो",
@@ -174,7 +176,9 @@
     "view": "के हेर्ने",
     "tabChart": "कुण्डली",
     "tabGraha": "ग्रह",
-    "tabDasha": "दशा"
+    "tabDasha": "दशा",
+    "enterDate": "जन्म मिति लेख्नुहोस्",
+    "enterTime": "जन्म समय रोज्नुहोस्"
   },
   "china": {
     "title": "चिना",
@@ -295,9 +299,21 @@
     "firstName": "नाम",
     "lastName": "थर",
     "exited": "{name} कलबाट बाहिरिनुभयो",
-    "required": "यो भर्नुहोस्",
-    "invalidEmail": "सही इमेल ठेगाना लेख्नुहोस्",
-    "invalidPhone": "देश कोडसहित नम्बर लेख्नुहोस्, जस्तै +9779812345678"
+    "invalidEmail": "सही इमेल लेख्नुहोस्",
+    "invalidPhone": "+977 जस्तो देश कोड थप्नुहोस्",
+    "enterIdentifier": "युजरनेम वा नम्बर लेख्नुहोस्",
+    "enterPassword": "पासवर्ड लेख्नुहोस्",
+    "choosePassword": "पासवर्ड राख्नुहोस्",
+    "enterPhone": "मोबाइल नम्बर लेख्नुहोस्",
+    "enterEmail": "इमेल लेख्नुहोस्",
+    "enterPhoneCode": "SMS को कोड लेख्नुहोस्",
+    "enterEmailCode": "इमेलको कोड लेख्नुहोस्",
+    "enterFirstName": "पहिलो नाम लेख्नुहोस्",
+    "enterLastName": "थर लेख्नुहोस्",
+    "enterGroupName": "समूहको नाम लेख्नुहोस्",
+    "enterInvite": "निम्तो कोड लेख्नुहोस्",
+    "enterPujaName": "पूजाको नाम लेख्नुहोस्",
+    "choosePujaTime": "मिति र समय रोज्नुहोस्"
   },
   "people": {
     "addByName": "प्रयोगकर्ता नामबाट थप्नुहोस्",

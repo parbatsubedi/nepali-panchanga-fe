@@ -40,6 +40,7 @@ export function People({
   const [removing, setRemoving] = useState<Contact | null>(null);
   const { busy, problem, run } = useAction();
   const t = useTranslations("people");
+  const ui = useTranslations("connect");
   const act = (work: () => Promise<unknown>) =>
     run(async () => {
       await work();
@@ -68,8 +69,8 @@ export function People({
         >
           <p className="text-sm text-muted-foreground">@{me.username}</p>
           <div className="grid grid-cols-2 gap-2">
-            <Field label={t("firstName")} name="first_name" defaultValue={me.first_name} autoComplete="given-name" maxLength={40} required />
-            <Field label={t("lastName")} name="last_name" defaultValue={me.last_name} autoComplete="family-name" maxLength={40} required />
+            <Field missing={ui("enterFirstName")} label={t("firstName")} name="first_name" defaultValue={me.first_name} autoComplete="given-name" maxLength={40} required />
+            <Field missing={ui("enterLastName")} label={t("lastName")} name="last_name" defaultValue={me.last_name} autoComplete="family-name" maxLength={40} required />
           </div>
           <Submit busy={busy}>{t("saveName")}</Submit>
         </form>
@@ -82,7 +83,7 @@ export function People({
         }}
       >
         <div className="flex-1">
-          <Field label={t("search")} name="query" autoComplete="off" minLength={3} hint={t("searchShort")} maxLength={60} required />
+          <Field missing={t("searchShort")} label={t("search")} name="query" autoComplete="off" minLength={3} hint={t("searchShort")} maxLength={60} required />
         </div>
         <Button type="submit" size="icon-lg" className="mt-6 size-11" aria-label={t("search")}>
           <Search />

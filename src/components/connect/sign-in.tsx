@@ -165,8 +165,8 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
         >
           {mode === "login" ? (
             <>
-              <Field label={t("identifier")} name="identifier" autoComplete="username" invalid={code === "LOGIN_FAILED"} required />
-              <Field label={t("password")} name="password" type="password" autoComplete="current-password" error={on("LOGIN_FAILED")} required />
+              <Field missing={t("enterIdentifier")} label={t("identifier")} name="identifier" autoComplete="username" invalid={code === "LOGIN_FAILED"} required />
+              <Field label={t("password")} name="password" type="password" missing={t("enterPassword")} autoComplete="current-password" error={on("LOGIN_FAILED")} required />
               <label className="flex items-start gap-2 text-sm text-muted-foreground">
                 <input type="checkbox" className="mt-1" checked={lost} onChange={(event) => setLost(event.target.checked)} />
                 <span>{t("lost")}</span>
@@ -174,21 +174,21 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
             </>
           ) : googleToken ? (
             <>
-              <Field label={t("firstName")} name="first_name" defaultValue={googleNames(googleToken).given_name} autoComplete="given-name" maxLength={40} required />
-              <Field label={t("lastName")} name="last_name" defaultValue={googleNames(googleToken).family_name} autoComplete="family-name" maxLength={40} required />
+              <Field missing={t("enterFirstName")} label={t("firstName")} name="first_name" defaultValue={googleNames(googleToken).given_name} autoComplete="given-name" maxLength={40} required />
+              <Field missing={t("enterLastName")} label={t("lastName")} name="last_name" defaultValue={googleNames(googleToken).family_name} autoComplete="family-name" maxLength={40} required />
             </>
           ) : !registration ? (
             <>
-              <Field label={t("phone")} name="phone" type="tel" placeholder={t("phonePlaceholder")} autoComplete="tel" pattern="\+[1-9]([\s\-]*[0-9]){7,14}" error={on("INVALID")} required />
-              <Field label={t("email")} name="email" type="email" autoComplete="email" error={on("EMAIL_REJECTED")} required />
+              <Field missing={t("enterPhone")} label={t("phone")} name="phone" type="tel" placeholder={t("phonePlaceholder")} autoComplete="tel" pattern="\+[1-9]([\s\-]*[0-9]){7,14}" error={on("INVALID")} required />
+              <Field missing={t("enterEmail")} label={t("email")} name="email" type="email" autoComplete="email" error={on("EMAIL_REJECTED")} required />
             </>
           ) : (
             <>
-              <Field label={t("phoneCode")} name="phone_code" inputMode="numeric" autoComplete="one-time-code" invalid={code === "CODE_INVALID"} required />
-              <Field label={t("emailCode")} name="email_code" inputMode="numeric" error={on("CODE_INVALID")} required />
-              <Field label={t("firstName")} name="first_name" autoComplete="given-name" maxLength={40} required />
-              <Field label={t("lastName")} name="last_name" autoComplete="family-name" maxLength={40} required />
-              <Field label={t("password")} name="password" type="password" hint={t("passwordHint")} minLength={10} autoComplete="new-password" required />
+              <Field missing={t("enterPhoneCode")} label={t("phoneCode")} name="phone_code" inputMode="numeric" autoComplete="one-time-code" invalid={code === "CODE_INVALID"} required />
+              <Field missing={t("enterEmailCode")} label={t("emailCode")} name="email_code" inputMode="numeric" error={on("CODE_INVALID")} required />
+              <Field missing={t("enterFirstName")} label={t("firstName")} name="first_name" autoComplete="given-name" maxLength={40} required />
+              <Field missing={t("enterLastName")} label={t("lastName")} name="last_name" autoComplete="family-name" maxLength={40} required />
+              <Field label={t("password")} name="password" type="password" missing={t("choosePassword")} hint={t("passwordHint")} minLength={10} autoComplete="new-password" required />
             </>
           )}
           <Problem message={placed ? "" : problem} />

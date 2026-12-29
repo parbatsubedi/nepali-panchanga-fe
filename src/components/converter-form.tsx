@@ -11,9 +11,9 @@ export function ConverterForm({ lang, from, value, refused }: { lang: string; fr
     <form action={`/${lang}/converter`} className="flex w-full flex-col items-start gap-[18px]">
       <div className="w-full">
         {from === "bs" ? (
-          <Field label={t(from)} name="bs" defaultValue={value} placeholder="2083-01-01" pattern="\d{4}-\d{2}-\d{2}" patternError={error ?? t("invalid")} error={error} required />
+          <Field missing={t("enterDate")} label={t(from)} name="bs" defaultValue={value} placeholder="2083-01-01" pattern="\d{4}-\d{2}-\d{2}" patternError={error ?? t("invalid")} error={error} required />
         ) : (
-          <Field label={t(from)} name="ad" type="date" defaultValue={value} error={error} required />
+          <Field missing={t("chooseDate")} label={t(from)} name="ad" type="date" defaultValue={value} error={error} required />
         )}
       </div>
       <button className="np-btn np-btn--primary np-btn--md">{t(from === "bs" ? "toAd" : "toBs")}</button>
