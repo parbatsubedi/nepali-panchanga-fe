@@ -29,7 +29,7 @@ export function RoleManager({ token }: { token: string }) {
 
   return (
     <section className="max-w-md space-y-3">
-      <h2 className="section-title">{t("admins")}</h2>
+      <h2 className="np-h2">{t("admins")}</h2>
       <ul className="divide-y border-y text-sm">
         {admins.map((username) => (
           <li key={username} className="flex min-h-11 items-center justify-between gap-3">

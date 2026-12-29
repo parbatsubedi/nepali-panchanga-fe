@@ -184,7 +184,7 @@ export function Thread({
         <Button variant="ghost" size="icon-lg" className="md:hidden" aria-label={t("backToList")} onClick={onBack}>
           <ArrowLeft />
         </Button>
-        <h2 className="mr-auto min-w-0 truncate font-heading text-2xl tracking-[-0.025em]">{title}</h2>
+        <h2 className="mr-auto min-w-0 truncate font-heading text-2xl">{title}</h2>
         {!inCall && startsCalls && (
           <>
             <Button variant="outline" size="icon-lg" aria-label={t("audioCall")} onClick={() => run(() => onCall(false))}>

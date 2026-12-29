@@ -24,7 +24,7 @@ export function LanguageSwitch() {
           lang={lang}
           aria-pressed={lang === current}
           onClick={() => lang !== current && choose(lang)}
-          className="min-h-11 px-2.5 text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-pressed:font-semibold aria-pressed:text-foreground aria-pressed:underline aria-pressed:decoration-primary aria-pressed:decoration-2 aria-pressed:underline-offset-8"
+          className="min-h-11 px-1.5 sm:px-2.5 text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-pressed:font-semibold aria-pressed:text-foreground aria-pressed:underline aria-pressed:decoration-primary aria-pressed:decoration-2 aria-pressed:underline-offset-8"
         >
           {t(names[lang])}
         </button>

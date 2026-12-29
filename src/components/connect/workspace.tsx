@@ -202,7 +202,7 @@ export function Workspace({
   if (status === "pending") {
     return (
       <div className="max-w-md space-y-4">
-        <h1 className="font-heading text-3xl tracking-[-0.025em]">{t("approveTitle")}</h1>
+        <h1 className="font-heading text-3xl">{t("approveTitle")}</h1>
         <p>{t("approveText")}</p>
         <p className="font-mono text-lg tabular-nums">{deviceCode(account.signing.publicKey, account.dh.publicKey)}</p>
         <Button variant="outline" onClick={onSignOut}>
@@ -232,7 +232,7 @@ export function Workspace({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto font-heading text-3xl tracking-[-0.025em]">{t("title")}</h1>
+        <h1 className="mr-auto font-heading text-3xl">{t("title")}</h1>
         <p role="status" className="text-sm text-muted-foreground">
           {account.username} · {online ? t("online") : t("connecting")}
         </p>

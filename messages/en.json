@@ -58,7 +58,9 @@
     "errorText": "The server could not be reached.",
     "retry": "Try again",
     "nextDay": "next day",
-    "previousDay": "previous day"
+    "previousDay": "previous day",
+    "upcoming": "Coming festivals",
+    "moon": "Moon: {tithi}"
   },
   "day": {
     "monthLink": "Month of {month}",
@@ -87,7 +89,13 @@
     "nextSunrise": "Next sunrise",
     "endedBeforeSunrise": "{tithi} is the tithi of the day, though by modern calculation it ends before sunrise.",
     "official": "Official panchanga",
-    "officialNote": "For Kathmandu, checked and approved from an uploaded panchanga."
+    "officialNote": "For Kathmandu, checked and approved from an uploaded panchanga.",
+    "full": "Full panchanga",
+    "sunToSun": "Sunrise to sunrise",
+    "calculated": "Calculated",
+    "officialColumn": "Official",
+    "previousDay": "Previous day",
+    "nextDay": "Next day"
   },
   "graha": {
     "title": "Planetary positions",
@@ -121,7 +129,10 @@
     "previous": "Previous year",
     "next": "Next year",
     "note": "Dates calculated from rules. This is not the list of public holidays.",
-    "months": "Jump to month"
+    "months": "Jump to month",
+    "upcoming": "Upcoming",
+    "wholeYear": "Whole year",
+    "which": "Which festivals"
   },
   "converter": {
     "title": "Convert dates",
@@ -132,7 +143,8 @@
     "invalid": "That date is not valid or is outside the calendar.",
     "dayLink": "Panchanga of this day",
     "fromBs": "From BS to AD",
-    "fromAd": "From AD to BS"
+    "fromAd": "From AD to BS",
+    "which": "Convert from"
   },
   "kundali": {
     "calendar": "Calendar",
@@ -158,7 +170,12 @@
     "navamsa": "Navamsa",
     "dasha": "Vimshottari dasha",
     "note": "Positions are modern (drik), with mean Rahu and Ketu. Houses are whole signs and a dasha year is 365.25 days. A chart made the traditional way may differ. No predictions are given.",
-    "empty": "Fill in the birth date, time and place and the chart appears here."
+    "empty": "Fill in the birth date, time and place and the chart appears here.",
+    "title": "Birth chart",
+    "view": "What to show",
+    "tabChart": "Charts",
+    "tabGraha": "Grahas",
+    "tabDasha": "Dasha"
   },
   "china": {
     "title": "China (horoscope scroll)",

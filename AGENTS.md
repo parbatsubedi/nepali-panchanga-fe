@@ -24,14 +24,14 @@ Frontend for NepaliPanchanga. Goals and constraints: `requirements.md`. API cont
 |---|---|
 | API calls, caching, types | `src/lib/api/{client,types}.ts` |
 | Formatting (digits, clock, month stepping) | `src/lib/format.ts` |
-| Home: today + current month | `src/app/[lang]/page.tsx`, `src/components/{day-summary,month-view,month-grid}.tsx` |
+| Home: today + current month | `src/app/[lang]/page.tsx`, `src/components/{day-panel,month-view,month-grid,pager,moon-phase,festival-list}.tsx` |
 | Month | `src/app/[lang]/patro/[year]/[month]/page.tsx` |
-| Day panchanga, tithi timeline, calculation note, degrees | `src/app/[lang]/day/[date]/page.tsx`, `src/components/{tithi-timeline,graha-table,calculation-note}.tsx` |
+| Day panchanga, sunrise-to-sunrise bands, element table (official column), degrees | `src/app/[lang]/day/[date]/page.tsx`, `src/components/{day-bands,element-table,fact-list,graha-table,calculation-note}.tsx` |
 | Festivals by year | `src/app/[lang]/festivals/` |
 | AD/BS converter | `src/app/[lang]/converter/page.tsx` |
-| Birth chart | `src/app/[lang]/kundali/`, `src/components/{kundali-form,kundali-result,kundali-chart,kundali-china,china-sheet,china-view,china-parts}.tsx`, `public/china/`, `src/lib/{cast-kundali,china}.ts`, print CSS in `globals.css` |
-| Official panchanga upload (`/official`) and its values on the day page | `src/app/[lang]/official/`, `src/components/{official-upload,official-day}.tsx`, `src/lib/{official,official-fields}.ts` |
-| Layout, fonts, nav, footer notice | `src/app/[lang]/layout.tsx`, `src/components/site-nav.tsx` |
+| Birth chart | `src/app/[lang]/kundali/`, `src/components/{kundali-form,kundali-result,kundali-chart,kundali-china,dasha-list,china-sheet,china-view,china-parts}.tsx`, `public/china/`, `src/lib/{cast-kundali,china}.ts`, print CSS in `globals.css` |
+| Official panchanga upload (`/official`) and its values on the day page | `src/app/[lang]/official/`, `src/components/official-upload.tsx`, `src/lib/{official,official-fields}.ts` |
+| Layout, fonts, nav, footer notice | `src/app/[lang]/layout.tsx`, `src/components/site-nav.tsx` (header and phone tab bar), `src/lib/nav.ts` |
 | City (navbar) and method (day page's calculation note) choice, cookies | `src/lib/{cities,choices,selected,choose}.ts`, `src/components/choice-select.tsx` |
 | संवाद (`/connect`): accounts, contacts, groups, pujas, encrypted chat and calls | `src/app/[lang]/connect/`, `src/components/connect/` |
 | Browser encryption, key store, calling API client | `src/lib/secure/`; proxy `/calling/*` in `next.config.ts` |
@@ -39,7 +39,7 @@ Frontend for NepaliPanchanga. Goals and constraints: `requirements.md`. API cont
 | Light/dark/system switch (`data-theme`, colours use `light-dark()`) | `src/components/theme-switch.tsx`, `globals.css` |
 | Header sign-in / account link (name only, no keys) | `src/components/account-link.tsx`, `src/lib/signed-in.ts` |
 | Admin page (upload, roles), shown by permission | `src/app/[lang]/official/`, `src/components/{admin-panel,role-manager}.tsx`, `src/lib/{permissions,signed-in}.ts` |
-| Theme tokens, `.section-title`, shadcn | `src/app/globals.css`, `src/components/ui/` |
+| Design system: tokens; `np-*` component classes; shadcn | `src/app/globals.css`; `src/app/patro.css`; `src/components/ui/` |
 | Motion (lazy), copy button | `src/components/{motion-provider,motion-features,copy-button}.tsx` |
 
 ## Commands
@@ -56,7 +56,8 @@ Frontend for NepaliPanchanga. Goals and constraints: `requirements.md`. API cont
 - No wording in code: add a key to **both** `messages/ne.json` and `en.json` (`tests/unit/messages.test.ts` enforces it).
   Link with `Link` from `@/i18n/navigation`. Server fetches take `lang` and send `Accept-Language`; show `name`
   (the API localizes it), not `name_ne`.
-- Look: a printed पात्रो — ruled grid, heavy rule above sections, double rule under the masthead, red for Saturday.
+- Look: the "NepaliPanchanga" design system, printed in red and filled in with blue. Solid red only for the day panel
+  and today; blue only for official values; no letter spacing on Devanagari; 2px rule over tables, no cards.
 - Tests only under `tests/unit` and `tests/feature`; recorded responses in `tests/fixtures`.
 - Use `m` from `motion/react-m` (LazyMotion is strict), never `motion.*`.
 - Request-time data goes inside `<Suspense>`; cached reads use `"use cache"` in the API client.

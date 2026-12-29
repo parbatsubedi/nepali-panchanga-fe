@@ -1,12 +1,11 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useActionState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { castKundali, type KundaliState } from "@/lib/cast-kundali";
 import { cities, findCity, type CityId } from "@/lib/cities";
 import { KundaliResult } from "./kundali-result";
-
-const field = "h-9 w-full rounded-md border bg-background px-2 text-sm";
 
 export function KundaliForm({ city }: { city: CityId }) {
   const [state, action, pending] = useActionState(castKundali, {
@@ -18,46 +17,51 @@ export function KundaliForm({ city }: { city: CityId }) {
   const place = useTranslations("cities");
 
   return (
-    <div className="grid gap-10 lg:grid-cols-12">
+    <div className="np-split">
       {/* Keyed so that a submitted form keeps what was typed. */}
-      <form key={JSON.stringify(v)} action={action} className="space-y-4 lg:col-span-4">
-        <input type="hidden" name="lang" value={lang} />
-        <label className="block space-y-1 text-sm">
-          <span>{t("calendar")}</span>
-          <select name="calendar" defaultValue={v.calendar} className={field}>
-            <option value="bs">{t("bs")}</option>
-            <option value="ad">{t("ad")}</option>
-          </select>
-        </label>
-        <label className="block space-y-1 text-sm">
-          <span>{t("date")}</span>
-          <input name="date" required pattern="\d{4}-\d{2}-\d{2}" placeholder="2056-12-25" defaultValue={v.date} className={field} />
-        </label>
-        <label className="block space-y-1 text-sm">
-          <span>{t("time")}</span>
-          <input name="time" type="time" required defaultValue={v.time} className={field} />
-        </label>
-        <label className="block space-y-1 text-sm">
-          <span>{t("place")}</span>
-          <select name="city" defaultValue={v.city} className={field}>
-            {cities.map((c) => (
-              <option key={c.id} value={c.id}>
-                {place(c.id)}
-              </option>
+      <div className="np-split-lead">
+        <h1 className="np-h1">{t("title")}</h1>
+        <form key={JSON.stringify(v)} action={action} className="flex flex-col items-start gap-[18px] pt-4">
+          <input type="hidden" name="lang" value={lang} />
+          <fieldset className="np-seg">
+            <legend className="sr-only">{t("calendar")}</legend>
+            {(["bs", "ad"] as const).map((id) => (
+              <label key={id}>
+                <input type="radio" name="calendar" value={id} defaultChecked={v.calendar === id} className="sr-only" />
+                <span>{t(id)}</span>
+              </label>
             ))}
-          </select>
-        </label>
-        <button
-          disabled={pending}
-          className="h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] transition-transform duration-100 active:scale-[0.98] disabled:opacity-60"
-        >
-          {pending ? t("working") : t("submit")}
-        </button>
-        <p className="text-xs text-muted-foreground">{t("privacy")}</p>
-      </form>
-      <div className="lg:col-span-8" aria-live="polite">
+          </fieldset>
+          <div className="np-field w-full">
+            <label htmlFor="birth-date">{t("date")}</label>
+            <input id="birth-date" name="date" required pattern="\d{4}-\d{2}-\d{2}" placeholder="2056-12-25" defaultValue={v.date} />
+          </div>
+          <div className="np-field w-full">
+            <label htmlFor="birth-time">{t("time")}</label>
+            <input id="birth-time" name="time" type="time" required defaultValue={v.time} />
+          </div>
+          <div className="np-select w-full">
+            <label htmlFor="birth-place">{t("place")}</label>
+            <div>
+              <select id="birth-place" name="city" defaultValue={v.city}>
+                {cities.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {place(c.id)}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="np-icon size-4" aria-hidden />
+            </div>
+          </div>
+          <button disabled={pending} className="np-btn np-btn--primary np-btn--md">
+            {pending ? t("working") : t("submit")}
+          </button>
+          <p className="np-muted">{t("privacy")}</p>
+        </form>
+      </div>
+      <div className="np-split-main" aria-live="polite">
         {state.error && (
-          <p role="alert" className="border-l-2 border-primary py-1 pl-3 text-sm">
+          <p role="alert" className="np-note np-note--error">
             {t(state.error)}
           </p>
         )}

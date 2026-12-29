@@ -5,13 +5,12 @@ import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { useTranslations } from "next-intl";
 import { Check, Copy } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 type State = "idle" | "copied" | "failed";
 
 const labels = { idle: "copy", copied: "copied", failed: "copyFailed" } as const;
 
-export function CopyButton({ text }: { text: string }) {
+export function CopyButton({ text, className }: { text: string; className: string }) {
   const [state, setState] = useState<State>("idle");
 
   const t = useTranslations("calendar");
@@ -32,7 +31,7 @@ export function CopyButton({ text }: { text: string }) {
   }
 
   return (
-    <Button variant="outline" onClick={copy} aria-live="polite">
+    <button type="button" className={className} onClick={copy} aria-live="polite">
       <AnimatePresence mode="popLayout" initial={false}>
         <m.span
           key={state}
@@ -42,10 +41,10 @@ export function CopyButton({ text }: { text: string }) {
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
         >
-          {state === "copied" ? <Check /> : <Copy />}
+          {state === "copied" ? <Check className="size-4" /> : <Copy className="size-4" />}
           {t(labels[state])}
         </m.span>
       </AnimatePresence>
-    </Button>
+    </button>
   );
 }

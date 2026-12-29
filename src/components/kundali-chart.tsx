@@ -20,22 +20,20 @@ export function KundaliChart({
   const lang = useLocale();
   const mark = useTranslations("marks");
   return (
-    <figure>
-      <figcaption className="mb-2 text-sm text-muted-foreground">{title}</figcaption>
-      <svg viewBox="0 0 300 300" role="img" aria-label={title} className="w-full max-w-sm fill-foreground">
-        <path
-          d="M1 1H299V299H1Z M1 1L299 299 M299 1L1 299 M150 1L299 150L150 299L1 150Z"
-          className="fill-none stroke-border"
-        />
+    <figure className="np-kundali">
+      <figcaption>{title}</figcaption>
+      <svg viewBox="0 0 300 300" role="img" aria-label={title}>
+        <path className="np-k-lagna" d="M150 1L224.5 75.5L150 150L75.5 75.5Z" />
+        <path className="np-k-lines" d="M1 1H299V299H1Z M1 1L299 299 M299 1L1 299 M150 1L299 150L150 299L1 150Z" />
         {byHouse(placed, (id) => mark(String(id) as "1")).map((marks, i) => {
           const [x, y] = centres[i];
           return (
             <g key={i} textAnchor="middle">
-              <text x={x} y={y - 8} className="fill-primary font-mono text-[11px]">
+              <text x={x} y={y - 10} className="np-k-sign">
                 {localDigits(((lagnaSign - 1 + i) % 12) + 1, lang)}
               </text>
               {[marks.slice(0, 3), marks.slice(3)].map((row, line) => (
-                <text key={line} x={x} y={y + 8 + line * 15} className="text-[13px]">
+                <text key={line} x={x} y={y + 8 + line * 18} className="np-k-graha">
                   {row.join(" ")}
                 </text>
               ))}

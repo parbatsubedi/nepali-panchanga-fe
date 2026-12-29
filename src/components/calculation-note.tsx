@@ -42,7 +42,7 @@ export function CalculationNote({
           choose={chooseMethod}
         />
       </p>
-      <dl className="divide-y border-y">
+      <dl className="divide-y border-t-2 border-b border-t-foreground">
         {rows.map(([term, how]) => (
           <div key={term} className="grid gap-x-4 py-2 sm:grid-cols-2">
             <dt>{term}</dt>

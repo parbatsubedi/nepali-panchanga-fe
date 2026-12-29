@@ -23,5 +23,5 @@ async function MonthContent({ params }: Pick<PageProps<"/[lang]/patro/[year]/[mo
   if (!data) notFound();
   await connection();
   const today = await getToday(lang, query);
-  return <MonthView month={data} todayAd={today?.ad} />;
+  return <MonthView month={data} todayAd={today?.ad} away />;
 }

@@ -48,3 +48,7 @@ export function degreesMinutes(degrees: number) {
 export function byHouse(placed: { id: number; house: number }[], marks: (id: number) => string) {
   return Array.from({ length: 12 }, (_, i) => placed.filter((g) => g.house === i + 1).map((g) => marks(g.id)));
 }
+
+/** पूर्णिमा and औँसी stand alone; every other tithi is named with its paksha. */
+export const tithiName = (tithi: { id: number; name: string; paksha?: { name: string } }) =>
+  tithi.id === 15 || tithi.id === 30 || !tithi.paksha ? tithi.name : `${tithi.paksha.name} ${tithi.name}`;
