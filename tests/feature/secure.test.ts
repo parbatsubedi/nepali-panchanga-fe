@@ -5,7 +5,7 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { registerPhone, signIn, startPhone, type Account } from "../../src/lib/secure/account";
+import { registerEmail, signIn, startEmail, type Account } from "../../src/lib/secure/account";
 import { createEngine } from "../../src/lib/secure/engine";
 import { memoryStore } from "../../src/lib/secure/store";
 import type { Conversation } from "../../src/lib/secure/types";
@@ -24,15 +24,15 @@ async function user(name: string, digit: number) {
   const store = memoryStore();
   const phone = `+97798${digit}${run}`;
   const email = `${name}_${run}@yopmail.com`;
-  const { registration_id } = await startPhone(base, phone, email);
-  const account = await registerPhone(store, base, {
+  const { registration_id } = await startEmail(base, phone, email);
+  await registerEmail(store, base, {
     registration_id,
-    phone_code: code(phone),
     email_code: code(email),
     first_name: name,
     last_name: run,
     password,
   });
+  const account = await signIn(store, base, { identifier: phone, password });
   const engine = createEngine(store, base, account);
   await engine.publishPrekeys();
   return { store, username: account.username, account: account as Account, engine };
