@@ -2,6 +2,7 @@
 
 import * as m from "motion/react-m";
 import { useTranslations } from "next-intl";
+import { useReducedMotion } from "motion/react";
 import { useId, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { ApiError } from "@/lib/secure/api";
 import { useExplain } from "./copy";
 
-/** A labelled input. What is wrong with it is said under it, with its border and label red. */
+/** A labelled input. What is wrong is said on its top line, at the left, and the border turns red from there. */
 export function Field({
   label,
   hint,
@@ -21,6 +22,7 @@ export function Field({
   ...props
 }: React.ComponentProps<"input"> & { label: string; hint?: string; error?: string; invalid?: boolean; patternError?: string; missing?: string }) {
   const id = useId();
+  const still = useReducedMotion();
   const t = useTranslations("connect");
   const [shown, setShown] = useState(false);
   // The browser's own check, and whether the reader has typed since being told.
@@ -34,10 +36,24 @@ export function Field({
   const secret = type === "password";
   const message = refused || (edited ? "" : error);
   const wrong = !!message || (!!invalid && !edited);
+  function say(input: HTMLInputElement) {
+    const { validity } = input;
+    setRefused(
+      validity.valueMissing
+        ? (missing ?? input.validationMessage)
+        : validity.typeMismatch
+          ? t("invalidEmail")
+          : validity.patternMismatch
+            ? (patternError ?? t("invalidPhone"))
+            : validity.tooShort
+              ? (hint ?? input.validationMessage)
+              : input.validationMessage,
+    );
+  }
   const said = [message && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(" ");
   return (
-    <div className="space-y-1">
-      <label htmlFor={id} className={`block text-sm font-medium ${wrong ? "text-destructive" : ""}`}>
+    <div className="space-y-2">
+      <label htmlFor={id} className="block text-sm font-medium">
         {label}
       </label>
       <div className="relative">
@@ -46,26 +62,23 @@ export function Field({
           type={secret && shown ? "text" : type}
           aria-invalid={wrong || undefined}
           aria-describedby={said || undefined}
-          className={secret ? "h-11 pr-12" : "h-11"}
+          // The red line is drawn over the box, so the box itself does not change.
+          className={`h-11 aria-invalid:border-input! aria-invalid:ring-0! ${secret ? "pr-12" : ""}`}
           onInvalid={(event) => {
             // Said here rather than in the browser's bubble.
             event.preventDefault();
             const input = event.currentTarget;
-            const { validity } = input;
-            setRefused(
-              validity.valueMissing
-                ? (missing ?? input.validationMessage)
-                : validity.typeMismatch
-                  ? t("invalidEmail")
-                  : validity.patternMismatch
-                    ? (patternError ?? t("invalidPhone"))
-                    : validity.tooShort
-                      ? (hint ?? input.validationMessage)
-                      : input.validationMessage,
-            );
+            say(input);
             if (input.form?.querySelector("input:invalid") === input) input.focus();
           }}
-          onInput={() => {
+          // Leaving a field empty or wrong says so for that field only.
+          onBlur={(event) => {
+            if (!event.currentTarget.validity.valid) say(event.currentTarget);
+          }}
+          onInput={(event) => {
+            const input = event.currentTarget;
+            // Spaces alone are as good as empty.
+            input.setCustomValidity(input.required && input.value && !input.value.trim() ? missing ?? " " : "");
             setRefused("");
             setEdited(true);
           }}
@@ -82,13 +95,23 @@ export function Field({
             {shown ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>
         )}
+        {wrong && (
+          <m.span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 rounded-md border-[1.5px] border-destructive"
+            initial={still ? false : { clipPath: "circle(0% at 15% 0%)" }}
+            animate={{ clipPath: "circle(150% at 15% 0%)" }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          />
+        )}
+        {/* Laid over the line, so that nothing moves for it. */}
+        {message && (
+          <p id={`${id}-error`} role="alert" className="absolute -top-2 left-2 max-w-[calc(100%-1rem)] truncate bg-background px-1 text-xs leading-4 text-destructive">
+            {message}
+          </p>
+        )}
       </div>
-      {message && (
-        <p id={`${id}-error`} role="alert" className="text-sm text-destructive">
-          {message}
-        </p>
-      )}
-      {hint && message !== hint && (
+      {hint && (
         <p id={`${id}-hint`} className="text-xs text-muted-foreground">
           {hint}
         </p>
