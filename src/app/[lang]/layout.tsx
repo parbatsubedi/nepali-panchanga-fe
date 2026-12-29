@@ -5,15 +5,14 @@ import { Geist, Geist_Mono, Newsreader, Noto_Sans_Devanagari, Noto_Serif_Devanag
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccountLink } from "@/components/account-link";
-import { ChoiceSelect } from "@/components/choice-select";
 import { LanguageSwitch } from "@/components/language-switch";
 import { MotionProvider } from "@/components/motion-provider";
+import { PlacePicker } from "@/components/place-picker";
 import { SiteNav } from "@/components/site-nav";
 import { ThemeSwitch, themeScript } from "@/components/theme-switch";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { chooseCity } from "@/lib/choose";
-import { cities } from "@/lib/cities";
+import { placeState } from "@/lib/place-state";
 import { selected } from "@/lib/selected";
 import "../globals.css";
 
@@ -31,13 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Choices() {
-  const { city } = await selected();
-  const [t, place] = await Promise.all([getTranslations("app"), getTranslations("cities")]);
-  return (
-    <div className="min-w-0">
-      <ChoiceSelect label={t("place")} value={city.id} options={cities.map(({ id }) => ({ id, name: place(id) }))} choose={chooseCity} />
-    </div>
-  );
+  const { place, path } = await selected();
+  return <PlacePicker current={place.name} initial={await placeState(await getLocale(), path)} />;
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {

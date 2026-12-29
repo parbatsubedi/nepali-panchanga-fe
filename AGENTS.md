@@ -32,7 +32,7 @@ Frontend for NepaliPanchanga. Goals and constraints: `requirements.md`. API cont
 | Birth chart | `src/app/[lang]/kundali/`, `src/components/{kundali-form,kundali-result,kundali-chart,kundali-china,dasha-list,china-sheet,china-view,china-parts}.tsx`, `public/china/`, `src/lib/{cast-kundali,china}.ts`, print CSS in `globals.css` |
 | Official panchanga upload (`/official`) and its values on the day page | `src/app/[lang]/official/`, `src/components/official-upload.tsx`, `src/lib/{official,official-fields}.ts` |
 | Layout, fonts, nav, footer notice | `src/app/[lang]/layout.tsx`, `src/components/site-nav.tsx` (header and phone tab bar), `src/lib/nav.ts` |
-| City (navbar) and method (day page's calculation note) choice, cookies | `src/lib/{cities,choices,selected,choose}.ts`, `src/components/choice-select.tsx` |
+| Place (header picker and birth form; list from `/api/locations`) and method choice, cookies | `src/lib/{places,place-state,choices,selected,choose}.ts`, `src/components/{place-picker,place-fields,choice-select}.tsx` |
 | संवाद (`/connect`): accounts, contacts, groups, pujas, encrypted chat and calls | `src/app/[lang]/connect/`, `src/components/connect/` |
 | Browser encryption, key store, calling API client | `src/lib/secure/`; proxy `/calling/*` in `next.config.ts` |
 | Languages (ne default, en): routing, Link, switch, wording | `src/i18n/`, `messages/{ne,en}.json`, `src/components/language-switch.tsx`, redirects in `next.config.ts`, `src/app/global-error.tsx` (`messages/fatal.json`) |

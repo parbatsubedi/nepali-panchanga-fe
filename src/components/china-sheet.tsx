@@ -118,7 +118,7 @@ export function ChinaSheet({ chart, city, names }: ChinaProps) {
     lagna: lagna.rashi.name,
     navamsa: lagna.navamsa_rashi.name,
     moonSign: moon.rashi.name,
-    address: names.address || say(`cities.${city.id}`),
+    address: names.address || city.name_ne,
     lat: arc(city.lat, lang),
     lon: arc(city.lon, lang),
     gotra: names.gotra || blank,

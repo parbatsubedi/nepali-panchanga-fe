@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { Kundali } from "@/lib/api/types";
-import type { findCity } from "@/lib/cities";
+import type { Place } from "@/lib/places";
 import { degreesMinutes, tithiName } from "@/lib/format";
 import { DashaList } from "./dasha-list";
 import { FactList } from "./fact-list";
@@ -12,7 +12,7 @@ import { ChinaPrint } from "./kundali-china";
 const tabs = ["chart", "graha", "dasha"] as const;
 const names = { chart: "tabChart", graha: "tabGraha", dasha: "tabDasha" } as const;
 
-export function KundaliResult({ chart, city }: { chart: Kundali; city: ReturnType<typeof findCity> }) {
+export function KundaliResult({ chart, city }: { chart: Kundali; city: Place }) {
   const { lagna, grahas, panchanga } = chart;
   const t = useTranslations("kundali");
   const [tab, setTab] = useState<(typeof tabs)[number]>("chart");
