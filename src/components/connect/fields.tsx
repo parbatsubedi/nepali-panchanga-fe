@@ -19,8 +19,9 @@ export function Field({
   invalid,
   patternError,
   missing,
+  lead,
   ...props
-}: React.ComponentProps<"input"> & { label: string; hint?: string; error?: string; invalid?: boolean; patternError?: string; missing?: string }) {
+}: React.ComponentProps<"input"> & { label: string; hint?: string; error?: string; invalid?: boolean; patternError?: string; missing?: string; lead?: React.ReactNode }) {
   const id = useId();
   const still = useReducedMotion();
   const t = useTranslations("connect");
@@ -56,14 +57,15 @@ export function Field({
       <label htmlFor={id} className="block text-sm font-medium">
         {label}
       </label>
-      <div className="relative">
+      <div className="relative flex">
+        {lead}
         <Input
           id={id}
           type={secret && shown ? "text" : type}
           aria-invalid={wrong || undefined}
           aria-describedby={said || undefined}
           // The red line is drawn over the box, so the box itself does not change.
-          className={`h-11 aria-invalid:border-input! aria-invalid:ring-0! ${secret ? "pr-12" : ""}`}
+          className={`h-11 aria-invalid:border-input! aria-invalid:ring-0! ${secret ? "pr-12" : ""} ${lead ? "rounded-l-none" : ""}`}
           onInvalid={(event) => {
             // Said here rather than in the browser's bubble.
             event.preventDefault();

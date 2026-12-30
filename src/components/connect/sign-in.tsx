@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { registerEmail, registerGoogle, resetIdentity, signIn, startEmail, verifyEmail, type Account } from "@/lib/secure/account";
 import { ApiError } from "@/lib/secure/api";
 import type { Store } from "@/lib/secure/store";
+import { DialCode, nepalDialCode } from "./dial-code";
 import { Field, Problem, Submit, Tabs, useAction } from "./fields";
 
 const googleClient = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
@@ -74,6 +75,7 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
   // The username of an account just made, to sign in with.
   const [created, setCreated] = useState("");
   const [lost, setLost] = useState(false);
+  const [dialCode, setDialCode] = useState(nepalDialCode);
   const [googleToken, setGoogleToken] = useState("");
   const { busy, problem, code, run } = useAction();
   // What the server refused belongs to a field where there is one.
@@ -98,7 +100,9 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
       if (googleToken) {
         onDone(await registerGoogle(store, base, googleToken, { first_name: entered.first_name, last_name: entered.last_name }));
       } else if (!registration) {
-        const phone = entered.phone.replace(/[\s-]/g, "");
+        // A number typed or filled in with its code is not given the code twice.
+        const number = entered.phone.replace(/[\s-]/g, "");
+        const phone = number.startsWith("+") ? number : `${dialCode}${number}`;
         setRegistration((await startEmail(base, phone, entered.email)).registration_id);
       } else if (!verified) {
         await verifyEmail(base, registration, entered.email_code);
@@ -198,7 +202,20 @@ export function SignIn({ store, base, onDone }: { store: Store; base: string; on
           ) : !registration ? (
             <>
               <p className="text-sm text-muted-foreground">{t("step", { step: 1 })}</p>
-              <Field missing={t("enterPhone")} label={t("phone")} name="phone" type="tel" placeholder={t("phonePlaceholder")} autoComplete="tel" pattern="\+[1-9]([\s\-]*[0-9]){7,14}" error={on("INVALID")} required />
+              <Field
+                missing={t("enterPhone")}
+                label={t("phone")}
+                name="phone"
+                type="tel"
+                inputMode="numeric"
+                placeholder={dialCode === nepalDialCode ? "98XXXXXXXX" : undefined}
+                autoComplete="tel-national"
+                pattern={dialCode === nepalDialCode ? "(\\+977[\\s\\-]*)?9([\\s\\-]*[0-9]){9}" : "[0-9]([\\s\\-]*[0-9]){5,13}"}
+                patternError={t(dialCode === nepalDialCode ? "nepalPhone" : "invalidPhone")}
+                lead={<DialCode base={base} value={dialCode} onChange={setDialCode} />}
+                error={on("INVALID")}
+                required
+              />
               <Field missing={t("enterEmail")} label={t("email")} name="email" type="email" autoComplete="email" error={on("EMAIL_REJECTED")} required />
             </>
           ) : !verified ? (

@@ -251,7 +251,7 @@
     "email": "इमेल",
     "step": "चरण {step} / ३",
     "verify": "इमेल प्रमाणित गर्नुहोस्",
-    "created": "खाता बन्यो। {username} नामले साइन इन गर्नुहोस्।",
+    "created": "दर्ता सफल भयो। तपाईंको प्रयोगकर्ता नाम {username} हो; इमेलमा पनि पठाएका छौँ।",
     "emailCode": "इमेलमा आएको कोड",
     "passwordHint": "कम्तीमा १० अक्षर",
     "doLogin": "लग इन गर्नुहोस्",
@@ -289,7 +289,6 @@
     "everyonePublishes": "सबैले क्यामेरा र माइक खोल्न पाउने",
     "createPuja": "पूजा बनाउनुहोस्",
     "pick": "कुरा गर्न बायाँबाट एउटा छान्नुहोस्।",
-    "phonePlaceholder": "+977 98XXXXXXXX",
     "google": "Google बाट अगाडि बढ्नुहोस्",
     "googleUnavailable": "यो सर्भरमा Google साइन इन अझै मिलाइएको छैन।",
     "or": "अथवा",
@@ -303,7 +302,7 @@
     "lastName": "थर",
     "exited": "{name} कलबाट बाहिरिनुभयो",
     "invalidEmail": "सही इमेल लेख्नुहोस्",
-    "invalidPhone": "+977 जस्तो देश कोड थप्नुहोस्",
+    "invalidPhone": "मोबाइल नम्बर जाँच्नुहोस्",
     "enterIdentifier": "युजरनेम वा नम्बर लेख्नुहोस्",
     "enterPassword": "पासवर्ड लेख्नुहोस्",
     "choosePassword": "पासवर्ड राख्नुहोस्",
@@ -315,7 +314,9 @@
     "enterGroupName": "समूहको नाम लेख्नुहोस्",
     "enterInvite": "निम्तो कोड लेख्नुहोस्",
     "enterPujaName": "पूजाको नाम लेख्नुहोस्",
-    "choosePujaTime": "मिति र समय रोज्नुहोस्"
+    "choosePujaTime": "मिति र समय रोज्नुहोस्",
+    "nepalPhone": "९ बाट सुरु हुने १० अङ्क लेख्नुहोस्",
+    "countryCode": "देश कोड"
   },
   "people": {
     "addByName": "प्रयोगकर्ता नामबाट थप्नुहोस्",
@@ -540,7 +541,22 @@
     "remove": "हटाउनुहोस्",
     "added": "{username} अब प्रशासक हुनुहुन्छ।",
     "removed": "{username} अब प्रशासक हुनुहुन्न।",
-    "title": "प्रशासन"
+    "title": "प्रशासन",
+    "activity": "प्रयोगकर्ता गतिविधि",
+    "show": "हेर्नुहोस्",
+    "older": "पुराना",
+    "noActivity": "अहिलेसम्म केही अभिलेख छैन।",
+    "actions": {
+      "registered": "दर्ता गरे",
+      "signed_in": "साइन इन गरे",
+      "sign_in_failed": "गलत पासवर्ड",
+      "signed_out": "साइन आउट गरे",
+      "device_approved": "उपकरण स्वीकृत गरे",
+      "device_removed": "उपकरण हटाए",
+      "identity_reset": "नयाँ साँचो बनाए",
+      "name_changed": "नाम बदले",
+      "role_changed": "भूमिका बदलियो"
+    }
   },
   "places": {
     "title": "स्थान छान्नुहोस्",
