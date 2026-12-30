@@ -13,6 +13,7 @@ export function AccountSection() {
   const links = [
     { href: "/connect", label: name ? t("profile") : t("signIn") },
     { href: "/account/gotra", label: t("gotra") },
+    { href: "/account/days", label: t("days") },
     ...(admin ? [{ href: "/official", label: t("official") }] : []),
   ];
   return (

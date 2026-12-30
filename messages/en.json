@@ -480,7 +480,8 @@
     "signIn": "Sign in",
     "profile": "Profile and messages",
     "official": "Official panchanga approval",
-    "gotra": "Gotra and surnames"
+    "gotra": "Gotra and surnames",
+    "days": "Fit days (जुरेका दिन)"
   },
   "timings": {
     "title": "Daily timings",
@@ -501,5 +502,13 @@
     "none": "Nothing found.",
     "pravar": "Pravar",
     "note": "A community list, not verified. One surname can have more than one gotra; check your family record or ask your priest."
+  },
+  "sait": {
+    "title": "Fit days",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "calculated": "Calculated",
+    "published": "Published list",
+    "note": "Agni and Rudri are calculated (about 85% match with published panchanga). The other lists are copied from neppatro.com and merojyotish.com. Not verified; ask your priest before fixing a date."
   }
 }

@@ -194,3 +194,13 @@ export interface Gotra {
   pravar: string;
   surnames: string[];
 }
+
+export interface Sait {
+  year: number;
+  occasions: (Omit<Name, "id"> & {
+    id: string;
+    /** False for a list copied from a published panchanga. */
+    calculated: boolean;
+    months: { month: number; name: string; name_ne: string; days: number[] }[];
+  })[];
+}
