@@ -187,3 +187,10 @@ export interface OfficialDay {
   values: Record<string, string>;
   as_printed?: boolean;
 }
+
+export interface Gotra {
+  name: string;
+  name_ne: string;
+  pravar: string;
+  surnames: string[];
+}

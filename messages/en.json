@@ -479,7 +479,8 @@
     "title": "Account",
     "signIn": "Sign in",
     "profile": "Profile and messages",
-    "official": "Official panchanga approval"
+    "official": "Official panchanga approval",
+    "gotra": "Gotra and surnames"
   },
   "timings": {
     "title": "Daily timings",
@@ -493,5 +494,12 @@
     "bad": "avoid",
     "nextDay": "next day",
     "note": "These follow customary weekday tables applied to this place's sunrise and sunset."
+  },
+  "gotra": {
+    "title": "Gotra and surnames",
+    "search": "Search a surname or gotra",
+    "none": "Nothing found.",
+    "pravar": "Pravar",
+    "note": "A community list, not verified. One surname can have more than one gotra; check your family record or ask your priest."
   }
 }

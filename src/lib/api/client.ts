@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import type { Calculation, Conversion, Day, Month, OfficialDay, Year } from "./types";
+import type { Calculation, Conversion, Day, Month, OfficialDay, Year, Gotra } from "./types";
 import type { Location } from "../places";
 
 const base = () => process.env.API_URL ?? "http://127.0.0.1:8081";
@@ -41,6 +41,12 @@ export async function getYear(lang: string, year: string) {
   "use cache";
   cacheLife("days");
   return get<Year>("/patro/year", lang, { year });
+}
+
+export async function getGotras(lang: string) {
+  "use cache";
+  cacheLife("days");
+  return get<Gotra[]>("/gotras", lang, {});
 }
 
 export async function convert(lang: string, calendar: "ad" | "bs", date: string) {

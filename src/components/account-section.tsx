@@ -12,6 +12,7 @@ export function AccountSection() {
   const admin = useIsAdmin();
   const links = [
     { href: "/connect", label: name ? t("profile") : t("signIn") },
+    { href: "/account/gotra", label: t("gotra") },
     ...(admin ? [{ href: "/official", label: t("official") }] : []),
   ];
   return (
