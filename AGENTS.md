@@ -36,6 +36,7 @@ Frontend for NepaliPanchanga. Goals and constraints: `requirements.md`. API cont
 | संवाद (`/connect`): accounts, contacts, groups, pujas, encrypted chat and calls | `src/app/[lang]/connect/`, `src/components/connect/`, `src/lib/single-tab.ts` (newest tab wins) |
 | Country code picker for the sign-up number; admin activity list | `src/components/connect/dial-code.tsx`, `src/components/activity-log.tsx` |
 | Browser encryption, key store, calling API client | `src/lib/secure/`; proxy `/calling/*` in `next.config.ts` |
+| Calling, real-time and WSS technology list | `docs/realtime.md` |
 | Languages (ne default, en): routing, Link, switch, wording | `src/i18n/`, `messages/{ne,en}.json`, `src/components/language-switch.tsx`, redirects in `next.config.ts`, `src/app/global-error.tsx` (`messages/fatal.json`) |
 | Light/dark/system switch (`data-theme`, colours use `light-dark()`) | `src/components/theme-switch.tsx`, `globals.css` |
 | Header sign-in / account link (name only, no keys) | `src/components/account-link.tsx`, `src/lib/signed-in.ts` |
