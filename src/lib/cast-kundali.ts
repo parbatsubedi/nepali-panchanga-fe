@@ -5,7 +5,7 @@ import { getPlacePath } from "./api/client";
 import { kathmandu, placeId, toPlace, type Place } from "./places";
 
 export interface KundaliState {
-  values: { calendar: string; date: string; time: string };
+  values: { calendar: string; date: string; time: string; name: string; father: string; village: string };
   /** Where the chart was cast for. */
   place?: Place;
   chart?: Kundali;
@@ -14,12 +14,20 @@ export interface KundaliState {
 
 /**
  * A server action, so that birth details travel in a request body and never in
- * an address. Nothing is cached or stored.
+ * an address. The API keeps what was typed, not the chart.
  */
 export async function castKundali(_: KundaliState, form: FormData): Promise<KundaliState> {
   const text = (name: string) => String(form.get(name) ?? "").trim();
-  const values = { calendar: text("calendar"), date: text("date"), time: text("time") };
-  const found = (await getPlacePath(text("lang") === "en" ? "en" : "ne", placeId(text("place")))).at(-1);
+  const values = {
+    calendar: text("calendar"),
+    date: text("date"),
+    time: text("time"),
+    name: text("name"),
+    father: text("father"),
+    village: text("village"),
+  };
+  const path = await getPlacePath(text("lang") === "en" ? "en" : "ne", placeId(text("place")));
+  const found = path.at(-1);
   const place = found ? toPlace(found) : kathmandu;
   try {
     const res = await fetch(`${process.env.API_URL ?? "http://127.0.0.1:8081"}/api/kundali`, {
@@ -32,6 +40,10 @@ export async function castKundali(_: KundaliState, form: FormData): Promise<Kund
         lat: Number(place.lat),
         lon: Number(place.lon),
         tz: "Asia/Kathmandu",
+        full_name: values.name,
+        father_name: values.father,
+        // Village or tole, then the local level, district and province.
+        birth_place: [values.village, ...path.map((part) => part.name).reverse()].filter(Boolean).join(", "),
       }),
       signal: AbortSignal.timeout(15_000),
     });

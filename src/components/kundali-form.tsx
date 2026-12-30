@@ -11,7 +11,7 @@ export function KundaliForm({ initial }: { initial: PlaceState }) {
   // Remembered here, because the form is rebuilt after each submit.
   const [where, setWhere] = useState(initial);
   const [state, action, pending] = useActionState(castKundali, {
-    values: { calendar: "bs", date: "", time: "" },
+    values: { calendar: "bs", date: "", time: "", name: "", father: "", village: "" },
   } satisfies KundaliState);
   const v = state.values;
   const lang = useLocale();
@@ -29,6 +29,12 @@ export function KundaliForm({ initial }: { initial: PlaceState }) {
           onReset={(e) => e.preventDefault()}
           className="flex flex-col items-start gap-[18px] pt-4">
           <input type="hidden" name="lang" value={lang} />
+          <div className="w-full">
+            <Field missing={t("enterName")} label={t("fullName")} name="name" required maxLength={120} autoComplete="name" defaultValue={v.name} />
+          </div>
+          <div className="w-full">
+            <Field label={t("fatherName")} name="father" maxLength={120} defaultValue={v.father} />
+          </div>
           <fieldset className="np-seg">
             <legend className="sr-only">{t("calendar")}</legend>
             {(["bs", "ad"] as const).map((id) => (
@@ -53,7 +59,11 @@ export function KundaliForm({ initial }: { initial: PlaceState }) {
           <div className="w-full">
             <Field missing={t("enterTime")} label={t("time")} name="time" type="time" required defaultValue={v.time} />
           </div>
-          <PlaceFields initial={where} name="place" onState={setWhere} />
+          <fieldset className="w-full space-y-3">
+            <legend className="mb-2 font-medium">{t("place")}</legend>
+            <PlaceFields initial={where} name="place" onState={setWhere} />
+            <Field label={t("village")} name="village" maxLength={60} defaultValue={v.village} />
+          </fieldset>
           <button disabled={pending} className="np-btn np-btn--primary np-btn--md">
             {pending ? t("working") : t("submit")}
           </button>

@@ -156,7 +156,7 @@
     "place": "Birth place",
     "submit": "Make birth chart",
     "working": "Calculating…",
-    "privacy": "Birth details are used only to calculate and are not stored.",
+    "privacy": "Your name, father's name and birth details are saved on the server. The chart is not.",
     "invalid": "The date or time is not right. Write the date as YYYY-MM-DD.",
     "unavailable": "Could not calculate just now. Try again.",
     "lagna": "Ascendant",
@@ -178,7 +178,11 @@
     "tabGraha": "Grahas",
     "tabDasha": "Dasha",
     "enterDate": "Enter your birth date",
-    "enterTime": "Choose your birth time"
+    "enterTime": "Choose your birth time",
+    "fullName": "Full name",
+    "enterName": "Enter the full name",
+    "fatherName": "Father's name (optional)",
+    "village": "Village or tole (optional)"
   },
   "china": {
     "title": "China (horoscope scroll)",
