@@ -3,6 +3,7 @@
 ## Goals
 - Public Nepali patro: month calendar, day panchanga, festivals by year, AD/BS conversion.
 - Accuracy and transparency: show provisional/disputed status.
+- Five sections: Panchanga, Jyotish, Religious, Communication, Account.
 
 - संवाद: private chat and audio/video calls, end-to-end encrypted in the browser (`/ne/connect`, `/en/connect`). Private keys and message
   history stay in that browser. Cryptography is `@noble/*` plus WebCrypto; media is `livekit-client` frame encryption.

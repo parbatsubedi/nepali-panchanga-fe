@@ -1,10 +1,12 @@
 import { Suspense } from "react";
+import { ArrowLeftRight } from "lucide-react";
 import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import { DayPanel } from "@/components/day-panel";
 import { FestivalList } from "@/components/festival-list";
 import { Loading } from "@/components/loading";
 import { MonthView } from "@/components/month-view";
+import { Link } from "@/i18n/navigation";
 import { getMonth, getToday, getYear } from "@/lib/api/client";
 import { selected } from "@/lib/selected";
 
@@ -35,6 +37,10 @@ async function CurrentMonth() {
         <MonthView month={month} todayAd={today.ad} />
       </div>
       <div className="np-split-side">
+        <Link href="/converter" className="np-btn np-btn--outline np-btn--md mt-4">
+          <ArrowLeftRight className="size-4" aria-hidden />
+          {(await getTranslations("converter"))("title")}
+        </Link>
         {upcoming.length > 0 && (
           <section>
             <h2 className="np-h2">{t("upcoming")}</h2>

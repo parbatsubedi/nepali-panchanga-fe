@@ -7,7 +7,7 @@ import { placeState } from "@/lib/place-state";
 import { selected } from "@/lib/selected";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getTranslations("nav"))("kundali") };
+  return { title: (await getTranslations("kundali"))("title") };
 }
 
 export default async function KundaliPage() {

@@ -16,11 +16,11 @@
   },
   "nav": {
     "label": "Main",
-    "calendar": "Calendar",
-    "festivals": "Festivals",
-    "kundali": "Birth chart",
-    "converter": "Convert dates",
-    "official": "Admin",
+    "panchanga": "Panchanga",
+    "jyotish": "Jyotish",
+    "religious": "Religious",
+    "communication": "Chat",
+    "account": "Account",
     "connect": "Messages",
     "signIn": "Sign in"
   },
@@ -470,5 +470,11 @@
     "use": "Use this place",
     "cancel": "Cancel",
     "change": "Place: {place}. Change it"
+  },
+  "account": {
+    "title": "Account",
+    "signIn": "Sign in",
+    "profile": "Profile and messages",
+    "official": "Official panchanga approval"
   }
 }

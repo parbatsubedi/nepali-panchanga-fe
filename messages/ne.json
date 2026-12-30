@@ -16,11 +16,11 @@
   },
   "nav": {
     "label": "मुख्य",
-    "calendar": "पात्रो",
-    "festivals": "चाडपर्व",
-    "kundali": "कुण्डली",
-    "converter": "मिति परिवर्तन",
-    "official": "प्रशासन",
+    "panchanga": "पञ्चाङ्ग",
+    "jyotish": "ज्योतिष",
+    "religious": "धार्मिक",
+    "communication": "सञ्चार",
+    "account": "खाता",
     "connect": "संवाद",
     "signIn": "लग इन"
   },
@@ -566,5 +566,11 @@
     "use": "यही स्थान",
     "cancel": "रद्द",
     "change": "स्थान: {place}। बदल्नुहोस्"
+  },
+  "account": {
+    "title": "खाता",
+    "signIn": "साइन इन गर्नुहोस्",
+    "profile": "प्रोफाइल र सन्देश",
+    "official": "आधिकारिक पञ्चाङ्ग स्वीकृति"
   }
 }
