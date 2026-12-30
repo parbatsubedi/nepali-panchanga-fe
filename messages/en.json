@@ -249,7 +249,7 @@
     "email": "Email",
     "step": "Step {step} of 3",
     "verify": "Verify email",
-    "created": "Account made. Sign in as {username}.",
+    "created": "Registration successful. Your username is {username}; we have emailed it to you.",
     "emailCode": "Code from the email",
     "passwordHint": "At least 10 characters",
     "doLogin": "Sign in",
@@ -287,7 +287,6 @@
     "everyonePublishes": "Everyone may use camera and microphone",
     "createPuja": "Create puja",
     "pick": "Choose one on the left to start talking.",
-    "phonePlaceholder": "+977 98XXXXXXXX",
     "google": "Continue with Google",
     "googleUnavailable": "Google sign-in is not set up on this server yet.",
     "or": "or",
@@ -301,7 +300,7 @@
     "lastName": "Last name",
     "exited": "{name} exited the call",
     "invalidEmail": "Enter a valid email",
-    "invalidPhone": "Add the country code, like +977",
+    "invalidPhone": "Check the mobile number",
     "enterIdentifier": "Enter your username or number",
     "enterPassword": "Enter your password",
     "choosePassword": "Choose a password",
@@ -313,7 +312,9 @@
     "enterGroupName": "Enter a group name",
     "enterInvite": "Enter the invite code",
     "enterPujaName": "Enter the puja name",
-    "choosePujaTime": "Choose the date and time"
+    "choosePujaTime": "Choose the date and time",
+    "nepalPhone": "Enter 10 digits starting with 9",
+    "countryCode": "Country code"
   },
   "people": {
     "addByName": "Add by username",
@@ -444,7 +445,22 @@
     "remove": "Remove",
     "added": "{username} is now an administrator.",
     "removed": "{username} is no longer an administrator.",
-    "title": "Admin"
+    "title": "Admin",
+    "activity": "User activity",
+    "show": "Show",
+    "older": "Older",
+    "noActivity": "Nothing recorded yet.",
+    "actions": {
+      "registered": "Registered",
+      "signed_in": "Signed in",
+      "sign_in_failed": "Wrong password",
+      "signed_out": "Signed out",
+      "device_approved": "Approved a device",
+      "device_removed": "Removed a device",
+      "identity_reset": "Reset keys",
+      "name_changed": "Changed name",
+      "role_changed": "Role changed"
+    }
   },
   "places": {
     "title": "Choose a place",

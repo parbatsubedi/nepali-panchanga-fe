@@ -34,6 +34,7 @@ Frontend for NepaliPanchanga. Goals and constraints: `requirements.md`. API cont
 | Layout, fonts, nav, footer notice | `src/app/[lang]/layout.tsx`, `src/components/site-nav.tsx` (header and phone tab bar), `src/lib/nav.ts` |
 | Place (header picker and birth form; list from `/api/locations`) and method choice, cookies | `src/lib/{places,place-state,choices,selected,choose}.ts`, `src/components/{place-picker,place-fields,choice-select}.tsx` |
 | संवाद (`/connect`): accounts, contacts, groups, pujas, encrypted chat and calls | `src/app/[lang]/connect/`, `src/components/connect/`, `src/lib/single-tab.ts` (newest tab wins) |
+| Country code picker for the sign-up number; admin activity list | `src/components/connect/dial-code.tsx`, `src/components/activity-log.tsx` |
 | Browser encryption, key store, calling API client | `src/lib/secure/`; proxy `/calling/*` in `next.config.ts` |
 | Languages (ne default, en): routing, Link, switch, wording | `src/i18n/`, `messages/{ne,en}.json`, `src/components/language-switch.tsx`, redirects in `next.config.ts`, `src/app/global-error.tsx` (`messages/fatal.json`) |
 | Light/dark/system switch (`data-theme`, colours use `light-dark()`) | `src/components/theme-switch.tsx`, `globals.css` |

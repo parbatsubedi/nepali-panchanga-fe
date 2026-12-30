@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { ActivityLog } from "@/components/activity-log";
 import { OfficialUpload } from "@/components/official-upload";
 import { RoleManager } from "@/components/role-manager";
 import { buttonVariants } from "@/components/ui/button";
@@ -46,6 +47,7 @@ export function AdminPanel() {
     <div className="space-y-10">
       {state.permissions.includes("official:upload") && <OfficialUpload token={state.token} />}
       {state.permissions.includes("roles:manage") && <RoleManager token={state.token} />}
+      {state.permissions.includes("activity:read") && <ActivityLog token={state.token} />}
     </div>
   );
 }
