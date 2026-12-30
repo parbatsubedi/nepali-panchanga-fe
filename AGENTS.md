@@ -30,7 +30,7 @@ Frontend for NepaliPanchanga. Goals and constraints: `requirements.md`. API cont
 | Festivals by year | `src/app/[lang]/festivals/` |
 | AD/BS converter | `src/app/[lang]/converter/page.tsx` |
 | Birth chart | `src/app/[lang]/kundali/`, `src/components/{kundali-form,kundali-result,kundali-chart,kundali-china,dasha-list,china-sheet,china-view,china-parts}.tsx`, `public/china/`, `src/lib/{cast-kundali,china}.ts`, print CSS in `globals.css` |
-| Five-section navigation, account page | `src/lib/nav.ts`, `src/app/[lang]/account/`, `src/components/account-section.tsx` |
+| Five-section navigation, account page, daily timings | `src/lib/nav.ts`, `src/app/[lang]/account/`, `src/components/{account-section,daily-timings}.tsx` |
 | Official panchanga upload (`/official`) and its values on the day page | `src/app/[lang]/official/`, `src/components/official-upload.tsx`, `src/lib/{official,official-fields}.ts` |
 | Layout, fonts, nav, footer notice | `src/app/[lang]/layout.tsx`, `src/components/site-nav.tsx` (header and phone tab bar), `src/lib/nav.ts` |
 | Place (header picker and birth form; list from `/api/locations`) and method choice, cookies | `src/lib/{places,place-state,choices,selected,choose}.ts`, `src/components/{place-picker,place-fields,choice-select}.tsx` |

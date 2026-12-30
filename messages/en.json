@@ -476,5 +476,18 @@
     "signIn": "Sign in",
     "profile": "Profile and messages",
     "official": "Official panchanga approval"
+  },
+  "timings": {
+    "title": "Daily timings",
+    "rahuKaal": "Rahu Kaal",
+    "abhijit": "Abhijit Muhurta",
+    "abhijitAvoided": "Abhijit (not used on Wednesday)",
+    "day": "Choghadiya: day",
+    "night": "Choghadiya: night",
+    "good": "good",
+    "neutral": "neutral",
+    "bad": "avoid",
+    "nextDay": "next day",
+    "note": "These follow customary weekday tables applied to this place's sunrise and sunset."
   }
 }

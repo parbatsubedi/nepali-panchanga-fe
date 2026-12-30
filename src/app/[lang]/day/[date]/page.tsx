@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { CalendarDays } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CalculationNote } from "@/components/calculation-note";
+import { DailyTimings } from "@/components/daily-timings";
 import { DayBands } from "@/components/day-bands";
 import { DayPanel } from "@/components/day-panel";
 import { ElementTable } from "@/components/element-table";
@@ -94,6 +95,7 @@ async function DayContent({ params }: Pick<PageProps<"/[lang]/day/[date]">, "par
           </Link>
         </Pager>
         <StatusNote status={day.calendar_status} />
+        <DailyTimings day={day} choghadiya />
         <section>
           <h2 className="np-h2">{t("sunToSun")}</h2>
           <DayBands panchanga={p} />

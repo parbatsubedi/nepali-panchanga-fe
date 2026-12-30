@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { ArrowLeftRight } from "lucide-react";
 import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
+import { DailyTimings } from "@/components/daily-timings";
 import { DayPanel } from "@/components/day-panel";
 import { FestivalList } from "@/components/festival-list";
 import { Loading } from "@/components/loading";
@@ -37,6 +38,7 @@ async function CurrentMonth() {
         <MonthView month={month} todayAd={today.ad} />
       </div>
       <div className="np-split-side">
+        <DailyTimings day={today} />
         <Link href="/converter" className="np-btn np-btn--outline np-btn--md mt-4">
           <ArrowLeftRight className="size-4" aria-hidden />
           {(await getTranslations("converter"))("title")}

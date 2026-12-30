@@ -49,6 +49,13 @@ export interface Graha extends Name {
   retrograde: boolean;
 }
 
+export interface Window {
+  start: string;
+  end: string;
+}
+
+export type Choghadiya = Name & Window & { quality: "good" | "neutral" | "bad" };
+
 export interface Day {
   bs: BsDate;
   ad: string;
@@ -61,6 +68,11 @@ export interface Day {
     sunrise: string;
     sunset: string;
     next_sunrise: string;
+    timings: {
+      rahu_kaal: Window;
+      abhijit: Window & { avoided: boolean };
+      choghadiya: { day: Choghadiya[]; night: Choghadiya[] };
+    };
     /** Every modern tithi from sunrise to the next sunrise. */
     tithi_timeline: Element[];
     grahas_at_sunrise: Graha[];
