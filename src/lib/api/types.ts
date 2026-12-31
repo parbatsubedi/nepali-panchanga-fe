@@ -181,6 +181,23 @@ export interface Kundali {
   lunar_month: Name & { adhik: boolean };
   bs: BsDate;
   eras: { shaka_samvat: number; nepal_sambat: number };
+  analysis?: Analysis;
+}
+
+/** What follows from the placements. Surya to Shani come first, in the chart's order. */
+export interface Analysis {
+  grahas: { id: number; karaka: Name | null; avastha: Name; dignity: Name | null; owns: number[] }[];
+  /** Each graha's house in the bhava chart. */
+  bhava: number[];
+  /** The lagna's sign, then the nine grahas'. */
+  vargas: { division: number; signs: Name[] }[];
+  /** Points by sign, Mesha first. */
+  ashtakavarga: { grahas: number[][]; total: number[] };
+  strength: {
+    /** Shadbala in virupas, 60 to a rupa. */
+    grahas: Record<"sthana" | "dig" | "kala" | "cheshta" | "naisargika" | "drik" | "total" | "required" | "ratio", number>[];
+    bhavas: Record<"house" | "lord" | "dig" | "drik" | "total", number>[];
+  };
 }
 
 /** A day of an uploaded panchanga as read, before a person approves it. */

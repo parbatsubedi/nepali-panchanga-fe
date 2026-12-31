@@ -7,10 +7,11 @@ import { DashaSection } from "./dasha-list";
 import { FactList } from "./fact-list";
 import { GrahaTable } from "./graha-table";
 import { KundaliChart } from "./kundali-chart";
+import { GrahaDetails, StrengthView } from "./kundali-analysis";
 import { ChinaPrint } from "./kundali-china";
 
-const tabs = ["chart", "graha", "dasha"] as const;
-const names = { chart: "tabChart", graha: "tabGraha", dasha: "tabDasha" } as const;
+const tabs = ["chart", "graha", "dasha", "strength"] as const;
+const names = { chart: "tabChart", graha: "tabGraha", dasha: "tabDasha", strength: "tabStrength" } as const;
 
 export function KundaliResult({ chart, city }: { chart: Kundali; city: Place }) {
   const { lagna, grahas, panchanga } = chart;
@@ -31,7 +32,7 @@ export function KundaliResult({ chart, city }: { chart: Kundali; city: Place }) 
     <div className="flex flex-col gap-6">
       <ChinaPrint chart={chart} city={city} />
       <div role="group" aria-label={t("view")} className="np-seg self-start">
-        {tabs.map((id) => (
+        {tabs.filter((id) => id !== "strength" || chart.analysis).map((id) => (
           <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>
             {t(names[id])}
           </button>
@@ -46,11 +47,25 @@ export function KundaliResult({ chart, city }: { chart: Kundali; city: Place }) 
               lagnaSign={lagna.navamsa_rashi.id}
               placed={grahas.map((g) => ({ id: g.id, house: g.navamsa_house }))}
             />
+            {chart.analysis && (
+              <KundaliChart
+                title={t("bhavaChart")}
+                lagnaSign={lagna.rashi.id}
+                placed={grahas.map((g, i) => ({ id: g.id, house: chart.analysis!.bhava[i] }))}
+              />
+            )}
           </div>
           <FactList items={[...facts]} />
         </>
       )}
-      {tab === "graha" && <GrahaTable grahas={grahas} houses />}
+      {tab === "graha" && (
+        <>
+          <GrahaTable grahas={grahas} houses />
+          {chart.analysis && <GrahaDetails chart={chart} />}
+        </>
+      )}
+      {tab === "strength" && <StrengthView chart={chart} />}
+      {(tab === "graha" || tab === "strength") && chart.analysis && <p className="np-muted">{t("analysisNote")}</p>}
       {tab === "dasha" && (
         <DashaSection chart={chart} />
       )}
