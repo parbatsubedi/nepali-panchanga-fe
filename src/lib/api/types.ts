@@ -182,6 +182,7 @@ export interface Kundali {
   bs: BsDate;
   eras: { shaka_samvat: number; nepal_sambat: number };
   analysis?: Analysis;
+  reading?: Reading;
 }
 
 /** What follows from the placements. Surya to Shani come first, in the chart's order. */
@@ -198,6 +199,17 @@ export interface Analysis {
     grahas: Record<"sthana" | "dig" | "kala" | "cheshta" | "naisargika" | "drik" | "total" | "required" | "ratio", number>[];
     bhavas: Record<"house" | "lord" | "dig" | "drik" | "total", number>[];
   };
+}
+
+/** The chart's reading, written by the API. */
+export interface Reading {
+  note: string;
+  shubha: Record<"numbers" | "colours" | "gems" | "days", string>;
+  ashubha: Record<"numbers" | "colours" | "gems" | "days", string>;
+  dasha: { name: Name; text: string }[];
+  topics: { house: number; name: string; rating: string; answers: { question: string; answer: string }[] }[];
+  doshas: { id: string; name: string; present: boolean; status: string; text: string }[];
+  gochar: { name: Name; rashi: Name; house: number; status: string }[];
 }
 
 /** A day of an uploaded panchanga as read, before a person approves it. */

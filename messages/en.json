@@ -237,9 +237,9 @@
     "dayName": "Day",
     "runningDasha": "Running dasha: {name}",
     "byTopic": "By subject",
-    "topicStrong": "Strong",
-    "topicMid": "Medium",
-    "topicWeak": "Needs effort"
+    "tabPrashna": "Questions",
+    "tabGochar": "Transits",
+    "doshas": "Doshas"
   },
   "china": {
     "title": "China (horoscope scroll)",

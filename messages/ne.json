@@ -237,9 +237,9 @@
     "dayName": "बार",
     "runningDasha": "चलिरहेको दशा: {name}",
     "byTopic": "विषय अनुसार",
-    "topicStrong": "बलियो",
-    "topicMid": "मध्यम",
-    "topicWeak": "मिहिनेत चाहिने"
+    "tabPrashna": "प्रश्न-उत्तर",
+    "tabGochar": "गोचर",
+    "doshas": "दोष र योग"
   },
   "china": {
     "title": "चिना",
