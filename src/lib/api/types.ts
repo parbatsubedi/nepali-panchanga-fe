@@ -140,6 +140,12 @@ export interface Placement {
 export interface Period extends Name {
   start: string;
   end: string;
+  /** Absent outside the calendar, or from a server that does not send them. */
+  start_bs?: string;
+  end_bs?: string;
+  start_age?: number;
+  end_age?: number;
+  current?: boolean;
 }
 
 export interface GhadiPala {
@@ -165,6 +171,10 @@ export interface Kundali {
   };
   tribhagi: Period[];
   yogini: Period[];
+  /** The same dashas with the elapsed part not deducted. */
+  vimshottari_uncut?: (Period & { antardasha: Period[] })[];
+  tribhagi_uncut?: Period[];
+  yogini_uncut?: Period[];
   samvatsara: Name;
   nakshatra_bhukta: GhadiPala;
   nakshatra_bhabhoga: GhadiPala;

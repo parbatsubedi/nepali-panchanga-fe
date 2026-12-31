@@ -182,7 +182,15 @@
     "fullName": "Full name",
     "enterName": "Enter the full name",
     "fatherName": "Father's name (optional)",
-    "village": "Village or tole (optional)"
+    "village": "Village or tole (optional)",
+    "dashaSystem": "Dasha system",
+    "vimshottari": "Vimshottari",
+    "tribhagi": "Tribhagi",
+    "yogini": "Yogini",
+    "bhukti": "Elapsed part",
+    "dashaCut": "Deducted",
+    "dashaUncut": "Not deducted",
+    "ages": "Age {from} – {to}"
   },
   "china": {
     "title": "China (horoscope scroll)",

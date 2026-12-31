@@ -182,7 +182,15 @@
     "fullName": "पूरा नाम",
     "enterName": "पूरा नाम लेख्नुहोस्",
     "fatherName": "बुबाको नाम (ऐच्छिक)",
-    "village": "गाउँ वा टोल (ऐच्छिक)"
+    "village": "गाउँ वा टोल (ऐच्छिक)",
+    "dashaSystem": "दशा पद्धति",
+    "vimshottari": "विंशोत्तरी",
+    "tribhagi": "त्रिभागी",
+    "yogini": "योगिनी",
+    "bhukti": "भुक्ति",
+    "dashaCut": "भुक्ति कटाएको",
+    "dashaUncut": "भुक्ति नकटाएको",
+    "ages": "उमेर {from} – {to}"
   },
   "china": {
     "title": "चिना",

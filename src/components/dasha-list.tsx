@@ -1,41 +1,81 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import type { Kundali } from "@/lib/api/types";
+import type { Kundali, Period } from "@/lib/api/types";
+import { localDigits } from "@/lib/format";
 
-const day = (iso: string) => iso.slice(0, 10);
+const systems = ["vimshottari", "tribhagi", "yogini"] as const;
 
-/** Vimshottari periods. The bar shows how far into each one today is; the running one is red and open. */
-export function DashaList({ periods }: { periods: Kundali["vimshottari"] }) {
+/** The three dashas, with the elapsed part deducted or not. */
+export function DashaSection({ chart }: { chart: Kundali }) {
+  const t = useTranslations("kundali");
+  const [system, setSystem] = useState<(typeof systems)[number]>("vimshottari");
+  const [uncut, setUncut] = useState(false);
+  const periods = (uncut ? chart[`${system}_uncut`] : undefined) ?? chart[system];
+  return (
+    <section className="flex flex-col gap-3">
+      <div role="group" aria-label={t("dashaSystem")} className="np-seg self-start">
+        {systems.map((id) => (
+          <button key={id} type="button" aria-pressed={system === id} onClick={() => setSystem(id)}>
+            {t(id)}
+          </button>
+        ))}
+      </div>
+      {chart.vimshottari_uncut && (
+        <div role="group" aria-label={t("bhukti")} className="np-seg self-start">
+          {([false, true] as const).map((value) => (
+            <button key={String(value)} type="button" aria-pressed={uncut === value} onClick={() => setUncut(value)}>
+              {t(value ? "dashaUncut" : "dashaCut")}
+            </button>
+          ))}
+        </div>
+      )}
+      <DashaList key={`${system}-${uncut}`} periods={periods} />
+    </section>
+  );
+}
+
+/** The periods of one dasha. The bar shows how far into each one today is; the running one is red and open. */
+export function DashaList({ periods }: { periods: (Period & { antardasha?: Period[] })[] }) {
+  const t = useTranslations("kundali");
+  const lang = useLocale();
   const [now] = useState(() => Date.now());
-  const running = (p: { start: string; end: string }) => Date.parse(p.start) <= now && now < Date.parse(p.end);
-  const passed = (p: { start: string; end: string }) =>
+  const running = (p: Period) => Date.parse(p.start) <= now && now < Date.parse(p.end);
+  const passed = (p: Period) =>
     Math.min(100, Math.max(0, ((now - Date.parse(p.start)) / (Date.parse(p.end) - Date.parse(p.start))) * 100));
+  const range = (p: Period) =>
+    `${localDigits(p.start_bs ?? p.start.slice(0, 10), lang)} – ${localDigits(p.end_bs ?? p.end.slice(0, 10), lang)}`;
   return (
     <div className="np-dasha">
       {periods.map((period) => (
-        <details key={period.id} className={running(period) ? "is-now" : undefined} open={running(period)}>
+        <details key={period.start + period.end} className={running(period) ? "is-now" : undefined} open={running(period) && !!period.antardasha}>
           <summary>
             <b>{period.name}</b>
             <i aria-hidden>
               <i style={{ width: `${passed(period)}%` }} />
             </i>
             <span className="np-mono">
-              {day(period.start)} – {day(period.end)}
+              {range(period)}
+              {period.end_age !== undefined && (
+                <small className="block">
+                  {t("ages", { from: localDigits(period.start_age ?? 0, lang), to: localDigits(period.end_age, lang) })}
+                </small>
+              )}
             </span>
-            <ChevronDown className="np-icon size-4" aria-hidden />
+            {period.antardasha && <ChevronDown className="np-icon size-4" aria-hidden />}
           </summary>
-          <ul>
-            {period.antardasha.map((sub) => (
-              <li key={sub.start} className={running(sub) ? "is-now" : undefined}>
-                <span>{sub.name}</span>
-                <span className="np-mono">
-                  {day(sub.start)} – {day(sub.end)}
-                </span>
-              </li>
-            ))}
-          </ul>
+          {period.antardasha && (
+            <ul>
+              {period.antardasha.map((sub) => (
+                <li key={sub.start + sub.end} className={running(sub) ? "is-now" : undefined}>
+                  <span>{sub.name}</span>
+                  <span className="np-mono">{range(sub)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </details>
       ))}
     </div>

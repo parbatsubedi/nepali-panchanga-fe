@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Kundali } from "@/lib/api/types";
 import type { Place } from "@/lib/places";
 import { degreesMinutes, tithiName } from "@/lib/format";
-import { DashaList } from "./dasha-list";
+import { DashaSection } from "./dasha-list";
 import { FactList } from "./fact-list";
 import { GrahaTable } from "./graha-table";
 import { KundaliChart } from "./kundali-chart";
@@ -52,10 +52,7 @@ export function KundaliResult({ chart, city }: { chart: Kundali; city: Place }) 
       )}
       {tab === "graha" && <GrahaTable grahas={grahas} houses />}
       {tab === "dasha" && (
-        <section>
-          <h2 className="np-h2">{t("dasha")}</h2>
-          <DashaList periods={chart.vimshottari} />
-        </section>
+        <DashaSection chart={chart} />
       )}
       <p className="np-muted">{t("note")}</p>
     </div>
