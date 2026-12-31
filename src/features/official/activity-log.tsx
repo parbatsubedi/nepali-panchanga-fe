@@ -1,5 +1,8 @@
 "use client";
 
+import { History } from "lucide-react";
+import { Loading } from "@/components/loading";
+import { EmptyState } from "@/components/empty-state";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -16,7 +19,7 @@ export function ActivityLog({ token }: { token: string }) {
   const t = useTranslations("admin");
   const locale = useLocale();
   const [username, setUsername] = useState("");
-  const [entries, setEntries] = useState<Activity[]>([]);
+  const [entries, setEntries] = useState<Activity[]>();
   const [more, setMore] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -26,13 +29,13 @@ export function ActivityLog({ token }: { token: string }) {
       createApi("/calling", token)
         .get<Activity[]>(`/admin/activity?${query}`)
         .then((page) => {
-          setEntries((seen) => (before ? [...seen, ...page] : page));
+          setEntries((seen) => (before ? [...(seen ?? []), ...page] : page));
           setMore(page.length === pageSize);
-          setMessage(before || page.length ? "" : t("noActivity"));
+          setMessage("");
         })
         .catch((error: Error) => setMessage(error.message));
     },
-    [token, username, t],
+    [token, username],
   );
   useEffect(() => load(), [load]);
 
@@ -57,8 +60,10 @@ export function ActivityLog({ token }: { token: string }) {
           {t("show")}
         </Button>
       </form>
+      {!entries && !message && <Loading />}
+      {entries?.length === 0 && <EmptyState icon={History}>{t("noActivity")}</EmptyState>}
       <ul className="divide-y border-y text-sm">
-        {entries.map((entry) => (
+        {entries?.map((entry) => (
           <li key={entry.id} className="grid gap-x-4 gap-y-1 py-2 sm:grid-cols-12">
             <time dateTime={entry.created_at} className="font-mono tabular-nums text-muted-foreground sm:col-span-3">
               {when.format(new Date(entry.created_at))}
@@ -78,7 +83,7 @@ export function ActivityLog({ token }: { token: string }) {
         {message}
       </p>
       {more && (
-        <Button variant="ghost" onClick={() => load(entries.at(-1)?.id)}>
+        <Button variant="ghost" onClick={() => load(entries?.at(-1)?.id)}>
           {t("older")}
         </Button>
       )}

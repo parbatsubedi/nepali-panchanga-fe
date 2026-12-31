@@ -434,7 +434,8 @@
     "write": "Write a message",
     "send": "Send",
     "typing": "{count, plural, one {{names} is typing…} other {{names} are typing…}}",
-    "emoji": "Emoji"
+    "emoji": "Emoji",
+    "sending": "Sending…"
   },
   "call": {
     "label": "Call",

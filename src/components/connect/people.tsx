@@ -1,5 +1,7 @@
 "use client";
 
+import { Users } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { MessageCircle, Search, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -38,6 +40,8 @@ export function People({
 }) {
   const [searching, setSearching] = useState<string | null>(null);
   const [removing, setRemoving] = useState<Contact | null>(null);
+  // A contact being removed leaves the list at once, and comes back if that fails.
+  const [gone, setGone] = useState<string>();
   const { busy, problem, run } = useAction();
   const t = useTranslations("people");
   const ui = useTranslations("connect");
@@ -92,11 +96,11 @@ export function People({
       {searching !== null && <UserSearch engine={engine} query={searching} reload={reload} onChat={onChat} onClose={() => setSearching(null)} />}
       <p className="text-sm tabular-nums text-muted-foreground">{t("count", { count: contacts.filter((contact) => contact.status === "accepted").length })}</p>
       <Problem message={problem} />
-      {contacts.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("none")}</p>
+      {contacts.every((contact) => contact.user_id === gone) ? (
+        <EmptyState icon={Users}>{t("none")}</EmptyState>
       ) : (
         <ul className="divide-y">
-          {contacts.map((contact) => (
+          {contacts.filter((contact) => contact.user_id !== gone).map((contact) => (
             <li key={contact.user_id} className="flex items-center gap-2 py-2">
               <Avatar initials={contact.initials} />
               <span className="min-w-0 flex-1">
@@ -131,7 +135,8 @@ export function People({
               variant="destructive"
               onClick={() => {
                 setRemoving(null);
-                void act(() => engine.api.remove(`/contacts/${removing.user_id}`));
+                setGone(removing.user_id);
+                void act(() => engine.api.remove(`/contacts/${removing.user_id}`)).finally(() => setGone(undefined));
               }}
             >
               {t("remove")}

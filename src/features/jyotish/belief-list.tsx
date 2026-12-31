@@ -1,5 +1,7 @@
 "use client";
 
+import { SearchX } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
@@ -19,7 +21,7 @@ export function BeliefList({ list }: { list: Beliefs }) {
       <p className="np-muted" lang="ne">
         {list.note}
       </p>
-      {found.length === 0 && <p role="status">{t("none")}</p>}
+      {found.length === 0 && <EmptyState icon={SearchX}>{t("none")}</EmptyState>}
       <dl className="divide-y border-y" lang="ne">
         {found.map(([thing, meaning]) => (
           <div key={thing} className="py-3">

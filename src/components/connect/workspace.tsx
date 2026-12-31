@@ -1,5 +1,8 @@
 "use client";
 
+import { Flame, MessagesSquare } from "lucide-react";
+import { Loading } from "@/components/loading";
+import { EmptyState } from "@/components/empty-state";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Users } from "lucide-react";
@@ -270,7 +273,7 @@ export function Workspace({
     setSelected(created.id);
   }
 
-  if (status === "loading") return <p role="status">{trouble || t("opening")}</p>;
+  if (status === "loading") return trouble ? <p role="status">{trouble}</p> : <Loading />;
 
   if (status === "pending") {
     return (
@@ -385,10 +388,10 @@ export function Workspace({
           ) : (
             <>
               {items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <EmptyState icon={tab === "pujas" ? Flame : MessagesSquare}>
                   {tab === "chats" && t("noChats")}
                   {tab === "pujas" && t("noPujas")}
-                </p>
+                </EmptyState>
               ) : (
                 <ul className="divide-y">
                   {items.map((item) => (

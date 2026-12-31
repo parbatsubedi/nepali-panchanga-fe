@@ -1,5 +1,6 @@
 "use client";
 
+import { Loading } from "@/components/loading";
 import { useActionState, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { castKundali, type KundaliState } from "@/features/kundali/cast-kundali";
@@ -76,7 +77,8 @@ export function KundaliForm({ initial }: { initial: PlaceState }) {
             {t(state.error)}
           </p>
         )}
-        {!state.chart && !state.error && (
+        {pending && <Loading />}
+        {!pending && !state.chart && !state.error && (
           <figure className="hidden max-w-sm space-y-3 lg:block">
             <svg viewBox="0 0 300 300" aria-hidden className="w-full">
               <path
@@ -87,7 +89,7 @@ export function KundaliForm({ initial }: { initial: PlaceState }) {
             <figcaption className="text-sm text-muted-foreground">{t("empty")}</figcaption>
           </figure>
         )}
-        {state.chart && state.place && <KundaliResult chart={state.chart} city={state.place} />}
+        {!pending && state.chart && state.place && <KundaliResult chart={state.chart} city={state.place} />}
       </div>
     </div>
   );

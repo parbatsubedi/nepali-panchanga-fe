@@ -48,6 +48,7 @@ Frontend for NepaliPanchanga. Goals and constraints: `requirements.md`. API cont
 | Admin page (upload, roles), shown by permission | `src/app/[lang]/official/`, `src/features/official/`, `src/lib/{permissions,signed-in}.ts` |
 | Design system: tokens; `np-*` component classes; shadcn | `src/app/globals.css`; `src/app/patro.css`; `src/components/ui/` |
 | Motion (lazy), copy button | `src/components/{motion-provider,motion-features,copy-button}.tsx` |
+| Loading skeleton, empty state | `src/components/{loading,empty-state}.tsx` |
 
 ## Commands
 - API first: `make up` in `../nepali-panchanga-be` (127.0.0.1:8081). Override with `API_URL`.

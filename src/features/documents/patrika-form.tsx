@@ -1,5 +1,6 @@
 "use client";
 
+import { Loading } from "@/components/loading";
 import { useActionState, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { PlaceFields, type PlaceState } from "@/components/place-fields";
@@ -71,7 +72,8 @@ export function PatrikaForm({ initial }: { initial: PlaceState }) {
           </label>
         ))}
       </div>
-      {day && span && (
+      {pending && <Loading />}
+      {!pending && day && span && (
         <>
           <label className="flex flex-col gap-1.5 text-sm font-medium">
             {t("lagna")}

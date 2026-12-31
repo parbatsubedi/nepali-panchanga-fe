@@ -1,5 +1,8 @@
 "use client";
 
+import { MessagesSquare } from "lucide-react";
+import { Loading } from "@/components/loading";
+import { EmptyState } from "@/components/empty-state";
 import { ArrowLeft, Phone, Send, Smile, Video } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -162,6 +165,9 @@ export function Thread({
   const [draft, setDraft] = useState("");
   const [details, setDetails] = useState(false);
   const { busy, problem, run } = useAction();
+  // Shown at once, before the server has taken it.
+  const [sending, setSending] = useState<{ to: string; text: string }>();
+  const outgoing = sending?.to === conversationId ? sending.text : undefined;
   const end = useRef<HTMLDivElement>(null);
   const toldAt = useRef(0);
   const [picking, setPicking] = useState(false);
@@ -183,7 +189,7 @@ export function Thread({
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
-  }, [messages.length]);
+  }, [messages.length, outgoing]);
 
   /** Says "typing" now and then while there are words, and takes it back when there are none. */
   function write(text: string) {
@@ -231,8 +237,10 @@ export function Thread({
         {details && roster && (
           <Details engine={engine} roster={roster} puja={puja} contacts={contacts} reload={reload} onLeft={onLeft} />
         )}
-        {messages.length === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">{t("empty")}</p>
+        {!roster && !problem ? (
+          <Loading />
+        ) : messages.length === 0 && !outgoing ? (
+          <EmptyState icon={MessagesSquare}>{t("empty")}</EmptyState>
         ) : (
           <div role="log" aria-label={t("messages")}>
           <ul className="py-4">
@@ -258,6 +266,14 @@ export function Thread({
               </li>
               );
             })}
+            {outgoing && (
+              <li className="mt-1 text-right">
+                <p className="inline-block max-w-[65ch] whitespace-pre-wrap break-words rounded-3xl rounded-br-sm bg-secondary px-4 py-1.5 text-left opacity-60">
+                  {outgoing}
+                </p>
+                <p className="text-xs text-muted-foreground">{t("sending")}</p>
+              </li>
+            )}
           </ul>
           </div>
         )}
@@ -288,10 +304,19 @@ export function Thread({
           event.preventDefault();
           const text = draft.trim();
           if (!text || busy) return;
+          setSending({ to: conversationId, text });
+          write("");
           void run(async () => {
-            await engine.send(conversationId, text);
-            write("");
-            await reload();
+            try {
+              await engine.send(conversationId, text);
+              await reload();
+            } catch (error) {
+              // Back into the box, so that nothing written is lost.
+              setDraft((typed) => typed || text);
+              throw error;
+            } finally {
+              setSending(undefined);
+            }
           });
         }}
       >

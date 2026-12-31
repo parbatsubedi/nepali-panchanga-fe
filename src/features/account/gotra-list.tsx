@@ -1,5 +1,7 @@
 "use client";
 
+import { SearchX } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
@@ -20,7 +22,7 @@ export function GotraList({ gotras }: { gotras: Gotra[] }) {
         {t("search")}
         <Input type="search" className="h-11" value={query} onChange={(event) => setQuery(event.target.value)} />
       </label>
-      {found.length === 0 && <p role="status">{t("none")}</p>}
+      {found.length === 0 && <EmptyState icon={SearchX}>{t("none")}</EmptyState>}
       <ul className="divide-y border-y">
         {found.map((gotra) => (
           <li key={gotra.name_ne} className="py-4">
