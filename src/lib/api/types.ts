@@ -210,6 +210,7 @@ export interface Reading {
   topics: { house: number; name: string; rating: string; answers: { question: string; answer: string }[] }[];
   doshas: { id: string; name: string; present: boolean; status: string; text: string }[];
   gochar: { name: Name; rashi: Name; house: number; status: string }[];
+  ghat?: { label: string; value: string }[];
 }
 
 /** A list of folk beliefs: [thing, meaning]. */

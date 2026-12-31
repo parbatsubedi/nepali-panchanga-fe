@@ -31,6 +31,12 @@ export function PhalaView({ reading }: { reading: Reading }) {
         <h2 className="np-h2">{t("byTopic")}</h2>
         <FactList items={reading.topics.map((topic) => [topic.name, topic.rating] as const)} />
       </div>
+      {reading.ghat && (
+        <div>
+          <h2 className="np-h2">{t("ghatChakra")}</h2>
+          <FactList items={reading.ghat.map((entry) => [entry.label, entry.value] as const)} />
+        </div>
+      )}
       <div>
         <h2 className="np-h2">{t("doshas")}</h2>
         <ul className="divide-y">
