@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ConverterForm } from "@/components/converter-form";
+import { ConverterForm } from "@/features/calendar/converter-form";
 import { Link } from "@/i18n/navigation";
 import { Loading } from "@/components/loading";
-import { MoonPhase } from "@/components/moon-phase";
+import { MoonPhase } from "@/features/calendar/moon-phase";
 import { convert, getDay } from "@/lib/api/client";
 import { localDigits, tithiName } from "@/lib/format";
 

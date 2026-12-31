@@ -1,5 +1,5 @@
 import type { Kundali } from "@/lib/api/types";
-import { dms } from "@/lib/china";
+import { dms } from "@/features/documents/china";
 import type { Place } from "@/lib/places";
 import { localDigits } from "@/lib/format";
 

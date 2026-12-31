@@ -3,7 +3,7 @@
 import { useRef, useSyncExternalStore } from "react";
 import { NextIntlClientProvider, useTranslations } from "next-intl";
 import Link from "next/link";
-import nepali from "../../messages/ne.json";
+import nepali from "../../../messages/ne.json";
 import type { ChinaProps } from "./china-parts";
 import { ChinaSheet } from "./china-sheet";
 

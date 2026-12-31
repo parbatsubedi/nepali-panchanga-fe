@@ -17,7 +17,7 @@ const sources = (dir: string): string[] =>
   );
 
 // Data, not wording: nakshatra syllables, varga letters, and the default place’s own name.
-const data = /lib\/(china|places)\.ts$/;
+const data = /(lib\/places|features\/documents\/china)\.ts$/;
 const attributes = /^(aria-label|alt|hint|label|placeholder|title)$/;
 
 /** Text a reader would see that is written into the code instead of the message files. */

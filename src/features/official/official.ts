@@ -1,6 +1,6 @@
 "use server";
 
-import type { OfficialRow } from "./api/types";
+import type { OfficialRow } from "@/lib/api/types";
 
 /** What the API said, or why it could not be asked. */
 export type Result<T> = { data: T } | { error: string } | { failure: "unreachable" | "noPdf" };

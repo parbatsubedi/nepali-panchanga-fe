@@ -4,12 +4,12 @@ import type { Kundali } from "@/lib/api/types";
 import type { Place } from "@/lib/places";
 import { degreesMinutes, tithiName } from "@/lib/format";
 import { DashaSection } from "./dasha-list";
-import { FactList } from "./fact-list";
-import { GrahaTable } from "./graha-table";
+import { FactList } from "@/components/fact-list";
+import { GrahaTable } from "@/components/graha-table";
 import { KundaliChart } from "./kundali-chart";
 import { GrahaDetails, StrengthView } from "./kundali-analysis";
 import { PhalaView } from "./kundali-phala";
-import { ChinaPrint } from "./kundali-china";
+import { ChinaPrint } from "@/features/documents/kundali-china";
 
 const tabs = ["chart", "graha", "dasha", "strength", "phala"] as const;
 const names = { chart: "tabChart", graha: "tabGraha", dasha: "tabDasha", strength: "tabStrength", phala: "tabPhala" } as const;

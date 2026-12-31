@@ -1,10 +1,10 @@
 /* eslint-disable @next/next/no-img-element -- a printed drawing, loaded at once at a fixed size */
 import { useLocale, useTranslations } from "next-intl";
 import type { GhadiPala, Name, Period, Placement } from "@/lib/api/types";
-import { avakahada, ayana, dms, fromMoon, ritu, varga } from "@/lib/china";
+import { avakahada, ayana, dms, fromMoon, ritu, varga } from "@/features/documents/china";
 import { clock, localDigits } from "@/lib/format";
 import { arc, blank, V, type ChinaProps } from "./china-parts";
-import { KundaliChart } from "./kundali-chart";
+import { KundaliChart } from "@/features/kundali/kundali-chart";
 
 const br = () => <br />;
 const v = (chunks: React.ReactNode) => <V>{chunks}</V>;

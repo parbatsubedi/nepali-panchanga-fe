@@ -2,9 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { ActivityLog } from "@/components/activity-log";
-import { OfficialUpload } from "@/components/official-upload";
-import { RoleManager } from "@/components/role-manager";
+import { ActivityLog } from "@/features/official/activity-log";
+import { OfficialUpload } from "@/features/official/official-upload";
+import { RoleManager } from "@/features/official/role-manager";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { fetchPermissions, type Permission } from "@/lib/permissions";

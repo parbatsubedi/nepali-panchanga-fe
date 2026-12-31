@@ -3,19 +3,19 @@ import { notFound } from "next/navigation";
 import { CalendarDays } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CalculationNote } from "@/components/calculation-note";
-import { DailyTimings } from "@/components/daily-timings";
-import { DayBands } from "@/components/day-bands";
-import { DayPanel } from "@/components/day-panel";
-import { ElementTable } from "@/components/element-table";
+import { DailyTimings } from "@/features/calendar/daily-timings";
+import { DayBands } from "@/features/calendar/day-bands";
+import { DayPanel } from "@/features/calendar/day-panel";
+import { ElementTable } from "@/features/calendar/element-table";
 import { FactList } from "@/components/fact-list";
 import { GrahaTable } from "@/components/graha-table";
 import { Loading } from "@/components/loading";
-import { Pager } from "@/components/pager";
+import { Pager } from "@/features/calendar/pager";
 import { StatusNote } from "@/components/status-note";
 import { Link } from "@/i18n/navigation";
 import { getDay, getMonth, getOfficialDay } from "@/lib/api/client";
 import { adjacentMonth, clock } from "@/lib/format";
-import { shown } from "@/lib/official-fields";
+import { shown } from "@/features/official/official-fields";
 import { selected } from "@/lib/selected";
 
 export default function DayPage(props: PageProps<"/[lang]/day/[date]">) {

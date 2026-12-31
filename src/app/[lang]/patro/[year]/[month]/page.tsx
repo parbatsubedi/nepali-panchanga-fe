@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getLocale } from "next-intl/server";
 import { Loading } from "@/components/loading";
-import { MonthView } from "@/components/month-view";
+import { MonthView } from "@/features/calendar/month-view";
 import { getMonth, getToday } from "@/lib/api/client";
 import { selected } from "@/lib/selected";
 

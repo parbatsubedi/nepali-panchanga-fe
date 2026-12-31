@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { FestivalList } from "@/components/festival-list";
+import { FestivalList } from "@/features/calendar/festival-list";
 import { Loading } from "@/components/loading";
-import { Pager } from "@/components/pager";
+import { Pager } from "@/features/calendar/pager";
 import { StatusNote } from "@/components/status-note";
 import { Link } from "@/i18n/navigation";
 import { getToday, getYear } from "@/lib/api/client";

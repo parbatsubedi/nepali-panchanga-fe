@@ -22,28 +22,29 @@ Frontend for NepaliPanchanga. Goals and constraints: `requirements.md`. API cont
 ## Feature → File Map
 | Feature | Files |
 |---|---|
+| Code is grouped by feature; `src/components/` holds only what several share | `src/features/{calendar,kundali,documents,account,official}/`, `src/components/connect/` |
 | API calls, caching, types | `src/lib/api/{client,types}.ts` |
 | Formatting (digits, clock, month stepping) | `src/lib/format.ts` |
-| Home: today + current month | `src/app/[lang]/page.tsx`, `src/components/{day-panel,month-view,month-grid,pager,moon-phase,festival-list}.tsx` |
+| Home: today + current month | `src/app/[lang]/page.tsx`, `src/features/calendar/` |
 | Month | `src/app/[lang]/patro/[year]/[month]/page.tsx` |
-| Day panchanga, sunrise-to-sunrise bands, element table (official column), degrees | `src/app/[lang]/day/[date]/page.tsx`, `src/components/{day-bands,element-table,fact-list,graha-table,calculation-note}.tsx` |
+| Day panchanga, sunrise-to-sunrise bands, element table (official column), degrees | `src/app/[lang]/day/[date]/page.tsx`, `src/features/calendar/`, `src/components/{fact-list,graha-table,calculation-note}.tsx` |
 | Festivals by year | `src/app/[lang]/festivals/` |
 | AD/BS converter | `src/app/[lang]/converter/page.tsx` |
-| Birth chart | `src/app/[lang]/kundali/`, `src/components/{kundali-form,kundali-result,kundali-chart,kundali-china,dasha-list,china-sheet,china-view,china-parts}.tsx`, `public/china/`, `src/lib/{cast-kundali,china}.ts`, print CSS in `globals.css` |
-| Five-section navigation, account page, daily timings | `src/lib/nav.ts`, `src/app/[lang]/account/`, `src/components/{account-section,daily-timings}.tsx` |
-| Gotra and surnames (`/account/gotra`) | `src/app/[lang]/account/gotra/`, `src/components/gotra-list.tsx` |
+| Birth chart | `src/app/[lang]/kundali/`, `src/features/kundali/`; printed pages in `src/features/documents/`, `public/china/`, print CSS in `globals.css` |
+| Five-section navigation, account page, daily timings | `src/lib/nav.ts`, `src/app/[lang]/account/`, `src/features/{account,calendar}/` |
+| Gotra and surnames (`/account/gotra`) | `src/app/[lang]/account/gotra/`, `src/features/account/gotra-list.tsx` |
 | Fit days, जुरेका दिन (`/account/days`) | `src/app/[lang]/account/days/` |
-| Official panchanga upload (`/official`) and its values on the day page | `src/app/[lang]/official/`, `src/components/official-upload.tsx`, `src/lib/{official,official-fields}.ts` |
+| Official panchanga upload (`/official`) and its values on the day page | `src/app/[lang]/official/`, `src/features/official/official-upload.tsx`, `src/lib/{official,official-fields}.ts` |
 | Layout, fonts, nav, footer notice | `src/app/[lang]/layout.tsx`, `src/components/site-nav.tsx` (header and phone tab bar), `src/lib/nav.ts` |
 | Place (header picker and birth form; list from `/api/locations`) and method choice, cookies | `src/lib/{places,place-state,choices,selected,choose}.ts`, `src/components/{place-picker,place-fields,choice-select}.tsx` |
 | संवाद (`/connect`): accounts, contacts, groups, pujas, encrypted chat and calls | `src/app/[lang]/connect/`, `src/components/connect/`, `src/lib/single-tab.ts` (newest tab wins) |
-| Country code picker for the sign-up number; admin activity list | `src/components/connect/dial-code.tsx`, `src/components/activity-log.tsx` |
+| Country code picker for the sign-up number; admin activity list | `src/components/connect/dial-code.tsx`, `src/features/official/activity-log.tsx` |
 | Browser encryption, key store, calling API client | `src/lib/secure/`; proxy `/calling/*` in `next.config.ts` |
 | Calling, real-time and WSS technology list | `docs/realtime.md` |
 | Languages (ne default, en): routing, Link, switch, wording | `src/i18n/`, `messages/{ne,en}.json`, `src/components/language-switch.tsx`, redirects in `next.config.ts`, `src/app/global-error.tsx` (`messages/fatal.json`) |
 | Light/dark/system switch (`data-theme`, colours use `light-dark()`) | `src/components/theme-switch.tsx`, `globals.css` |
 | Header sign-in / account link (name only, no keys) | `src/components/account-link.tsx`, `src/lib/signed-in.ts` |
-| Admin page (upload, roles), shown by permission | `src/app/[lang]/official/`, `src/components/{admin-panel,role-manager}.tsx`, `src/lib/{permissions,signed-in}.ts` |
+| Admin page (upload, roles), shown by permission | `src/app/[lang]/official/`, `src/features/official/`, `src/lib/{permissions,signed-in}.ts` |
 | Design system: tokens; `np-*` component classes; shadcn | `src/app/globals.css`; `src/app/patro.css`; `src/components/ui/` |
 | Motion (lazy), copy button | `src/components/{motion-provider,motion-features,copy-button}.tsx` |
 

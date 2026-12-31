@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import text from "@/content/phala.json";
 import type { Kundali } from "@/lib/api/types";
-import { FactList } from "./fact-list";
+import { FactList } from "@/components/fact-list";
 
 /** A short reading: favourable things, the running dasha and each subject's house. The text is Nepali. */
 export function PhalaView({ chart }: { chart: Kundali }) {

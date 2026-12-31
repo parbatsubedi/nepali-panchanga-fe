@@ -1,8 +1,8 @@
 "use server";
 
-import type { Kundali } from "./api/types";
-import { getPlacePath } from "./api/client";
-import { kathmandu, placeId, toPlace, type Place } from "./places";
+import type { Kundali } from "@/lib/api/types";
+import { getPlacePath } from "@/lib/api/client";
+import { kathmandu, placeId, toPlace, type Place } from "@/lib/places";
 
 export interface KundaliState {
   values: { calendar: string; date: string; time: string; name: string; father: string; village: string };

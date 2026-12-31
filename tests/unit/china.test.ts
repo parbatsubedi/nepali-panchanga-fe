@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avakahada, ayana, dms, fromMoon, ritu, varga } from "@/lib/china";
+import { avakahada, ayana, dms, fromMoon, ritu, varga } from "@/features/documents/china";
 
 describe("china tables", () => {
   it("reads the avakahada of a birth", () => {

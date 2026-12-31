@@ -2,10 +2,10 @@
 
 import { useActionState, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { castKundali, type KundaliState } from "@/lib/cast-kundali";
-import { Field } from "./connect/fields";
+import { castKundali, type KundaliState } from "@/features/kundali/cast-kundali";
+import { Field } from "@/components/connect/fields";
 import { KundaliResult } from "./kundali-result";
-import { PlaceFields, type PlaceState } from "./place-fields";
+import { PlaceFields, type PlaceState } from "@/components/place-fields";
 
 export function KundaliForm({ initial }: { initial: PlaceState }) {
   // Remembered here, because the form is rebuilt after each submit.

@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { Kundali } from "@/lib/api/types";
 import { localDigits } from "@/lib/format";
-import { FactList } from "./fact-list";
+import { FactList } from "@/components/fact-list";
 
 /** A table that scrolls sideways rather than the page. */
 function Grid({ label, head, rows }: { label: string; head: string[]; rows: (string | number)[][] }) {

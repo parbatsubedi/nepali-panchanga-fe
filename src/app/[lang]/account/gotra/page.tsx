@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import { GotraList } from "@/components/gotra-list";
+import { GotraList } from "@/features/account/gotra-list";
 import { Loading } from "@/components/loading";
 import { getGotras } from "@/lib/api/client";
 

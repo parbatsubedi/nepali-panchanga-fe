@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import type { Day } from "@/lib/api/types";
 import { clock } from "@/lib/format";
-import { FactList } from "./fact-list";
+import { FactList } from "@/components/fact-list";
 
 /** Rahu Kaal and Abhijit, and with `choghadiya` the sixteen parts of day and night. The API gives every time. */
 export function DailyTimings({ day, choghadiya }: { day: Day; choghadiya?: boolean }) {

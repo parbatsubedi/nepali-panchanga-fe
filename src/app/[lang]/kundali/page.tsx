@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { KundaliForm } from "@/components/kundali-form";
+import { KundaliForm } from "@/features/kundali/kundali-form";
 import { Loading } from "@/components/loading";
 import { placeState } from "@/lib/place-state";
 import { selected } from "@/lib/selected";

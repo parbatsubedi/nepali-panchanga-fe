@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Day } from "@/lib/api/types";
 import { clock, clockOn, localDigits, tithiName } from "@/lib/format";
-import { CopyButton } from "./copy-button";
+import { CopyButton } from "@/components/copy-button";
 import { MoonPhase } from "./moon-phase";
 
 /** One day at a glance, on the only solid red field in the product. */

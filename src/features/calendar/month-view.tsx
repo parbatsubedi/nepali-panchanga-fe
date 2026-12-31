@@ -4,7 +4,7 @@ import type { Month } from "@/lib/api/types";
 import { adjacentMonth, localDigits } from "@/lib/format";
 import { MonthGrid } from "./month-grid";
 import { Pager } from "./pager";
-import { StatusNote } from "./status-note";
+import { StatusNote } from "@/components/status-note";
 
 /** `away` offers the way back to today from another month. */
 export function MonthView({ month, todayAd, away }: { month: Month; todayAd?: string; away?: boolean }) {

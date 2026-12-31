@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Field } from "./connect/fields";
+import { Field } from "@/components/connect/fields";
 
 /** A plain GET form: it works without JavaScript and gives a shareable link. */
 export function ConverterForm({ lang, from, value, refused }: { lang: string; from: "bs" | "ad"; value?: string; refused: boolean }) {

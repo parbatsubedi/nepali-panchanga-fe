@@ -4,8 +4,8 @@
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { OfficialRow } from "@/lib/api/types";
-import { approvePanchangaPage, readPanchangaPage, uploadPanchanga } from "@/lib/official";
-import { officialFields } from "@/lib/official-fields";
+import { approvePanchangaPage, readPanchangaPage, uploadPanchanga } from "@/features/official/official";
+import { officialFields } from "@/features/official/official-fields";
 
 const input = "h-9 rounded-md border bg-background px-2";
 const button =

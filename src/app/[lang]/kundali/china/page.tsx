@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChinaView } from "@/components/china-view";
+import { ChinaView } from "@/features/documents/china-view";
 import nepali from "../../../../../messages/ne.json";
 
 export const metadata: Metadata = { title: { absolute: `${nepali.china.title} · ${nepali.app.brand}` } };

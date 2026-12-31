@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Loading } from "@/components/loading";
-import { Pager } from "@/components/pager";
+import { Pager } from "@/features/calendar/pager";
 import { getSait } from "@/lib/api/client";
 import { localDigits } from "@/lib/format";
 

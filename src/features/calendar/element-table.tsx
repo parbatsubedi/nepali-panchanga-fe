@@ -2,7 +2,7 @@ import { Stamp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Day, ElementKey, OfficialDay } from "@/lib/api/types";
 import { clockOn, tithiName } from "@/lib/format";
-import { shown } from "@/lib/official-fields";
+import { shown } from "@/features/official/official-fields";
 
 const keys: ElementKey[] = ["tithi", "nakshatra", "nakshatra_pada", "yoga", "karana", "moon_rashi", "sun_rashi"];
 /** The elements the printed panchanga gives an end for. */
