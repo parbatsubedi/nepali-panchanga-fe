@@ -170,7 +170,7 @@
     "lagnaChart": "Birth chart",
     "navamsa": "Navamsa",
     "dasha": "Vimshottari dasha",
-    "note": "Positions are modern (drik), with mean Rahu and Ketu. Houses are whole signs and a dasha year is 365.25 days. A chart made the traditional way may differ. No predictions are given.",
+    "note": "Grahas and lagna are modern (drik), with mean Rahu and Ketu; the panchanga and dashas follow the Surya Siddhanta. Houses are whole signs and a dasha year is 365.25 days. A chart made another way may differ. The reading is our own and unverified.",
     "empty": "Fill in the birth date, time and place and the chart appears here.",
     "title": "Birth chart",
     "view": "What to show",
@@ -241,7 +241,9 @@
     "tabGochar": "Transits",
     "doshas": "Doshas",
     "ghatChakra": "Ghat chakra",
-    "dashaPhala": "What each dasha stands for"
+    "dashaPhala": "What each dasha stands for",
+    "adDates": "(AD)",
+    "runningSubDasha": "Running antardasha: {name}"
   },
   "china": {
     "title": "China (horoscope scroll)",

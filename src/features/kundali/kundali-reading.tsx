@@ -23,7 +23,7 @@ export function PhalaView({ reading }: { reading: Reading }) {
       ))}
       {reading.dasha.map((period, i) => (
         <div key={i}>
-          <h2 className="np-h2">{t("runningDasha", { name: period.name.name })}</h2>
+          <h2 className="np-h2">{t(i === 0 ? "runningDasha" : "runningSubDasha", { name: period.name.name })}</h2>
           <p>{period.text}</p>
         </div>
       ))}

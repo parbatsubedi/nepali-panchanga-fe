@@ -45,8 +45,11 @@ export function DashaList({ periods }: { periods: (Period & { antardasha?: Perio
   const running = (p: Period) => Date.parse(p.start) <= now && now < Date.parse(p.end);
   const passed = (p: Period) =>
     Math.min(100, Math.max(0, ((now - Date.parse(p.start)) / (Date.parse(p.end) - Date.parse(p.start))) * 100));
+  // Past the calendar's years there is no BS date; both are then AD, and say so.
   const range = (p: Period) =>
-    `${localDigits(p.start_bs ?? p.start.slice(0, 10), lang)} – ${localDigits(p.end_bs ?? p.end.slice(0, 10), lang)}`;
+    p.start_bs && p.end_bs
+      ? `${localDigits(p.start_bs, lang)} – ${localDigits(p.end_bs, lang)}`
+      : `${localDigits(p.start.slice(0, 10), lang)} – ${localDigits(p.end.slice(0, 10), lang)} ${t("adDates")}`;
   return (
     <div className="np-dasha">
       {periods.map((period) => (
