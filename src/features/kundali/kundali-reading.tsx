@@ -27,6 +27,12 @@ export function PhalaView({ reading }: { reading: Reading }) {
           <p>{period.text}</p>
         </div>
       ))}
+      {reading.mahadashas && (
+        <details>
+          <summary className="cursor-pointer np-h2">{t("dashaPhala")}</summary>
+          <FactList items={reading.mahadashas.map((period) => [period.name.name, period.text] as const)} />
+        </details>
+      )}
       <div>
         <h2 className="np-h2">{t("byTopic")}</h2>
         <FactList items={reading.topics.map((topic) => [topic.name, topic.rating] as const)} />
