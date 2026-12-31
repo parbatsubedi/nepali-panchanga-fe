@@ -507,8 +507,8 @@
     "title": "Fit days",
     "previousYear": "Previous year",
     "nextYear": "Next year",
-    "published": "Published",
-    "note": "Every list is calculated. The percentage shows how closely it matches a published panchanga; do not rely on the low ones. Ask your priest before fixing a wedding or any ceremony.",
-    "agreement": "about {percent}% match"
+    "note": "Every list is calculated by this app. The percentage shows how closely it matched a printed panchanga; do not rely on the low ones. Ask your priest before fixing a wedding or any ceremony.",
+    "agreement": "about {percent}% match",
+    "unmeasured": "not measured"
   }
 }
