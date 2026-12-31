@@ -13,6 +13,8 @@ export interface ChinaProps {
   chart: Kundali;
   city: City;
   names: People;
+  /** Which page to write; the china unless said otherwise. */
+  doc?: "china" | "tippan";
 }
 
 export const blank = "..............................";

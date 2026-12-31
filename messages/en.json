@@ -254,7 +254,9 @@
     "child": "Child",
     "son": "Son",
     "daughter": "Daughter",
-    "open": "Open the china in a new tab"
+    "open": "Open the china in a new tab",
+    "openTippan": "Open the tippan",
+    "bhavaChart": "Bhava chart"
   },
   "official": {
     "title": "Official panchanga",

@@ -8,14 +8,14 @@ import { CHINA_KEY } from "./china-view";
 
 const people = ["name", "father", "mother", "gotra", "grandfather", "address", "jyotishi", "contact"] as const;
 
-/** The name fields and the button that opens the china in a new tab. */
+/** The name fields and the buttons that open the china or the tippan in a new tab. */
 export function ChinaPrint({ chart, city }: { chart: Kundali; city: City }) {
   const [names, setNames] = useState<People>({ name: "", father: "", mother: "", gotra: "", grandfather: "", address: "", jyotishi: "", contact: "", child: "son" });
   const lang = useLocale();
   const t = useTranslations("china");
   // The names go to the new tab through session storage, never to the server.
-  const open = () => {
-    sessionStorage.setItem(CHINA_KEY, JSON.stringify({ chart, city, names }));
+  const open = (doc: "china" | "tippan") => {
+    sessionStorage.setItem(CHINA_KEY, JSON.stringify({ chart, city, names, doc }));
     window.open(`/${lang}/kundali/china`, "_blank");
   };
 
@@ -45,13 +45,18 @@ export function ChinaPrint({ chart, city }: { chart: Kundali; city: City }) {
           </select>
         </label>
       </div>
-      <button
-        type="button"
-        onClick={open}
-        className="h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] transition-transform duration-100 active:scale-[0.98]"
-      >
-        {t("open")}
-      </button>
+      <div className="flex flex-wrap gap-2">
+        {(["china", "tippan"] as const).map((doc) => (
+          <button
+            key={doc}
+            type="button"
+            onClick={() => open(doc)}
+            className="h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] transition-transform duration-100 active:scale-[0.98]"
+          >
+            {t(doc === "china" ? "open" : "openTippan")}
+          </button>
+        ))}
+      </div>
     </section>
   );
 }

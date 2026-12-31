@@ -201,6 +201,13 @@ export function ChinaSheet({ chart, city, names }: ChinaProps) {
         ).map(([title, sign, placed]) => (
           <KundaliChart key={title} title={title} lagnaSign={sign} placed={[...placed]} />
         ))}
+        {chart.analysis && (
+          <KundaliChart
+            title={say("china.bhavaChart")}
+            lagnaSign={lagna.rashi.id}
+            placed={grahas.map((g, i) => ({ id: g.id, house: chart.analysis!.bhava[i] }))}
+          />
+        )}
       </div>
 
       <Ribbon>{t("vimshottari")}</Ribbon>

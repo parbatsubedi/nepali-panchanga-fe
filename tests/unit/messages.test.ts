@@ -42,7 +42,7 @@ function written(file: string) {
 }
 
 // The china is written in Nepali in every language.
-const nepaliOnly = /^(chinaSheet|gana|nadi|animals|lords|varna|ritu|ayana)\.|^china\.(print|missing)$/;
+const nepaliOnly = /^(chinaSheet|gana|nadi|animals|lords|varna|ritu|ayana|tippanSheet)\.|^china\.(print|missing)$/;
 
 describe("translations", () => {
   it("has the same keys in both languages", () => {
