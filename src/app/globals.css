@@ -302,3 +302,22 @@ body:has(.china-page) {
     }
   }
 }
+
+/* A sheet shown inside a page of the site: only the sheet goes on paper. */
+@media print {
+  body:has(.print-inline) {
+    min-height: 0;
+
+    & * {
+      visibility: hidden;
+    }
+    & .print-inline .china,
+    & .print-inline .china * {
+      visibility: visible;
+    }
+    & .print-inline .china {
+      position: absolute;
+      inset: 0 auto auto 0;
+    }
+  }
+}

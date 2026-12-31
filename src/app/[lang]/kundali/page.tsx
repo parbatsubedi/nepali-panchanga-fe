@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { JyotishNav } from "@/features/jyotish/jyotish-nav";
 import { KundaliForm } from "@/features/kundali/kundali-form";
 import { Loading } from "@/components/loading";
 import { placeState } from "@/lib/place-state";
@@ -12,9 +13,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function KundaliPage() {
   return (
-    <Suspense fallback={<Loading />}>
-      <Form />
-    </Suspense>
+    <div className="flex flex-col gap-6">
+      <JyotishNav current="chart" />
+      <Suspense fallback={<Loading />}>
+        <Form />
+      </Suspense>
+    </div>
   );
 }
 

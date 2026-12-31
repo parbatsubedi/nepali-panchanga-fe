@@ -1,0 +1,33 @@
+"use client";
+
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { Input } from "@/components/ui/input";
+import type { Beliefs } from "@/lib/api/types";
+
+/** A searchable list of folk beliefs, written in Nepali. */
+export function BeliefList({ list }: { list: Beliefs }) {
+  const t = useTranslations("beliefs");
+  const [query, setQuery] = useState("");
+  const found = list.entries.filter((entry) => entry.some((text) => text.includes(query.trim())));
+  return (
+    <>
+      <label className="flex flex-col gap-1.5 text-sm font-medium">
+        {t("search")}
+        <Input type="search" className="h-11" value={query} onChange={(event) => setQuery(event.target.value)} />
+      </label>
+      <p className="np-muted" lang="ne">
+        {list.note}
+      </p>
+      {found.length === 0 && <p role="status">{t("none")}</p>}
+      <dl className="divide-y border-y" lang="ne">
+        {found.map(([thing, meaning]) => (
+          <div key={thing} className="py-3">
+            <dt className="font-medium">{thing}</dt>
+            <dd className="text-muted-foreground">{meaning}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+}

@@ -22,7 +22,7 @@ Frontend for NepaliPanchanga. Goals and constraints: `requirements.md`. API cont
 ## Feature → File Map
 | Feature | Files |
 |---|---|
-| Code is grouped by feature; `src/components/` holds only what several share | `src/features/{calendar,kundali,documents,account,official}/`, `src/components/connect/` |
+| Code is grouped by feature; `src/components/` holds only what several share | `src/features/{calendar,kundali,documents,jyotish,account,official}/`, `src/components/connect/` |
 | API calls, caching, types | `src/lib/api/{client,types}.ts` |
 | Formatting (digits, clock, month stepping) | `src/lib/format.ts` |
 | Home: today + current month | `src/app/[lang]/page.tsx`, `src/features/calendar/` |
@@ -30,6 +30,7 @@ Frontend for NepaliPanchanga. Goals and constraints: `requirements.md`. API cont
 | Day panchanga, sunrise-to-sunrise bands, element table (official column), degrees | `src/app/[lang]/day/[date]/page.tsx`, `src/features/calendar/`, `src/components/{fact-list,graha-table,calculation-note}.tsx` |
 | Festivals by year | `src/app/[lang]/festivals/` |
 | AD/BS converter | `src/app/[lang]/converter/page.tsx` |
+| Patrika (`/kundali/patrika`), dream and mole lists (`/kundali/beliefs/`), section links | `src/features/{documents,jyotish}/`, texts from the API |
 | Birth chart | `src/app/[lang]/kundali/`, `src/features/kundali/`; printed pages in `src/features/documents/`, `public/china/`, print CSS in `globals.css` |
 | Five-section navigation, account page, daily timings | `src/lib/nav.ts`, `src/app/[lang]/account/`, `src/features/{account,calendar}/` |
 | Gotra and surnames (`/account/gotra`) | `src/app/[lang]/account/gotra/`, `src/features/account/gotra-list.tsx` |

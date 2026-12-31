@@ -569,5 +569,34 @@
     "note": "Every list is calculated by this app. The percentage shows how closely it matched a printed panchanga; do not rely on the low ones. Ask your priest before fixing a wedding or any ceremony.",
     "agreement": "about {percent}% match",
     "unmeasured": "not measured"
+  },
+  "jyotish": {
+    "label": "Jyotish",
+    "chart": "Birth chart",
+    "patrika": "Patrika",
+    "dreams": "Dreams",
+    "moles": "Moles"
+  },
+  "patrika": {
+    "title": "Vrata and lagna patrika",
+    "vrata": "Vratapatrika",
+    "vivah": "Lagnapatrika",
+    "date": "Date (BS, YYYY-MM-DD)",
+    "name": "Boy’s or groom’s name",
+    "father": "Father’s name",
+    "gotra": "Gotra",
+    "bride": "Bride’s name",
+    "brideFather": "Bride’s father’s name",
+    "find": "Show lagnas",
+    "lagna": "Choose a lagna",
+    "facing": "Facing",
+    "print": "Print or PDF",
+    "note": "Every lagna of the day is listed. Which is auspicious is not checked.",
+    "invalid": "That date is not right.",
+    "unavailable": "Could not write it just now. Try again."
+  },
+  "beliefs": {
+    "search": "Search",
+    "none": "Nothing found."
   }
 }

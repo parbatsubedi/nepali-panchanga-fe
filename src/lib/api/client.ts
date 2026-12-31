@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import type { Calculation, Conversion, Day, Month, OfficialDay, Year, Gotra, Sait } from "./types";
+import type { Beliefs, Calculation, Conversion, Day, Month, OfficialDay, Year, Gotra, Sait } from "./types";
 import type { Location } from "../places";
 
 const base = () => process.env.API_URL ?? "http://127.0.0.1:8081";
@@ -47,6 +47,12 @@ export async function getSait(lang: string, year: string) {
   "use cache";
   cacheLife("hours");
   return get<Sait>("/sait", lang, year ? { year } : {});
+}
+
+export async function getBeliefs(lang: string, topic: "dreams" | "moles") {
+  "use cache";
+  cacheLife("days");
+  return get<Beliefs>(`/beliefs/${topic}`, lang, {});
 }
 
 export async function getGotras(lang: string) {

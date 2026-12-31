@@ -212,6 +212,23 @@ export interface Reading {
   gochar: { name: Name; rashi: Name; house: number; status: string }[];
 }
 
+/** A list of folk beliefs: [thing, meaning]. */
+export interface Beliefs {
+  note: string;
+  entries: [string, string][];
+}
+
+type PatrikaKind = Record<"title" | "shloka" | "body", string>;
+
+/** `/api/lagna`: a day's lagnas and the patrika sentences, names left as {name}. */
+export interface Lagna {
+  lagnas: { lagna: Name; navamsa: Name; start: string; muhurta: string }[];
+  patrika: Record<"invocation" | "panchanga" | "purvanga" | "closing" | "computed" | "east" | "north", string> & {
+    vrata: PatrikaKind;
+    vivah: PatrikaKind;
+  };
+}
+
 /** A day of an uploaded panchanga as read, before a person approves it. */
 export interface OfficialRow {
   date: string;
