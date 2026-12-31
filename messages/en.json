@@ -227,7 +227,19 @@
     "house": "House",
     "rupas": "Shadbala in rupas (60 virupas = 1 rupa)",
     "lagnaRow": "Ascendant",
-    "analysisNote": "Calculated after Parashara. Houses are equal from the lagna’s degree; planetary war is not counted. Have an astrologer check it before relying on it."
+    "analysisNote": "Calculated after Parashara. Houses are equal from the lagna’s degree; planetary war is not counted. Have an astrologer check it before relying on it.",
+    "tabPhala": "Reading",
+    "shubha": "Favourable",
+    "ashubha": "Unfavourable",
+    "number": "Number",
+    "colour": "Colour",
+    "gem": "Gem",
+    "dayName": "Day",
+    "runningDasha": "Running dasha: {name}",
+    "byTopic": "By subject",
+    "topicStrong": "Strong",
+    "topicMid": "Medium",
+    "topicWeak": "Needs effort"
   },
   "china": {
     "title": "China (horoscope scroll)",

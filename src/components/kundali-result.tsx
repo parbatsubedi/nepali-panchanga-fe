@@ -8,10 +8,11 @@ import { FactList } from "./fact-list";
 import { GrahaTable } from "./graha-table";
 import { KundaliChart } from "./kundali-chart";
 import { GrahaDetails, StrengthView } from "./kundali-analysis";
+import { PhalaView } from "./kundali-phala";
 import { ChinaPrint } from "./kundali-china";
 
-const tabs = ["chart", "graha", "dasha", "strength"] as const;
-const names = { chart: "tabChart", graha: "tabGraha", dasha: "tabDasha", strength: "tabStrength" } as const;
+const tabs = ["chart", "graha", "dasha", "strength", "phala"] as const;
+const names = { chart: "tabChart", graha: "tabGraha", dasha: "tabDasha", strength: "tabStrength", phala: "tabPhala" } as const;
 
 export function KundaliResult({ chart, city }: { chart: Kundali; city: Place }) {
   const { lagna, grahas, panchanga } = chart;
@@ -32,7 +33,7 @@ export function KundaliResult({ chart, city }: { chart: Kundali; city: Place }) 
     <div className="flex flex-col gap-6">
       <ChinaPrint chart={chart} city={city} />
       <div role="group" aria-label={t("view")} className="np-seg self-start">
-        {tabs.filter((id) => id !== "strength" || chart.analysis).map((id) => (
+        {tabs.filter((id) => (id !== "strength" && id !== "phala") || chart.analysis).map((id) => (
           <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>
             {t(names[id])}
           </button>
@@ -65,6 +66,7 @@ export function KundaliResult({ chart, city }: { chart: Kundali; city: Place }) 
         </>
       )}
       {tab === "strength" && <StrengthView chart={chart} />}
+      {tab === "phala" && <PhalaView chart={chart} />}
       {(tab === "graha" || tab === "strength") && chart.analysis && <p className="np-muted">{t("analysisNote")}</p>}
       {tab === "dasha" && (
         <DashaSection chart={chart} />
