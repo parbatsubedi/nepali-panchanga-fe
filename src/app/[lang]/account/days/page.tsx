@@ -43,13 +43,20 @@ async function Sait({ searchParams }: Pick<PageProps<"/[lang]/account/days">, "s
             <details>
               <summary className="flex min-h-13 cursor-pointer items-center justify-between gap-4 transition-colors duration-150 ease-out hover:bg-muted/40">
                 <span>{en ? occasion.name : occasion.name_ne}</span>
-                <span className="text-xs text-muted-foreground">{t(occasion.calculated ? "calculated" : "published")}</span>
+                <span className="text-xs tabular-nums text-muted-foreground">{t("agreement", { percent: localDigits(occasion.agreement, lang) })}</span>
               </summary>
               <dl className="np-facts mb-4">
                 {occasion.months.map((month) => (
                   <div key={month.month}>
                     <dt>{en ? month.name : month.name_ne}</dt>
-                    <dd className="tabular-nums">{month.days.map((day) => localDigits(day, lang)).join(", ")}</dd>
+                    <dd className="tabular-nums">
+                      {month.days.map((day) => localDigits(day, lang)).join(", ") || "—"}
+                      {month.published && (
+                        <span className="block text-muted-foreground">
+                          {t("published")}: {month.published.map((day) => localDigits(day, lang)).join(", ")}
+                        </span>
+                      )}
+                    </dd>
                   </div>
                 ))}
               </dl>

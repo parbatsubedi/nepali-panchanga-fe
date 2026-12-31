@@ -199,8 +199,9 @@ export interface Sait {
   year: number;
   occasions: (Omit<Name, "id"> & {
     id: string;
-    /** False for a list copied from a published panchanga. */
-    calculated: boolean;
-    months: { month: number; name: string; name_ne: string; days: number[] }[];
+    /** Per cent of a published panchanga the rules reproduce. */
+    agreement: number;
+    /** `days` are calculated; `published` is a printed list, where one is on record. */
+    months: { month: number; name: string; name_ne: string; days: number[]; published?: number[] }[];
   })[];
 }
