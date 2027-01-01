@@ -237,6 +237,10 @@ export interface Reading {
 /** A list of folk beliefs: [thing, meaning]. */
 export interface Beliefs {
   note: string;
+  about_title?: string;
+  about?: string[];
+  /** How the count of entries is written, with {n} for the number. */
+  count_label?: string;
   entries: [string, string][];
 }
 

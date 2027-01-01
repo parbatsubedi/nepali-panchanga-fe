@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import type { Beliefs } from "@/lib/api/types";
+import { localDigits } from "@/lib/format";
 
 /** A searchable list of folk beliefs, written in Nepali. */
 export function BeliefList({ list }: { list: Beliefs }) {
@@ -18,6 +19,21 @@ export function BeliefList({ list }: { list: Beliefs }) {
         {t("search")}
         <Input type="search" className="h-11" value={query} onChange={(event) => setQuery(event.target.value)} />
       </label>
+      {list.about && (
+        <details className="border-b pb-3" lang="ne">
+          <summary className="cursor-pointer font-medium">{list.about_title}</summary>
+          {list.about.map((paragraph) => (
+            <p key={paragraph} className="pt-2">
+              {paragraph}
+            </p>
+          ))}
+        </details>
+      )}
+      {list.count_label && (
+        <h2 className="np-h2" lang="ne">
+          {list.count_label.replace("{n}", localDigits(list.entries.length, "ne"))}
+        </h2>
+      )}
       <p className="np-muted" lang="ne">
         {list.note}
       </p>
