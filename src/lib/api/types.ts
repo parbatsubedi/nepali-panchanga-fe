@@ -197,7 +197,7 @@ export interface Analysis {
   /** Each graha's house in the bhava chart. */
   bhava: number[];
   /** The lagna's sign, then the nine grahas'. */
-  vargas: { division: number; signs: Name[] }[];
+  vargas: { division: number; title?: Name; read_for?: Name; signs: Name[] }[];
   /** Points by sign, Mesha first. */
   ashtakavarga: { grahas: number[][]; total: number[] };
   strength: {

@@ -152,10 +152,18 @@ export function StrengthView({ chart }: { chart: Kundali }) {
           <div role="group" aria-label={t("varga")} className="np-seg flex-wrap self-start">
             {analysis.vargas.map((v) => (
               <button key={v.division} type="button" aria-pressed={division === v.division} onClick={() => setDivision(v.division)}>
-                {`D${v.division}`}
+                {`D${v.division} ${v.title?.name ?? ""}`.trim()}
               </button>
             ))}
           </div>
+          {analysis.vargas
+            .filter((v) => v.division === division && v.title && v.read_for)
+            .map((v) => (
+              <div key={v.division}>
+                <h3 className="np-h2">{`${v.title!.name} (D${v.division})`}</h3>
+                <p className="np-muted">{t("vargaReadFor", { matter: v.read_for!.name })}</p>
+              </div>
+            ))}
           <FactList
             items={analysis.vargas
               .find((v) => v.division === division)!
