@@ -218,6 +218,7 @@ export interface Reading {
   gochar: { name: Name; rashi: Name; house: number; status: string }[];
   ghat?: { label: string; value: string }[];
   mahadashas?: { name: Name; text: string }[];
+  yoginis?: { name: Name; text: string }[];
 }
 
 /** A list of folk beliefs: [thing, meaning]. */

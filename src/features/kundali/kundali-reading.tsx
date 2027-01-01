@@ -3,7 +3,7 @@ import { FactList } from "@/components/fact-list";
 import type { Reading } from "@/lib/api/types";
 import { localDigits } from "@/lib/format";
 
-/** Favourable things, the running dasha, each subject's strength and the doshas. */
+/** Favourable things, each subject's strength, the ghat chakra and the doshas. */
 export function PhalaView({ reading }: { reading: Reading }) {
   const t = useTranslations("kundali");
   const labels = [
@@ -21,18 +21,6 @@ export function PhalaView({ reading }: { reading: Reading }) {
           <FactList items={labels.map(([key, label]) => [label, reading[side][key]] as const)} />
         </div>
       ))}
-      {reading.dasha.map((period, i) => (
-        <div key={i}>
-          <h2 className="np-h2">{t(i === 0 ? "runningDasha" : "runningSubDasha", { name: period.name.name })}</h2>
-          <p>{period.text}</p>
-        </div>
-      ))}
-      {reading.mahadashas && (
-        <details>
-          <summary className="cursor-pointer np-h2">{t("dashaPhala")}</summary>
-          <FactList items={reading.mahadashas.map((period) => [period.name.name, period.text] as const)} />
-        </details>
-      )}
       <div>
         <h2 className="np-h2">{t("byTopic")}</h2>
         <FactList items={reading.topics.map((topic) => [topic.name, topic.rating] as const)} />

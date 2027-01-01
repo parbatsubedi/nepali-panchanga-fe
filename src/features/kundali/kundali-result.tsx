@@ -4,6 +4,7 @@ import type { Kundali } from "@/lib/api/types";
 import type { Place } from "@/lib/places";
 import { degreesMinutes, tithiName } from "@/lib/format";
 import { DashaSection } from "./dasha-list";
+import { DashaPhalaView } from "./dasha-phala";
 import { FactList } from "@/components/fact-list";
 import { GrahaTable } from "@/components/graha-table";
 import { KundaliChart } from "./kundali-chart";
@@ -11,15 +12,16 @@ import { GrahaDetails, StrengthView } from "./kundali-analysis";
 import { GocharView, PhalaView, PrashnaView } from "./kundali-reading";
 import { ChinaPrint } from "@/features/documents/kundali-china";
 
-const tabs = ["chart", "graha", "dasha", "strength", "phala", "prashna", "gochar"] as const;
+const tabs = ["chart", "graha", "dasha", "strength", "phala", "dashaPhala", "prashna", "gochar"] as const;
 /** What a tab needs from the server beyond the chart itself. */
-const needs = { strength: "analysis", phala: "reading", prashna: "reading", gochar: "reading" } as const;
+const needs = { strength: "analysis", phala: "reading", dashaPhala: "reading", prashna: "reading", gochar: "reading" } as const;
 const names = {
   chart: "tabChart",
   graha: "tabGraha",
   dasha: "tabDasha",
   strength: "tabStrength",
   phala: "tabPhala",
+  dashaPhala: "dashaPhala",
   prashna: "tabPrashna",
   gochar: "tabGochar",
 } as const;
@@ -77,6 +79,7 @@ export function KundaliResult({ chart, city }: { chart: Kundali; city: Place }) 
       )}
       {tab === "strength" && <StrengthView chart={chart} />}
       {chart.reading && tab === "phala" && <PhalaView reading={chart.reading} />}
+      {chart.reading && tab === "dashaPhala" && <DashaPhalaView chart={chart} reading={chart.reading} />}
       {chart.reading && tab === "prashna" && <PrashnaView reading={chart.reading} />}
       {chart.reading && tab === "gochar" && <GocharView reading={chart.reading} />}
       {(tab === "graha" || tab === "strength") && chart.analysis && <p className="np-muted">{t("analysisNote")}</p>}

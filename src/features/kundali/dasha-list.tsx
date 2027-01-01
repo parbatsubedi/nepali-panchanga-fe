@@ -37,6 +37,16 @@ export function DashaSection({ chart }: { chart: Kundali }) {
   );
 }
 
+/** A period's BS dates. Past the calendar's years there is no BS date; both are then AD, and say so. */
+export function usePeriodRange() {
+  const t = useTranslations("kundali");
+  const lang = useLocale();
+  return (p: Period) =>
+    p.start_bs && p.end_bs
+      ? `${localDigits(p.start_bs, lang)} – ${localDigits(p.end_bs, lang)}`
+      : `${localDigits(p.start.slice(0, 10), lang)} – ${localDigits(p.end.slice(0, 10), lang)} ${t("adDates")}`;
+}
+
 /** The periods of one dasha. The bar shows how far into each one today is; the running one is red and open. */
 export function DashaList({ periods }: { periods: (Period & { antardasha?: Period[] })[] }) {
   const t = useTranslations("kundali");
@@ -45,11 +55,7 @@ export function DashaList({ periods }: { periods: (Period & { antardasha?: Perio
   const running = (p: Period) => Date.parse(p.start) <= now && now < Date.parse(p.end);
   const passed = (p: Period) =>
     Math.min(100, Math.max(0, ((now - Date.parse(p.start)) / (Date.parse(p.end) - Date.parse(p.start))) * 100));
-  // Past the calendar's years there is no BS date; both are then AD, and say so.
-  const range = (p: Period) =>
-    p.start_bs && p.end_bs
-      ? `${localDigits(p.start_bs, lang)} – ${localDigits(p.end_bs, lang)}`
-      : `${localDigits(p.start.slice(0, 10), lang)} – ${localDigits(p.end.slice(0, 10), lang)} ${t("adDates")}`;
+  const range = usePeriodRange();
   return (
     <div className="np-dasha">
       {periods.map((period) => (
