@@ -176,6 +176,12 @@ export interface Kundali {
   tribhagi_uncut?: Period[];
   yogini_uncut?: Period[];
   samvatsara: Name;
+  /** For the tippan; absent from a server that does not send them. */
+  ahargana?: number;
+  ayanamsa?: number;
+  paya?: Name;
+  bhagyank?: number;
+  vashya?: Name;
   nakshatra_bhukta: GhadiPala;
   nakshatra_bhabhoga: GhadiPala;
   lunar_month: Name & { adhik: boolean };

@@ -2,7 +2,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { KundaliChart } from "@/features/kundali/kundali-chart";
 import type { GhadiPala, Period } from "@/lib/api/types";
-import { clock, localDigits } from "@/lib/format";
+import { clock, degreesMinutes, localDigits } from "@/lib/format";
 import { arc, type ChinaProps } from "./china-parts";
 import { avakahada, varga } from "./china";
 
@@ -38,6 +38,9 @@ export function TippanSheet({ chart, city, names }: ChinaProps) {
   const a = avakahada(moon.nakshatra.id, moon.pada, moon.rashi.id);
   const named = (value: string) => value || "—";
   const born = Date.parse(chart.birth);
+  const shubha = chart.reading?.shubha;
+  const ghat = chart.reading?.ghat ?? [];
+  const { ahargana, ayanamsa, paya, bhagyank, vashya } = chart;
   // The lords, and for each the years after the birth at which it ends.
   const dasha = (title: string, periods: Period[]) => (
     <>
@@ -99,8 +102,31 @@ export function TippanSheet({ chart, city, names }: ChinaProps) {
           [t("bhabhoga"), ghadi(chart.nakshatra_bhabhoga)],
           [t("sunrise"), ne(clock(chart.sunrise))],
           [t("sunset"), ne(clock(chart.sunset))],
+          ...(ahargana === undefined ? [] : [[t("ahargana"), ne(ahargana)] as [string, string]]),
+          ...(ayanamsa === undefined ? [] : [[t("ayanamsa"), ne(degreesMinutes(ayanamsa))] as [string, string]]),
+          ...(paya ? [[t("paya"), paya.name] as [string, string]] : []),
         ]}
       />
+      {shubha && (
+        <>
+          <h3 className="china-ribbon">{t("shubha")}</h3>
+          <Pairs
+            items={[
+              ...(bhagyank === undefined ? [] : [[t("bhagyank"), ne(bhagyank)] as [string, string]]),
+              [t("shubhaNumber"), shubha.numbers],
+              [t("shubhaColour"), shubha.colours],
+              [t("shubhaGem"), shubha.gems],
+              [t("shubhaDay"), shubha.days],
+            ]}
+          />
+        </>
+      )}
+      {ghat.length > 0 && (
+        <>
+          <h3 className="china-ribbon">{t("ghat")}</h3>
+          <Pairs items={ghat.map((entry) => [entry.label, entry.value])} />
+        </>
+      )}
       <h3 className="china-ribbon">{t("avakahada")}</h3>
       <Pairs
         items={[
@@ -113,6 +139,7 @@ export function TippanSheet({ chart, city, names }: ChinaProps) {
           [t("nadi"), say(`nadi.${a.nadi}`)],
           [t("varga"), say(`animals.${varga(a.syllable)}`)],
           [t("varna"), say(`varna.${a.varna}`)],
+          ...(vashya ? [[t("vashya"), vashya.name] as [string, string]] : []),
         ]}
       />
       <div className="china-squares mt-3">

@@ -132,6 +132,7 @@ export function ChinaSheet({ chart, city, names }: ChinaProps) {
     nadi: say(`nadi.${a.nadi}`),
     gana: say(`gana.${a.gana}`),
     varna: say(`varna.${a.varna}`),
+    vashya: chart.vashya?.name ?? blank,
     varga: say(`animals.${varga(a.syllable)}`),
     lord: say(`lords.${a.lord}`),
     name: names.name || blank,
@@ -155,6 +156,14 @@ export function ChinaSheet({ chart, city, names }: ChinaProps) {
       </header>
 
       <p className="china-text">{t.rich("story", story)}</p>
+      {chart.reading?.ghat?.length ? (
+        <p className="china-text">
+          {t("ghatLine", {
+            rashi: moon.rashi.name,
+            list: chart.reading.ghat.map((entry) => `${entry.label} ${entry.value}`).join(", "),
+          })}
+        </p>
+      ) : null}
 
       <Ribbon>{t("positions")}</Ribbon>
       <table>
