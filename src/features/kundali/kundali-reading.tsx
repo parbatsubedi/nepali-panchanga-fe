@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { FactList } from "@/components/fact-list";
 import type { Reading } from "@/lib/api/types";
 import { localDigits } from "@/lib/format";
+import { AnswerView } from "./answer-view";
 
 /** Favourable things, each subject's strength, the ghat chakra and the doshas. */
 export function PhalaView({ reading }: { reading: Reading }) {
@@ -23,7 +24,8 @@ export function PhalaView({ reading }: { reading: Reading }) {
       ))}
       <div>
         <h2 className="np-h2">{t("byTopic")}</h2>
-        <FactList items={reading.topics.map((topic) => [topic.name, topic.rating] as const)} />
+        {/* A subject with no one house to rate, such as the grahas, is not listed. */}
+        <FactList items={reading.topics.filter((topic) => topic.rating).map((topic) => [topic.name, topic.rating] as const)} />
       </div>
       {reading.ghat && (
         <div>
@@ -60,7 +62,7 @@ export function PrashnaView({ reading }: { reading: Reading }) {
           {topic.answers.map((answer) => (
             <details key={answer.question} className="py-2 pl-4">
               <summary className="cursor-pointer">{answer.question}</summary>
-              <p className="pt-2">{answer.answer}</p>
+              <AnswerView answer={answer} />
             </details>
           ))}
         </details>

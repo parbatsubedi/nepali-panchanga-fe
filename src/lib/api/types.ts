@@ -208,12 +208,25 @@ export interface Analysis {
 }
 
 /** The chart's reading, written by the API. */
+/** Why a question got its answer: a sentence, then the chart facts by kind. */
+export interface Why {
+  summary: string;
+  groups: { title: string; about: string; items: { effect: -1 | 0 | 1; points: string; text: string }[] }[];
+}
+
+export interface Answer {
+  question: string;
+  answer: string;
+  details?: { title: string; text: string }[];
+  why?: Why;
+}
+
 export interface Reading {
   note: string;
   shubha: Record<"numbers" | "colours" | "gems" | "days", string>;
   ashubha: Record<"numbers" | "colours" | "gems" | "days", string>;
   dasha: { name: Name; text: string }[];
-  topics: { house: number; name: string; rating: string; answers: { question: string; answer: string }[] }[];
+  topics: { house: number; name: string; rating: string; answers: Answer[] }[];
   doshas: { id: string; name: string; present: boolean; status: string; text: string }[];
   gochar: { name: Name; rashi: Name; house: number; status: string }[];
   ghat?: { label: string; value: string }[];
