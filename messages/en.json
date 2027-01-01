@@ -571,7 +571,7 @@
     "title": "Fit days",
     "previousYear": "Previous year",
     "nextYear": "Next year",
-    "note": "Every list is calculated by this app. The percentage shows how closely it matched a printed panchanga; do not rely on the low ones. Ask your priest before fixing a wedding or any ceremony.",
+    "note": "Every list is calculated by this app. The percentage shows how closely it matched a printed panchanga; do not rely on the low ones. Ask your priest before fixing a wedding or any ceremony. No day is listed in the extra month or Pitri paksha, while Jupiter or Venus is lost in the Sun, on an eclipse day, or in a 13-day paksha.",
     "agreement": "about {percent}% match",
     "unmeasured": "not measured"
   },
