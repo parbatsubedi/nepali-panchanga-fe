@@ -23,6 +23,6 @@ export default async function KundaliPage() {
 }
 
 async function Form() {
-  const { path } = await selected();
-  return <KundaliForm initial={await placeState(await getLocale(), path)} />;
+  const { path, method } = await selected();
+  return <KundaliForm initial={await placeState(await getLocale(), path)} method={method.id} />;
 }

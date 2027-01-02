@@ -89,7 +89,7 @@ export function KundaliResult({ chart, city }: { chart: Kundali; city: Place }) 
       {tab === "dasha" && (
         <DashaSection chart={chart} />
       )}
-      <p className="np-muted">{t("note")}</p>
+      <p className="np-muted">{t(chart.method === "drik" ? "noteDrik" : "note")}</p>
     </div>
   );
 }

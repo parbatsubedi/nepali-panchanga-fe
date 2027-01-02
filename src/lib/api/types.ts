@@ -154,6 +154,8 @@ export interface GhadiPala {
 }
 
 export interface Kundali {
+  /** What the Sun, Moon, panchanga and dashas follow; missing from an older server. */
+  method?: "surya" | "drik";
   birth: string;
   lagna: Placement;
   grahas: (Name & Placement & { speed: number; combust: boolean; retrograde: boolean })[];

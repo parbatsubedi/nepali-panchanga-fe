@@ -148,6 +148,8 @@
     "chooseDate": "Choose a date"
   },
   "kundali": {
+    "method": "Method",
+    "noteDrik": "All values are modern (drik, Lahiri), with mean Rahu and Ketu. Houses are whole signs and a dasha year is 365.25 days. A chart made another way may differ. The reading is our own and unverified.",
     "tabPanchanga": "Panchanga",
     "bsDate": "BS date",
     "adDate": "AD date",

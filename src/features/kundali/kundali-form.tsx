@@ -6,17 +6,19 @@ import { useLocale, useTranslations } from "next-intl";
 import { castKundali, type KundaliState } from "@/features/kundali/cast-kundali";
 import { Field } from "@/components/connect/fields";
 import { KundaliResult } from "./kundali-result";
+import { methods, type MethodId } from "@/lib/choices";
 import { PlaceFields, type PlaceState } from "@/components/place-fields";
 
-export function KundaliForm({ initial }: { initial: PlaceState }) {
+export function KundaliForm({ initial, method }: { initial: PlaceState; method: MethodId }) {
   // Remembered here, because the form is rebuilt after each submit.
   const [where, setWhere] = useState(initial);
   const [state, action, pending] = useActionState(castKundali, {
-    values: { calendar: "bs", date: "", time: "", name: "", father: "", village: "" },
+    values: { calendar: "bs", date: "", time: "", name: "", father: "", village: "", method },
   } satisfies KundaliState);
   const v = state.values;
   const lang = useLocale();
   const t = useTranslations("kundali");
+  const how = useTranslations("methods");
 
   return (
     <div className="np-split">
@@ -65,6 +67,16 @@ export function KundaliForm({ initial }: { initial: PlaceState }) {
             <PlaceFields initial={where} name="place" onState={setWhere} />
             <Field label={t("village")} name="village" maxLength={60} defaultValue={v.village} />
           </fieldset>
+          <div className="np-select w-full">
+            <label htmlFor="method">{t("method")}</label>
+            <select id="method" name="method" defaultValue={v.method}>
+              {methods.map(({ id }) => (
+                <option key={id} value={id}>
+                  {how(id)}
+                </option>
+              ))}
+            </select>
+          </div>
           <button disabled={pending} className="np-btn np-btn--primary np-btn--md">
             {pending ? t("working") : t("submit")}
           </button>

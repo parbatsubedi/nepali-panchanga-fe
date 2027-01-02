@@ -239,7 +239,7 @@ export function ChinaSheet({ chart, city, names }: ChinaProps) {
           <p>
             {say("app.brand")}
             <br />
-            {t("computed")}
+            {t(chart.method === "drik" ? "computedDrik" : "computed")}
           </p>
         </div>
       </footer>

@@ -162,7 +162,7 @@ export function TippanSheet({ chart, city, names }: ChinaProps) {
           [t("place"), named(names.address || city.name_ne)],
         ]}
       />
-      <p className="china-closing">{sheet("computed")}</p>
+      <p className="china-closing">{sheet(chart.method === "drik" ? "computedDrik" : "computed")}</p>
     </article>
   );
 }
