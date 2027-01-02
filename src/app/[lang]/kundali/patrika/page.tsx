@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Loading } from "@/components/loading";
 import { PatrikaForm } from "@/features/documents/patrika-form";
 import { JyotishNav } from "@/features/jyotish/jyotish-nav";
+import { getGotraNames } from "@/lib/api/client";
 import { placeState } from "@/lib/place-state";
 import { selected } from "@/lib/selected";
 
@@ -26,5 +27,6 @@ export default async function PatrikaPage() {
 
 async function Patrika() {
   const { path } = await selected();
-  return <PatrikaForm initial={await placeState(await getLocale(), path)} />;
+  const lang = await getLocale();
+  return <PatrikaForm initial={await placeState(lang, path)} gotras={await getGotraNames(lang)} />;
 }

@@ -255,6 +255,8 @@ type PatrikaKind = Record<"title" | "shloka" | "body", string>;
 /** `/api/lagna`: a day's lagnas and the patrika sentences, names left as {name}. */
 export interface Lagna {
   lagnas: { lagna: Name; navamsa: Name; start: string; muhurta: string }[];
+  /** The day before, for the preparatory rites; each muhurta is a whole sentence. */
+  previous?: { lagnas: Lagna["lagnas"] };
   patrika: Record<"invocation" | "panchanga" | "purvanga" | "closing" | "computed" | "east" | "north", string> & {
     vrata: PatrikaKind;
     vivah: PatrikaKind;
