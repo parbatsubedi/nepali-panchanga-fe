@@ -7,6 +7,8 @@ export type City = Place;
 
 export type People = Record<"name" | "father" | "mother" | "gotra" | "grandfather" | "address" | "jyotishi" | "contact", string> & {
   child: "son" | "daughter";
+  /** Which pregnancy the child is of, "1" to "10"; empty when not stated. */
+  garbha: string;
 };
 
 export interface ChinaProps {

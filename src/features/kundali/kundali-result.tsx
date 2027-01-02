@@ -12,6 +12,7 @@ import { KundaliChart } from "./kundali-chart";
 import { GrahaDetails, StrengthView } from "./kundali-analysis";
 import { GocharView, PhalaView, PrashnaView } from "./kundali-reading";
 import { ChinaPrint } from "@/features/documents/kundali-china";
+import type { People } from "@/features/documents/china-parts";
 
 const tabs = ["chart", "panchanga", "graha", "dasha", "strength", "phala", "dashaPhala", "prashna", "gochar"] as const;
 /** What a tab needs from the server beyond the chart itself. */
@@ -28,7 +29,7 @@ const names = {
   gochar: "tabGochar",
 } as const;
 
-export function KundaliResult({ chart, city }: { chart: Kundali; city: Place }) {
+export function KundaliResult({ chart, city, names: people, onPrint }: { chart: Kundali; city: Place; names: People; onPrint: () => void }) {
   const { lagna, grahas, panchanga } = chart;
   const t = useTranslations("kundali");
   const [tab, setTab] = useState<(typeof tabs)[number]>("chart");
@@ -45,7 +46,7 @@ export function KundaliResult({ chart, city }: { chart: Kundali; city: Place }) 
   ] as const;
   return (
     <div className="flex flex-col gap-6">
-      <ChinaPrint chart={chart} city={city} />
+      <ChinaPrint chart={chart} city={city} names={people} onOpen={onPrint} />
       <div role="group" aria-label={t("view")} className="np-seg flex-wrap self-start">
         {tabs.filter((id) => !(id in needs) || chart[needs[id as keyof typeof needs]]).map((id) => (
           <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>

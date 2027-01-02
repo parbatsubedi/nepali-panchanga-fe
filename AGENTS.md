@@ -31,7 +31,7 @@ Frontend for NepaliPanchanga. Goals and constraints: `requirements.md`. API cont
 | Festivals by year | `src/app/[lang]/festivals/` |
 | AD/BS converter | `src/app/[lang]/converter/page.tsx` |
 | Patrika (`/kundali/patrika`), dream and mole lists (`/kundali/beliefs/`), section links | `src/features/{documents,jyotish}/`, texts from the API |
-| Birth chart | `src/app/[lang]/kundali/`, `src/features/kundali/` (a question's answer: `answer-view.tsx`, its reasons drawer `answer-why.tsx`); printed pages in `src/features/documents/`, `public/china/`, print CSS in `globals.css` |
+| Birth chart | `src/app/[lang]/kundali/`, `src/features/kundali/` (a question's answer: `answer-view.tsx`, its reasons drawer `answer-why.tsx`); optional print details `china-names.tsx`, `gotra-select.tsx` and printed pages in `src/features/documents/`, `public/china/`, print CSS in `globals.css` |
 | Five-section navigation, account page, daily timings | `src/lib/nav.ts`, `src/app/[lang]/account/`, `src/features/{account,calendar}/` |
 | Gotra and surnames (`/account/gotra`) | `src/app/[lang]/account/gotra/`, `src/features/account/gotra-list.tsx` |
 | Fit days, जुरेका दिन (`/account/days`) | `src/app/[lang]/account/days/` |

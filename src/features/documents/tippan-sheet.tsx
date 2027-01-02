@@ -75,6 +75,7 @@ export function TippanSheet({ chart, city, names }: ChinaProps) {
         items={[
           [t("name"), named(names.name)],
           [t("gender"), t(names.child)],
+          [t("garbha"), names.garbha ? say(`garbhaOrdinals.${names.garbha}` as "garbhaOrdinals.1") : "—"],
           [t("time"), ne(clock(chart.birth))],
           [t("zone"), `UTC ${ne(chart.birth.slice(-6))}`],
           [t("bsDate"), ne(bs.date)],

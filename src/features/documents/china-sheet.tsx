@@ -125,6 +125,7 @@ export function ChinaSheet({ chart, city, names }: ChinaProps) {
     grandfather: names.grandfather || blank,
     father: names.father || blank,
     mother: names.mother || blank,
+    garbha: names.garbha ? say(`garbhaOrdinals.${names.garbha}` as "garbhaOrdinals.1") : blank,
     child: names.child,
     pada: ne(moon.pada),
     syllable: a.syllable,

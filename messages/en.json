@@ -280,14 +280,17 @@
     "adDates": "(AD)",
     "runningSubDasha": "Running antardasha: {name}"
   },
+  "garbhaOrdinals": {"1": "प्रथम", "2": "द्वितीय", "3": "तृतीय", "4": "चतुर्थ", "5": "पञ्चम", "6": "षष्ठ", "7": "सप्तम", "8": "अष्टम", "9": "नवम", "10": "दशम"},
   "china": {
+    "garbha": "Garbha (which pregnancy)",
+    "notStated": "Not stated",
     "title": "China (horoscope scroll)",
     "name": "Name of the child",
     "father": "Father's name",
     "mother": "Mother's name",
     "gotra": "Gotra",
     "grandfather": "Grandfather's name",
-    "address": "Birth place (province, district, locality)",
+    "address": "Address (the birthplace, if left empty)",
     "jyotishi": "Astrologer's name",
     "contact": "Astrologer's address and phone",
     "child": "Child",
@@ -295,7 +298,10 @@
     "daughter": "Daughter",
     "open": "Open the china in a new tab",
     "openTippan": "Open the tippan",
-    "bhavaChart": "Bhava chart"
+    "bhavaChart": "Bhava chart",
+    "optional": "Mother, gotra, garbha (optional)",
+    "otherGotra": "Other (type it)",
+    "typedGotra": "Your gotra"
   },
   "official": {
     "title": "Official panchanga",

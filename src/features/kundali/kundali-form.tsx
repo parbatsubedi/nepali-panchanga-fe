@@ -8,10 +8,12 @@ import { Field } from "@/components/connect/fields";
 import { KundaliResult } from "./kundali-result";
 import { methods, type MethodId } from "@/lib/choices";
 import { PlaceFields, type PlaceState } from "@/components/place-fields";
+import { ChinaNames, usePrintNames } from "@/features/documents/china-names";
 
-export function KundaliForm({ initial, method }: { initial: PlaceState; method: MethodId }) {
+export function KundaliForm({ initial, method, gotras }: { initial: PlaceState; method: MethodId; gotras: string[] }) {
   // Remembered here, because the form is rebuilt after each submit.
   const [where, setWhere] = useState(initial);
+  const print = usePrintNames();
   const [state, action, pending] = useActionState(castKundali, {
     values: { calendar: "bs", date: "", time: "", name: "", father: "", village: "", method },
   } satisfies KundaliState);
@@ -38,6 +40,7 @@ export function KundaliForm({ initial, method }: { initial: PlaceState; method: 
           <div className="w-full">
             <Field label={t("fatherName")} name="father" maxLength={120} defaultValue={v.father} />
           </div>
+          <ChinaNames gotras={gotras} names={print.names} onChange={print.setNames} />
           <fieldset className="np-seg">
             <legend className="sr-only">{t("calendar")}</legend>
             {(["bs", "ad"] as const).map((id) => (
@@ -101,7 +104,12 @@ export function KundaliForm({ initial, method }: { initial: PlaceState; method: 
             <figcaption className="text-sm text-muted-foreground">{t("empty")}</figcaption>
           </figure>
         )}
-        {!pending && state.chart && state.place && <KundaliResult chart={state.chart} city={state.place} />}
+        {!pending && state.chart && state.place && <KundaliResult
+            chart={state.chart}
+            city={state.place}
+            names={{ ...print.names, name: v.name, father: v.father, address: print.names.address || state.address! }}
+            onPrint={print.keep}
+          />}
       </div>
     </div>
   );

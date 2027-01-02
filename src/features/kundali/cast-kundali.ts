@@ -9,6 +9,8 @@ export interface KundaliState {
   values: { calendar: string; date: string; time: string; name: string; father: string; village: string; method: string };
   /** Where the chart was cast for. */
   place?: Place;
+  /** Village or tole, local level, district and province in Nepali, for the printed pages. */
+  address?: string;
   chart?: Kundali;
   error?: "invalid" | "unavailable";
 }
@@ -51,7 +53,10 @@ export async function castKundali(_: KundaliState, form: FormData): Promise<Kund
     });
     if (res.status === 400) return { values, error: "invalid" };
     if (!res.ok) throw new Error(String(res.status));
-    return { values, place, chart: ((await res.json()) as { data: Kundali }).data };
+    const address = [values.village, ...(path.length ? path.map((part) => part.name_ne).reverse() : [place.name_ne])]
+      .filter(Boolean)
+      .join(", ");
+    return { values, place, address, chart: ((await res.json()) as { data: Kundali }).data };
   } catch {
     return { values, error: "unavailable" };
   }

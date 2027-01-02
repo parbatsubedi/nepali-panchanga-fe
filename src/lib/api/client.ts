@@ -61,6 +61,9 @@ export async function getGotras(lang: string) {
   return get<Gotra[]>("/gotras", lang, {});
 }
 
+/** The Nepali names, for a form's list; empty when the API does not answer. */
+export const getGotraNames = async (lang: string) => ((await getGotras(lang)) ?? []).map((gotra) => gotra.name_ne);
+
 export async function convert(lang: string, calendar: "ad" | "bs", date: string) {
   "use cache";
   cacheLife("days");

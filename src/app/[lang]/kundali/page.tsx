@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { JyotishNav } from "@/features/jyotish/jyotish-nav";
 import { KundaliForm } from "@/features/kundali/kundali-form";
 import { Loading } from "@/components/loading";
+import { getGotraNames } from "@/lib/api/client";
 import { placeState } from "@/lib/place-state";
 import { selected } from "@/lib/selected";
 
@@ -24,5 +25,6 @@ export default async function KundaliPage() {
 
 async function Form() {
   const { path, method } = await selected();
-  return <KundaliForm initial={await placeState(await getLocale(), path)} method={method.id} />;
+  const lang = await getLocale();
+  return <KundaliForm initial={await placeState(lang, path)} method={method.id} gotras={await getGotraNames(lang)} />;
 }
