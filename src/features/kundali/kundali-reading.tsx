@@ -58,6 +58,7 @@ export function PrashnaView({ reading }: { reading: Reading }) {
   const { overview, topics } = reading;
   // The subject chosen; null shows the summary, which an older server does not send.
   const [chosen, setChosen] = useState<number | null>(overview ? null : 0);
+  const topic = topics[chosen ?? 0];
   return (
     <section className="flex max-w-[65ch] flex-col gap-4">
       <p className="np-muted">{reading.note}</p>
@@ -69,7 +70,8 @@ export function PrashnaView({ reading }: { reading: Reading }) {
         )}
         {topics.map((topic, i) => (
           <button key={topic.name} type="button" aria-pressed={chosen === i} onClick={() => setChosen(i)}>
-            {topic.name} <span className="tabular-nums">{localDigits(topic.answers.length, lang)}</span>
+            {topic.house > 0 && `${localDigits(topic.house, lang)}. `}
+            {topic.name} <span className="tabular-nums">({localDigits(topic.answers.length, lang)})</span>
           </button>
         ))}
       </div>
@@ -89,7 +91,21 @@ export function PrashnaView({ reading }: { reading: Reading }) {
         </div>
       ) : (
         <div>
-          {topics[chosen ?? 0].answers.map((answer) => (
+          {topic.about && (
+            <div className="border-b pb-3">
+              <h2 className="np-h2">{topic.title}</h2>
+              <p className="np-muted">
+                {topic.name} · {topic.rating}
+              </p>
+              {topic.about.map((part) => (
+                <div key={part.title} className="pt-3">
+                  <h3 className="np-muted">{part.title}</h3>
+                  <p className="whitespace-pre-line">{part.text}</p>
+                </div>
+              ))}
+            </div>
+          )}
+          {topic.answers.map((answer) => (
             <details key={`${chosen} ${answer.question}`} className="border-b py-3">
               <summary className="cursor-pointer">{answer.question}</summary>
               <AnswerView answer={answer} />

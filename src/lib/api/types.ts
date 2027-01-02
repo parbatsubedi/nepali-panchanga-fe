@@ -226,7 +226,8 @@ export interface Reading {
   shubha: Record<"numbers" | "colours" | "gems" | "days", string>;
   ashubha: Record<"numbers" | "colours" | "gems" | "days", string>;
   dasha: { name: Name; text: string }[];
-  topics: { house: number; name: string; rating: string; answers: Answer[] }[];
+  /** One for each house, explained in title and about, then the grahas' subject. */
+  topics: { house: number; name: string; rating: string; title?: string; about?: { title: string; text: string }[]; answers: Answer[] }[];
   /** What the questions come to; missing from an older server. */
   overview?: { label: string; title: string; counts: string[]; parts: { title: string; text: string }[]; choose: string };
   doshas: { id: string; name: string; present: boolean; status: string; text: string }[];
