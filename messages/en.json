@@ -240,6 +240,7 @@
     "close": "Close",
     "vargaReadFor": "Read for: {matter}",
     "varga": "Varga",
+    "secondStrongest": "{name} second",
     "strongest": "Strongest graha",
     "weakest": "Weakest graha",
     "strongHouses": "Strong houses",

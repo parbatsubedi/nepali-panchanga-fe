@@ -80,6 +80,10 @@ export function StrengthView({ chart }: { chart: Kundali }) {
   const order = balas.map((_, i) => i).sort((a, b) => balas[b].ratio - balas[a].ratio);
   const houses = [...analysis.strength.bhavas].sort((a, b) => b.total - a.total);
   const names = grahas.slice(0, balas.length).map((g) => g.name);
+  // With what each house stands for, when the server says it; one to a line then.
+  const matters = chart.reading?.matters;
+  const housesText = (list: typeof houses) =>
+    list.map((h) => (matters ? `${ne(h.house)} (${matters[h.house - 1]})` : ne(h.house))).join(matters ? "\n" : ", ");
   const fromLagna = Array.from({ length: 12 }, (_, h) => (lagna.rashi.id - 1 + h) % 12);
   return (
     <section className="flex flex-col gap-4">
@@ -94,10 +98,10 @@ export function StrengthView({ chart }: { chart: Kundali }) {
         <>
           <FactList
             items={[
-              [t("strongest"), names[order[0]]],
+              [t("strongest"), `${names[order[0]]} (${t("secondStrongest", { name: names[order[1]] })})`],
               [t("weakest"), names[order[order.length - 1]]],
-              [t("strongHouses"), houses.slice(0, 2).map((h) => ne(h.house)).join(", ")],
-              [t("weakHouses"), houses.slice(-2).reverse().map((h) => ne(h.house)).join(", ")],
+              [t("strongHouses"), <span key="strong" className="whitespace-pre-line">{housesText(houses.slice(0, 2))}</span>],
+              [t("weakHouses"), <span key="weak" className="whitespace-pre-line">{housesText(houses.slice(-2).reverse())}</span>],
             ]}
           />
           <ul className="flex flex-col gap-2">

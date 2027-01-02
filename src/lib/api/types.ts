@@ -235,6 +235,7 @@ export interface Reading {
   doshas: { id: string; name: string; present: boolean; status: string; text: string }[];
   gochar: { name: Name; rashi: Name; house: number; status: string }[];
   ghat?: { label: string; value: string }[];
+  matters?: string[];
   mahadashas?: { name: Name; text: string }[];
   yoginis?: { name: Name; text: string }[];
 }
