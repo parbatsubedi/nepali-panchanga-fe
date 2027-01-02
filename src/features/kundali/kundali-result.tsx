@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Kundali } from "@/lib/api/types";
 import type { Place } from "@/lib/places";
 import { degreesMinutes, tithiName } from "@/lib/format";
+import { BirthPanchanga } from "./birth-panchanga";
 import { DashaSection } from "./dasha-list";
 import { DashaPhalaView } from "./dasha-phala";
 import { FactList } from "@/components/fact-list";
@@ -12,11 +13,12 @@ import { GrahaDetails, StrengthView } from "./kundali-analysis";
 import { GocharView, PhalaView, PrashnaView } from "./kundali-reading";
 import { ChinaPrint } from "@/features/documents/kundali-china";
 
-const tabs = ["chart", "graha", "dasha", "strength", "phala", "dashaPhala", "prashna", "gochar"] as const;
+const tabs = ["chart", "panchanga", "graha", "dasha", "strength", "phala", "dashaPhala", "prashna", "gochar"] as const;
 /** What a tab needs from the server beyond the chart itself. */
 const needs = { strength: "analysis", phala: "reading", dashaPhala: "reading", prashna: "reading", gochar: "reading" } as const;
 const names = {
   chart: "tabChart",
+  panchanga: "tabPanchanga",
   graha: "tabGraha",
   dasha: "tabDasha",
   strength: "tabStrength",
@@ -71,6 +73,7 @@ export function KundaliResult({ chart, city }: { chart: Kundali; city: Place }) 
           <FactList items={[...facts]} />
         </>
       )}
+      {tab === "panchanga" && <BirthPanchanga chart={chart} />}
       {tab === "graha" && (
         <>
           <GrahaTable grahas={grahas} houses />
