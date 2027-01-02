@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 import { FactList } from "@/components/fact-list";
 import type { Reading } from "@/lib/api/types";
 import { localDigits } from "@/lib/format";
@@ -51,22 +52,51 @@ export function PhalaView({ reading }: { reading: Reading }) {
   );
 }
 
-/** The questions by subject, each opening on its answer. */
+/** The questions: first what they come to, then one subject at a time. */
 export function PrashnaView({ reading }: { reading: Reading }) {
+  const lang = useLocale();
+  const { overview, topics } = reading;
+  // The subject chosen; null shows the summary, which an older server does not send.
+  const [chosen, setChosen] = useState<number | null>(overview ? null : 0);
   return (
-    <section className="max-w-[65ch]">
+    <section className="flex max-w-[65ch] flex-col gap-4">
       <p className="np-muted">{reading.note}</p>
-      {reading.topics.map((topic) => (
-        <details key={topic.house} className="border-b py-3">
-          <summary className="cursor-pointer font-medium">{topic.name}</summary>
-          {topic.answers.map((answer) => (
-            <details key={answer.question} className="py-2 pl-4">
+      <div role="group" aria-label={overview?.choose} className="np-seg flex-wrap self-start">
+        {overview && (
+          <button type="button" aria-pressed={chosen === null} onClick={() => setChosen(null)}>
+            {overview.label}
+          </button>
+        )}
+        {topics.map((topic, i) => (
+          <button key={topic.name} type="button" aria-pressed={chosen === i} onClick={() => setChosen(i)}>
+            {topic.name} <span className="tabular-nums">{localDigits(topic.answers.length, lang)}</span>
+          </button>
+        ))}
+      </div>
+      {chosen === null && overview ? (
+        <div>
+          <h2 className="np-h2">{overview.title}</h2>
+          <p className="np-muted">{overview.counts.join(" · ")}</p>
+          <dl className="divide-y">
+            {overview.parts.map((part) => (
+              <div key={part.title} className="py-3">
+                <dt className="np-muted">{part.title}</dt>
+                <dd>{part.text}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="np-muted">{overview.choose}</p>
+        </div>
+      ) : (
+        <div>
+          {topics[chosen ?? 0].answers.map((answer) => (
+            <details key={`${chosen} ${answer.question}`} className="border-b py-3">
               <summary className="cursor-pointer">{answer.question}</summary>
               <AnswerView answer={answer} />
             </details>
           ))}
-        </details>
-      ))}
+        </div>
+      )}
     </section>
   );
 }
